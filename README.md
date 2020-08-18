@@ -37,7 +37,7 @@ Included in this repo are 3 different demos each with their own inventories:
 
 Push your configs with the correct inventory using the -i flag with ansible-playbook.
 ```bash
-cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook -i inventories/evpn_centralized/ playbooks/deploy.yml
+cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook -i inventories/evpn_centralized/hosts playbooks/deploy.yml
 ```
 
 
