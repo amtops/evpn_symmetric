@@ -62,4 +62,3 @@ launch symmetric pipeline:
   only:
     refs:
       - /^dev.*$/
-
