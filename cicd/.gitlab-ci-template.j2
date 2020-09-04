@@ -12,7 +12,7 @@ stages:
   - build
   - provision
   - test
-  - pre cleanup # This stage can go away after DAG (needs:) supports same stage ordering https://gitlab.com/gitlab-org/gitlab/-/issues/30632
+  - pre-cleanup # This stage can go away after DAG (needs:) supports same stage ordering https://gitlab.com/gitlab-org/gitlab/-/issues/30632
   - cleanup
 
 # duplicate sim, update name and push runner reg commands in same job
