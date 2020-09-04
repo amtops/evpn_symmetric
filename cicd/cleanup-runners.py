@@ -8,8 +8,8 @@ URL = "https://gitlab.com"
 PROJECT_ID = os.getenv('CI_PROJECT_ID')
 CI_JOB_TOKEN = os.getenv('CI_JOB_TOKEN') # it's read-only
 
-gl = gitlab.Gitlab(URL, job_token=CI_JOB_TOKEN)
-#gl = gitlab.Gitlab(URL, private_token=TOKEN)
+#gl = gitlab.Gitlab(URL, job_token=CI_JOB_TOKEN)
+gl = gitlab.Gitlab(URL, private_token=TOKEN)
 
 project = gl.projects.get(PROJECT_ID)
 
