@@ -3,7 +3,7 @@
 import gitlab
 import os
 
-TOKEN = os.getenv('API_TOKEN')
+TOKEN = os.getenv('API_KEY')
 URL = "https://gitlab.com"
 
 for runner in gitlab.Gitlab(URL, private_token=TOKEN).runners.list(all=True):
