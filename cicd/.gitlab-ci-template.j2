@@ -46,8 +46,11 @@ provision:
 test from oob-mgmt:
   stage: test
   retry: 2
+  before_script:
+    - SCRIPT="cicd/tests/{{ site }}/oob-server-tests-{{ site }}.sh"
+    - if [ -f "$SCRIPT" ]; then echo "SS script good"; else SCRIPT="cicd/tests/default/oob-server-tests.sh"; fi 
   script:
-    - bash cicd/tests/{{ site }}/oob-mgmt-tests.sh
+    - bash $SCRIPT   
   after_script:
     - sudo gitlab-runner unregister --all-runners
   artifacts:
@@ -60,8 +63,11 @@ test from oob-mgmt:
 test from netq-ts:
   stage: test    
   retry: 2
+  before_script:
+    - SCRIPT="cicd/tests/{{ site }}/netq-ts-tests-{{ site }}.sh"
+    - if [ -f "$SCRIPT" ]; then echo "SS script good"; else SCRIPT="cicd/tests/default/netq-ts-tests.sh"; fi
   script:
-    - bash cicd/tests/{{ site }}/netq-ts-tests.sh
+    - bash $SCRIPT
   after_script:
     - sudo gitlab-runner unregister --all-runners
   artifacts:
