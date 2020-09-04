@@ -12,6 +12,7 @@ stages:
   - build
   - provision
   - test
+  - pre cleanup # This stage can go away after DAG (needs:) supports same stage ordering https://gitlab.com/gitlab-org/gitlab/-/issues/30632
   - cleanup
 
 # duplicate sim, update name and push runner reg commands in same job
@@ -51,11 +52,6 @@ test from oob-mgmt:
     - if [ -f "$SCRIPT" ]; then echo "SS script good"; else SCRIPT="cicd/tests/default/oob-server-tests.sh"; fi 
   script:
     - bash $SCRIPT   
-  after_script:
-    - sudo gitlab-runner unregister --all-runners
-  artifacts:
-    expire_in: 1 week
-    untracked: true
   tags:
     - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
   dependencies: []
@@ -68,14 +64,27 @@ test from netq-ts:
     - if [ -f "$SCRIPT" ]; then echo "SS script good"; else SCRIPT="cicd/tests/default/netq-ts-tests.sh"; fi
   script:
     - bash $SCRIPT
-  after_script:
-    - sudo gitlab-runner unregister --all-runners
-  artifacts:
-    expire_in: 1 week
-    untracked: true
   tags:
     - {{ site }}:{{ parent_pipeline_id }}:netq-ts
   dependencies: []
+
+netq runner delete:
+  stage: pre-cleanup
+  script:
+    - sudo gitlab-runner unregister --all-runners
+  tags:
+    - {{ site }}:{{ parent_pipeline_id }}:netq-ts 
+  needs:
+    - test from netq-ts
+
+oob-mgmt runner delete:
+  stage: pre-cleanup
+  script:
+    - sudo gitlab-runner unregister --all-runners
+  tags:
+    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
+  needs:
+    - test from oob-mgmt
 
 # delete the test simulation
 delete test simulation:
@@ -88,4 +97,3 @@ delete test simulation:
   artifacts:
     expire_in: 1 week
     untracked: true
-
