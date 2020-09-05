@@ -68,38 +68,38 @@ launch symmetric pipeline:
       - inventories/evpn_symmetric/**/*
       - .gitlab-ci.yml
 
-#launch centralized pipeline:
-#  stage: trigger pipelines
-#  trigger:
-#    include:
-#      - artifact: evpn_centralized-pipeline.yml
-#        job: generate-pipelines
-#    strategy: depend
-#  only:
-#    refs:
-#      - /^dev.*$/
-#    changes:
-#      - cicd/tests/evpn_centralized/*
-#      - cicd/*
-#      - roles/**/*
-#      - playbooks/**/*
-#      - inventories/evpn_centralized/**/*
-#      - .gitlab-ci.yml
-#
-#launch l2_only pipeline:
-#  stage: trigger pipelines
-#  trigger:
-#    include:
-#      - artifact: evpn_l2_only-pipeline.yml
-#        job: generate-pipelines
-#    strategy: depend
-#  only:
-#    refs:
-#      - /^dev.*$/
-#    changes:
-#      - cicd/tests/evpn_l2only/*
-#      - cicd/*
-#      - roles/**/*
-#      - playbooks/**/*
-#      - inventories/evpn_l2only/**/*
-#      - .gitlab-ci.yml
+launch centralized pipeline:
+  stage: trigger pipelines
+  trigger:
+    include:
+      - artifact: evpn_centralized-pipeline.yml
+        job: generate-pipelines
+    strategy: depend
+  only:
+    refs:
+      - /^dev.*$/
+    changes:
+      - cicd/tests/evpn_centralized/*
+      - cicd/*
+      - roles/**/*
+      - playbooks/**/*
+      - inventories/evpn_centralized/**/*
+      - .gitlab-ci.yml
+
+launch l2_only pipeline:
+  stage: trigger pipelines
+  trigger:
+    include:
+      - artifact: evpn_l2_only-pipeline.yml
+        job: generate-pipelines
+    strategy: depend
+  only:
+    refs:
+      - /^dev.*$/
+    changes:
+      - cicd/tests/evpn_l2only/*
+      - cicd/*
+      - roles/**/*
+      - playbooks/**/*
+      - inventories/evpn_l2only/**/*
+      - .gitlab-ci.yml
