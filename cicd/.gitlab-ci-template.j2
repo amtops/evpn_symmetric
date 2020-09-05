@@ -51,6 +51,7 @@ test from oob-mgmt:
     - SCRIPT="cicd/tests/{{ site }}/oob-server-tests-{{ site }}.sh"
     - if [ -f "$SCRIPT" ]; then echo "SS script good"; else SCRIPT="cicd/tests/default/oob-server-tests.sh"; fi 
   script:
+    - ansible leaf -a 'mstpctl cleartreeportdispute bridge peerlink 0' -b # CM-29766 remove with CL 4.2.1?
     - bash $SCRIPT   
   tags:
     - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
