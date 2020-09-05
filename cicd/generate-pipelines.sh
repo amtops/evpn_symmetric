@@ -4,10 +4,7 @@
 # will need some more logic to support the other (primary?) style
 
 # this discovers the sites based on the ansible inventory 
-#SITES=`ls ./inventories`
-
-# just set one site for now for POC
-SITES="evpn_symmetric"
+SITES=`ls ./inventories`
 
 for SITE in $SITES
 do
