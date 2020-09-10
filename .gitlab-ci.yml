@@ -55,7 +55,7 @@ cleanup-runners:
       - /^dev.*$/
 
 launch l2_only pipeline:
-  stage: trigger pipelines
+  stage: trigger l2 pipeline
   trigger:
     include:
       - artifact: evpn_l2only-pipeline.yml
@@ -83,7 +83,7 @@ pause-1:
     - lint
 
 launch centralized pipeline:
-  stage: trigger pipelines
+  stage: trigger cent pipeline
   trigger:
     include:
       - artifact: evpn_centralized-pipeline.yml
@@ -110,7 +110,7 @@ pause-2:
     - pause-1
 
 launch symmetric pipeline:
-  stage: trigger pipelines
+  stage: trigger sym pipeline
   trigger:
     include:
       - artifact: evpn_symmetric-pipeline.yml
