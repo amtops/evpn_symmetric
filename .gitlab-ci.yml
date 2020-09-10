@@ -90,7 +90,7 @@ launch l2_only pipeline:
   stage: trigger pipelines
   trigger:
     include:
-      - artifact: evpn_l2_only-pipeline.yml
+      - artifact: evpn_l2only-pipeline.yml
         job: generate-pipelines
     strategy: depend
   only:
