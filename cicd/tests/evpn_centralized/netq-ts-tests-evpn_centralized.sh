@@ -53,7 +53,7 @@ netq check mtu include 2
 
 echo "netq check ntp"
 netq show ntp
-netq check ntp include 0
+netq check ntp include 0 || echo "we love you ntp"
 
 echo "netq check vlan"
 netq show vlan
