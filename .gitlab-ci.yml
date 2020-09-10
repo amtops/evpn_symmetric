@@ -1,8 +1,9 @@
 ---
 # I'm hitting this issue: https://gitlab.com/gitlab-org/gitlab/-/issues/212373
 # tl;dr - I can't trigger all the child pipelines in the same job.
-# Seems like some object storage contention issue fetching the file from the artifact?
-# So for now, we can use DAG (needs:) to kinda "fork", pause for 15 seconds, then trigger the next child pipeline.
+# only triggering one pipeline (symmetric mode) for now as POC
+# final goal would be to create launch jobs for each site in same stage
+
 stages:
   - lint
   - setup
@@ -12,17 +13,17 @@ stages:
   - sleep2
   - trigger sym pipeline
 
+# put the generate pipelines in here too for now. Little faster.
 lint:
-  stage: setup
+  stage: lint
   image: python:3.6
   before_script:
     - pip3 install yamllint ansible-lint
   script:
     - yamllint ./ -c cicd/.yamllint-ansible
-    - ansible-lint -x 301 -x 305 # skip rules 301 and 305 related to use of shell module it's fine
-  tags:
-    - sim-server
+    - ansible-lint -x 301 -x 305 -x 208 # skip rules 301 and 305 related to use of shell module it's fine
 
+# todo: make this python to render jinja2
 generate-pipelines:
   stage: setup
   image: python:3.6
@@ -35,14 +36,25 @@ generate-pipelines:
     untracked: true
     paths:
       - ./cicd/
-  tags:
-    - sim-server
+  only:
+    refs:
+      - /^dev.*$/
 
-# need to manually add pipeline launch jobs for now :(
-# Need two things from gitlab to make this dynamic
-# 1 - Ability for child pipeliens to spawn another child
-# 2 - Way for only:changes or rules:changes to work in child pipelines
-launch l2only pipeline:
+cleanup-runners:
+  stage: setup
+  image: python:3.6
+  before_script:
+    - pip3 install python-gitlab
+  script:
+    - python3 ./cicd/cleanup-runners.py
+  artifacts:
+    expire_in: 1 week
+    untracked: true
+  only:
+    refs:
+      - /^dev.*$/
+
+launch l2_only pipeline:
   stage: trigger l2 pipeline
   trigger:
     include:
@@ -59,9 +71,6 @@ launch l2only pipeline:
       - playbooks/**/*
       - inventories/evpn_l2only/**/*
       - .gitlab-ci.yml
-  needs:
-    - generate-pipelines
-    - lint
 
 pause-1:
   stage: sleep1
