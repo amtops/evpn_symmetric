@@ -79,8 +79,7 @@ pause-1:
   script:
     - sleep 15
   needs:
-    - generate-pipelines
-    - lint
+    - launch l2_only pipeline
 
 launch centralized pipeline:
   stage: trigger cent pipeline
@@ -99,6 +98,8 @@ launch centralized pipeline:
       - playbooks/**/*
       - inventories/evpn_centralized/**/*
       - .gitlab-ci.yml
+  needs:
+    - pause-1
 
 pause-2:
   stage: sleep2
@@ -107,7 +108,7 @@ pause-2:
   script:
     - sleep 15
   needs:
-    - pause-1
+    - launch centralized pipeline
 
 launch symmetric pipeline:
   stage: trigger sym pipeline
@@ -126,3 +127,5 @@ launch symmetric pipeline:
       - playbooks/**/*
       - inventories/evpn_symmetric/**/*
       - .gitlab-ci.yml
+  needs:
+    - pause-2
