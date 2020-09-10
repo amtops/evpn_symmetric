@@ -7,7 +7,11 @@
 stages:
   - lint
   - setup
-  - trigger pipelines
+  - trigger l2 pipeline
+  - sleep1
+  - trigger cent pipeline
+  - sleep2
+  - trigger sym pipeline
 
 # put the generate pipelines in here too for now. Little faster.
 lint:
@@ -50,23 +54,33 @@ cleanup-runners:
     refs:
       - /^dev.*$/
 
-launch symmetric pipeline:
+launch l2_only pipeline:
   stage: trigger pipelines
   trigger:
     include:
-      - artifact: evpn_symmetric-pipeline.yml
+      - artifact: evpn_l2only-pipeline.yml
         job: generate-pipelines
     strategy: depend
   only:
     refs:
       - /^dev.*$/
     changes:
-      - cicd/tests/evpn_symmetric/*
+      - cicd/tests/evpn_l2only/*
       - cicd/*
       - roles/**/*
       - playbooks/**/*
-      - inventories/evpn_symmetric/**/*
+      - inventories/evpn_l2only/**/*
       - .gitlab-ci.yml
+
+pause-1:
+  stage: sleep1
+  tags:
+    - sim-server
+  script:
+    - sleep 15
+  needs:
+    - generate-pipelines
+    - lint
 
 launch centralized pipeline:
   stage: trigger pipelines
@@ -86,20 +100,29 @@ launch centralized pipeline:
       - inventories/evpn_centralized/**/*
       - .gitlab-ci.yml
 
-launch l2_only pipeline:
+pause-2:
+  stage: sleep2
+  tags:
+    - sim-server
+  script:
+    - sleep 15
+  needs:
+    - pause-1
+
+launch symmetric pipeline:
   stage: trigger pipelines
   trigger:
     include:
-      - artifact: evpn_l2only-pipeline.yml
+      - artifact: evpn_symmetric-pipeline.yml
         job: generate-pipelines
     strategy: depend
   only:
     refs:
       - /^dev.*$/
     changes:
-      - cicd/tests/evpn_l2only/*
+      - cicd/tests/evpn_symmetric/*
       - cicd/*
       - roles/**/*
       - playbooks/**/*
-      - inventories/evpn_l2only/**/*
+      - inventories/evpn_symmetric/**/*
       - .gitlab-ci.yml
