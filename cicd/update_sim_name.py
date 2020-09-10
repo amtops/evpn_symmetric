@@ -5,6 +5,7 @@ import sys
 import os
 import requests
 from air_sdk import AirApi
+from datetime import datetime, timedelta
 
 #pull in some environment vars
 ENVIRONMENT = os.getenv('CI_COMMIT_REF_NAME')
@@ -37,11 +38,18 @@ with open('simulation_duplicate_response.json') as json_file:
 ###### Update simulation with name for NetQ accont
 simulation_url = duplicate_response["simulation"]["url"]
 
+# calculate sleep/expires timers for CI run
+now_time = datetime.now()
+expires_at = now_time + timedelta(hours=24)
+sleep_at = now_time + timedelta(hours=8)
+
 # build the json body for the PUT to update the duplicated sim
 simulation_put_data = {}
 simulation_put_data["topology"] = duplicate_response["simulation"]["topology"]
 simulation_put_data["name"] = SITE + ":" + PARENT_PIPELINE_ID
 simulation_put_data["title"] = "CI Test Simulation"
+simulation_put_data["expires_at"] = expires_at.isoformat()
+simulation_put_data["sleep_at"] = sleep_at.isoformat()
 
 # PUT to update the duplicated sim
 try:
