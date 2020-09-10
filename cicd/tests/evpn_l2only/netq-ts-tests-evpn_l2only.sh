@@ -46,7 +46,6 @@ echo "netq check cl-version"
 netq check cl-version include 0
 
 echo "netq check mtu"
-netq show mtu
 #netq check mtu 0
 netq check mtu include 1
 netq check mtu include 2
