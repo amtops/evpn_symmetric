@@ -37,33 +37,37 @@ simulation_control_url = simulation_response["url"] + "control/"
 simulation_control_post_data = {}
 simulation_control_post_data["action"] = "store"
 
-print("About to POST:")
-print(json.dumps(simulation_control_post_data, indent=4))
+#print("About to POST:")
+#print(json.dumps(simulation_control_post_data, indent=4))
 
 # POST to duplicate
-try:
-    simulation_control_response = requests.post(url=simulation_control_url, headers=HEADERS, json=simulation_control_post_data)
-    simulation_control_response.raise_for_status()
-    simulation_control_response = simulation_control_response.json()
-except requests.exceptions.HTTPError as err:
-    print("HTTP Error submitting the clone instructions!")
-    print(err)
-    sys.exit(1)
+#try:
+#    simulation_control_response = requests.post(url=simulation_control_url, headers=HEADERS, json=simulation_control_post_data)
+#    simulation_control_response.raise_for_status()
+#    simulation_control_response = simulation_control_response.json()
+#except requests.exceptions.HTTPError as err:
+#    print("HTTP Error submitting the clone instructions!")
+#    print(err)
+#    sys.exit(1)
 
-print("Simulation control post response(destroy):")
-print(json.dumps(simulation_control_response, indent=4))
-print("Writing to file...")
+#print("Simulation control post response(destroy):")
+#print(json.dumps(simulation_control_response, indent=4))
+#print("Writing to file...")
 
-with open('simulation_destroy_response.json', 'w') as outfile:
-    json.dump(simulation_control_response, outfile)
+#with open('simulation_destroy_response.json', 'w') as outfile:
+#    json.dump(simulation_control_response, outfile)
 
 print("")
 print("")
 print("Simulation Passed:")
-print(simulation_response["name"])
-print(simulation_response["title"])
-print(simulation_response["url"])
-print(simulation_response["id"])
+print("")
+print("Simulation Owner: " + simulation_response["name"])
+print("Simulation Title: " + simulation_response["title"])
+print("Simulation URL: " + simulation_response["url"])
+print("Simulation ID: " + simulation_response["id"])
+print("NetQ Username: " + simulation_response["netq_username"])
+print("NetQ Password: " + simulation_response["netq_password"])
+print("NetQ URL: https://air.netq.cumulusnetworks.com")
 print("")
 print("")
 
