@@ -1,19 +1,9 @@
 ---
-# I'm hitting this issue: https://gitlab.com/gitlab-org/gitlab/-/issues/212373
-# tl;dr - I can't trigger all the child pipelines in the same job.
-# only triggering one pipeline (symmetric mode) for now as POC
-# final goal would be to create launch jobs for each site in same stage
-
 stages:
   - lint
   - setup
-  - trigger l2 pipeline
-  - sleep1
-  - trigger cent pipeline
-  - sleep2
-  - trigger sym pipeline
+  - trigger child pipelines
 
-# put the generate pipelines in here too for now. Little faster.
 lint:
   stage: lint
   image: python:3.6
@@ -55,7 +45,7 @@ cleanup-runners:
       - /^dev.*$/
 
 launch l2_only pipeline:
-  stage: trigger l2 pipeline
+  stage: trigger child pipelines
   trigger:
     include:
       - artifact: evpn_l2only-pipeline.yml
@@ -72,18 +62,8 @@ launch l2_only pipeline:
       - inventories/evpn_l2only/**/*
       - .gitlab-ci.yml
 
-pause-1:
-  stage: sleep1
-  tags:
-    - sim-server
-  script:
-    - sleep 15
-  needs:
-    - generate-pipelines
-    - lint
-
 launch centralized pipeline:
-  stage: trigger cent pipeline
+  stage: trigger child pipelines
   trigger:
     include:
       - artifact: evpn_centralized-pipeline.yml
@@ -99,20 +79,9 @@ launch centralized pipeline:
       - playbooks/**/*
       - inventories/evpn_centralized/**/*
       - .gitlab-ci.yml
-  needs:
-    - pause-1
-
-pause-2:
-  stage: sleep2
-  tags:
-    - sim-server
-  script:
-    - sleep 15
-  needs:
-    - pause-1
 
 launch symmetric pipeline:
-  stage: trigger sym pipeline
+  stage: trigger child pipelines
   trigger:
     include:
       - artifact: evpn_symmetric-pipeline.yml
@@ -128,5 +97,3 @@ launch symmetric pipeline:
       - playbooks/**/*
       - inventories/evpn_symmetric/**/*
       - .gitlab-ci.yml
-  needs:
-    - pause-2
