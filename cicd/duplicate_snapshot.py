@@ -18,7 +18,7 @@ if "staging" in ENVIRONMENT:
     BASE_URL = "https://staging.air.cumulusnetworks.com/api/v1/" # staging
     BASE_SIMULATION = BASE_URL + "simulation/" + TEMPLATE_SIMULATION_ID + "/"
 else:
-    TEMPLATE_SIMULATION_ID = "f1e57224-7023-49de-a000-a2d3ed2ac523" # Live ref topology ID in PROD
+    TEMPLATE_SIMULATION_ID = "79b77cda-ba81-4f69-b255-32da8b2255c4" # Live ref topology ID in PROD
     air = AirApi()
     BASE_URL = "https://air.cumulusnetworks.com/api/v1/" # prod
     BASE_SIMULATION = BASE_URL + "simulation/" + TEMPLATE_SIMULATION_ID + "/"

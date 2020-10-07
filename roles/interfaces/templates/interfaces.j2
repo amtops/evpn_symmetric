@@ -20,3 +20,9 @@
 {%   include './features/mlag.j2' %}
 {%   include './features/mlagbonds.j2' %}
 {% endif %}
+{% if evpn_mh.rp_links is defined %}
+{%   include './features/evpn_mh_rp_link.j2' %}
+{% endif %}
+{% if evpn_mh.bonds is defined %}
+{%   include './features/evpn_mh_bonds.j2' %}
+{% endif %}

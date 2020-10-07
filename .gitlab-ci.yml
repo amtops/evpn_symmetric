@@ -97,3 +97,21 @@ launch symmetric pipeline:
       - playbooks/**/*
       - inventories/evpn_symmetric/**/*
       - .gitlab-ci.yml
+
+launch evpn_mh pipeline:
+  stage: trigger child pipelines
+  trigger:
+    include:
+      - artifact: evpn_mh-pipeline.yml
+        job: generate-pipelines
+    strategy: depend
+  only:
+    refs:
+      - /^dev.*$/
+    changes:
+      - cicd/tests/evpn_mh/*
+      - cicd/*
+      - roles/**/*
+      - playbooks/**/*
+      - inventories/evpn_mh/**/*
+      - .gitlab-ci.yml

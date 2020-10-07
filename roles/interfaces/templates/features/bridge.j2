@@ -19,6 +19,10 @@ iface bridge
     bridge-ports {% for mlag_bond in mlag.bonds %}{{ mlag_bond.name }} {% endfor %}
 {% endif %}
 
+{%- if evpn_mh.bonds is defined %}
+    bridge-ports {% for evpn_mh_bond in evpn_mh.bonds %}{{ evpn_mh_bond.name }} {% endfor %}
+{% endif %}
+
 {% if vnis is defined %}
     bridge-ports {% for vni in vnis %}{{ vni.name }} {% endfor %}
 {% endif %}
