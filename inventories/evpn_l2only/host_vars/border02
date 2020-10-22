@@ -8,6 +8,11 @@ interfaces:
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
   - { name: swp53, profile: "{{ leaf_spine_interface }}" }
   - { name: swp54, profile: "{{ leaf_spine_interface }}" }
+eth0:
+  ips:
+    - "192.168.200.64/24"
+vrf:
+  - "{{ vrf_mgmt }}"
 vnis:
   - "{{ vni10_leaf }}"
   - "{{ vni20_leaf }}"
@@ -17,7 +22,7 @@ bridge:
     - 20
 mlag:
   sysmac: "{{mlag_sysmac_prefix}}:FF"
-  priority: primary
+  priority: secondary
   peerlinks: [ swp49, swp50 ]
   backup: "{{vxlan_local_loopback_subnet}}.63"
   bonds:

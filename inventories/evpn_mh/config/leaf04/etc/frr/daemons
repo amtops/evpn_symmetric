@@ -1,0 +1,4 @@
+# Ansible Managed File
+zebra=yes
+bgpd=yes
+pimd=yes

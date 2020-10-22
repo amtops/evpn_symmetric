@@ -1,5 +1,5 @@
 ---
-- hosts: spine leaf border
+- hosts: spine leaf border fw
   become: yes
   roles:
     - { role: hostname, tags: ['hostname'] }
@@ -14,24 +14,17 @@
     - { role: interfaces, tags: ['interfaces'] }
     - { role: frr, tags: ['frr'] }
     - { role: backup, tags: ['backup'] }
-    #- { role: netq_switch, tags: ['netq_switch'] }
+    - { role: netq_switch, tags: ['netq_switch'] }
 
-- hosts: fw
-  become: yes
-  roles:
-    - { role: firewalls, tags: ['fw'] }
-    - { role: backup, tags: ['backup'] }
-    #- { role: netq_switch, tags: ['netq_switch'] }
-
-- hosts: host
+- hosts: server
   become: yes
   roles:
     - { role: servers, tags: ['servers'] }
     - { role: backup, tags: ['backup'] }
-    #- { role: netq_servers, tags: ['netq_servers'] }
+    - { role: netq_servers, tags: ['netq_servers'] }
 
 - hosts: localhost
   become: yes
   roles:
     - { role: tacacs_server, tags: ['tacacs_server'] }
-    #- { role: netq_servers, tags: ['netq_servers'] }
+    - { role: netq_servers, tags: ['netq_servers'] }

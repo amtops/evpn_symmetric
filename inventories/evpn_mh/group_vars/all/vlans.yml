@@ -1,0 +1,187 @@
+---
+leaf_vlan10a:
+  name: leaf_vlan10a
+  id: 10
+  vrf: RED
+  address:
+    - "10.1.10.2/24"
+  address_virtual:
+    - "00:00:00:00:00:1a 10.1.10.1/24"
+leaf_vlan10b:
+  name: leaf_vlan10b
+  id: 10
+  vrf: RED
+  address:
+    - "10.1.10.3/24"
+  address_virtual:
+    - "00:00:00:00:00:1a 10.1.10.1/24"
+leaf_vlan10c:
+  name: leaf_vlan10c
+  id: 10
+  vrf: RED
+  address:
+    - "10.1.10.4/24"
+  address_virtual:
+    - "00:00:00:00:00:1a 10.1.10.1/24"
+leaf_vlan10d:
+  name: leaf_vlan10d
+  id: 10
+  vrf: RED
+  address:
+    - "10.1.10.5/24"
+  address_virtual:
+    - "00:00:00:00:00:1a 10.1.10.1/24"
+leaf_vlan10e:
+  name: leaf_vlan10e
+  id: 10
+  vrf: RED
+  address:
+    - "10.1.10.6/24"
+  address_virtual:
+    - "00:00:00:00:00:1a 10.1.10.1/24"
+leaf_vlan10f:
+  name: leaf_vlan10f
+  id: 10
+  vrf: RED
+  address:
+    - "10.1.10.7/24"
+  address_virtual:
+    - "00:00:00:00:00:1a 10.1.10.1/24"
+leaf_vlan20a:
+  name: leaf_vlan20a
+  id: 20
+  vrf: RED
+  address:
+    - "10.1.20.2/24"
+  address_virtual:
+    - "00:00:00:00:00:1b 10.1.20.1/24"
+leaf_vlan20b:
+  name: leaf_vlan20b
+  id: 20
+  vrf: RED
+  address:
+    - "10.1.20.3/24"
+  address_virtual:
+    - "00:00:00:00:00:1b 10.1.20.1/24"
+leaf_vlan20c:
+  name: leaf_vlan20c
+  id: 20
+  vrf: RED
+  address:
+    - "10.1.20.4/24"
+  address_virtual:
+    - "00:00:00:00:00:1b 10.1.20.1/24"
+leaf_vlan20d:
+  name: leaf_vlan20d
+  id: 20
+  vrf: RED
+  address:
+    - "10.1.20.5/24"
+  address_virtual:
+    - "00:00:00:00:00:1b 10.1.20.1/24"
+leaf_vlan20e:
+  name: leaf_vlan20e
+  id: 20
+  vrf: RED
+  address:
+    - "10.1.20.6/24"
+  address_virtual:
+    - "00:00:00:00:00:1b 10.1.20.1/24"
+leaf_vlan20f:
+  name: leaf_vlan20f
+  id: 20
+  vrf: RED
+  address:
+    - "10.1.20.7/24"
+  address_virtual:
+    - "00:00:00:00:00:1b 10.1.20.1/24"
+leaf_vlan30a:
+  name: leaf_vlan30a
+  id: 30
+  vrf: BLUE
+  address:
+    - "10.1.30.2/24"
+  address_virtual:
+    - "00:00:00:00:00:1c 10.1.30.1/24"
+leaf_vlan30b:
+  name: leaf_vlan30b
+  id: 30
+  vrf: BLUE
+  address:
+    - "10.1.30.3/24"
+  address_virtual:
+    - "00:00:00:00:00:1c 10.1.30.1/24"
+leaf_vlan30c:
+  name: leaf_vlan30c
+  id: 30
+  vrf: BLUE
+  address:
+    - "10.1.30.4/24"
+  address_virtual:
+    - "00:00:00:00:00:1c 10.1.30.1/24"
+leaf_vlan30d:
+  name: leaf_vlan30d
+  id: 30
+  vrf: BLUE
+  address:
+    - "10.1.30.5/24"
+  address_virtual:
+    - "00:00:00:00:00:1c 10.1.30.1/24"
+leaf_vlan30e:
+  name: leaf_vlan30e
+  id: 30
+  vrf: BLUE
+  address:
+    - "10.1.30.6/24"
+  address_virtual:
+    - "00:00:00:00:00:1c 10.1.30.1/24"
+leaf_vlan30f:
+  name: leaf_vlan30f
+  id: 30
+  vrf: BLUE
+  address:
+    - "10.1.30.7/24"
+  address_virtual:
+    - "00:00:00:00:00:1c 10.1.30.1/24"
+leaf_vlan101a:
+  name: vlan101
+  id: 101
+  vrf: RED
+  address:
+    - "10.1.101.2/24"
+  address_virtual:
+    - "00:00:00:00:ff:01 10.1.101.1/24"
+leaf_vlan101b:
+  name: vlan101
+  id: 101
+  vrf: RED
+  address:
+    - "10.1.101.3/24"
+  address_virtual:
+    - "00:00:00:00:ff:01 10.1.101.1/24"
+leaf_vlan102a:
+  name: vlan102
+  id: 102
+  vrf: BLUE
+  address:
+    - "10.1.102.2/24"
+  address_virtual:
+    - "00:00:00:00:ff:02 10.1.102.1/24"
+leaf_vlan102b:
+  name: vlan102
+  id: 102
+  vrf: BLUE
+  address:
+    - "10.1.102.3/24"
+  address_virtual:
+    - "00:00:00:00:ff:03 10.1.102.1/24"
+leaf_vlan4001:
+  name: vlan4001
+  id: 4001
+  vrf: RED
+  hwaddress: "{{ evpn_mh.sysmac }}"
+leaf_vlan4002:
+  name: vlan4002
+  id: 4002
+  vrf: BLUE
+  hwaddress: "{{ evpn_mh.sysmac }}"

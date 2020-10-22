@@ -26,3 +26,6 @@
 {% if evpn_mh.bonds is defined %}
 {%   include './features/evpn_mh_bonds.j2' %}
 {% endif %}
+{% if bonds is defined %}
+{%   include './features/bonds.j2' %}
+{% endif %}

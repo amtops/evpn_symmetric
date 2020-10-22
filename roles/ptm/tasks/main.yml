@@ -3,6 +3,7 @@
   copy:
     src: '{{ ptm.topology if ptm.topology is defined else "topology.dot" }}'
     dest: /etc/ptm.d/topology.dot
+    mode: 0644
   notify:
     - restart ptmd
 

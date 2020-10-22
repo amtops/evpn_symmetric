@@ -3,6 +3,7 @@
   template:
     src: 11-remotesyslog.conf.j2
     dest: /etc/rsyslog.d/11-remotesyslog.conf
+    mode: 0644
   notify:
     - restart syslog
   when: syslog.servers is defined

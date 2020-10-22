@@ -3,6 +3,7 @@
   template:
     src: snmpd.conf.j2
     dest: /etc/snmp/snmpd.conf
+    mode: 0644
   notify:
     - stop snmpd in default vrf
     - restart snmpd in mgmt vrf

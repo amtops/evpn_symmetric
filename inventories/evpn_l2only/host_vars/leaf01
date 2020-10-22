@@ -8,6 +8,11 @@ interfaces:
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
   - { name: swp53, profile: "{{ leaf_spine_interface }}" }
   - { name: swp54, profile: "{{ leaf_spine_interface }}" }
+eth0:
+  ips:
+    - "192.168.200.11/24"
+vrf:
+  - "{{ vrf_mgmt }}"
 vnis:
   - "{{ vni10_leaf }}"
   - "{{ vni20_leaf }}"

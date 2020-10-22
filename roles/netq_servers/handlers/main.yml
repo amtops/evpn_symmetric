@@ -1,6 +1,6 @@
 ---
 - name: restart netq
-  command: "{{ item }}"
-  with_items:
-    - netq config restart agent
-    - netq config restart cli
+  service:
+    name: netq-agent
+    state: restarted
+    enabled: True
