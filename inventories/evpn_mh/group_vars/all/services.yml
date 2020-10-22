@@ -1,6 +1,6 @@
 ---
 backup:
-  path: "../config/{{ fabric_name }}/{{ inventory_hostname }}"
+  path: "../inventories/{{ fabric_name }}/config/{{ inventory_hostname }}"
   files:
     - "/etc/network/interfaces"
     - "/etc/frr/frr.conf"

@@ -1,0 +1,21 @@
+---
+vni10_leaf:
+  name: vni10
+  vlan_id: 10
+  vxlan_id: 10
+vni20_leaf:
+  name: vni20
+  vlan_id: 20
+  vxlan_id: 20
+vni30_leaf:
+  name: vni30
+  vlan_id: 30
+  vxlan_id: 30
+vniRED_leaf:
+  name: vniRED
+  vlan_id: 4001
+  vxlan_id: 4001
+vniBLUE_leaf:
+  name: vniBLUE
+  vlan_id: 4002
+  vxlan_id: 4002

@@ -8,6 +8,9 @@ interfaces:
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
   - { name: swp53, profile: "{{ leaf_spine_interface }}" }
   - { name: swp54, profile: "{{ leaf_spine_interface }}" }
+eth0:
+  ips:
+    - "192.168.200.64/24"
 vnis:
   - "{{ vni10_leaf }}"
   - "{{ vni20_leaf }}"
@@ -25,6 +28,8 @@ mlag:
 vlans:
   - "{{ border01_vlan10 }}"
   - "{{ border01_vlan20 }}"
+vrf:
+  - "{{ vrf_mgmt }}"
 bgp:
   asn: "{{ bgp_asn_prefix }}32"
   router_id: "{{vxlan_local_loopback_subnet}}.64"

@@ -12,8 +12,13 @@ iface mgmt
 
 
 auto eth0
-iface eth0 inet dhcp
+iface eth0
     vrf mgmt
+    address 192.168.200.13/24
+auto mgmt
+iface mgmt
+  vrf-table auto
+
 auto bridge
 iface bridge
     bridge-ports peerlink

@@ -3,22 +3,21 @@ loopback:
   ips:
     - "{{vxlan_local_loopback_subnet}}.63/32"
   vxlan_local_tunnel_ip: "{{vxlan_local_loopback_subnet}}.63"
+eth0:
+  ips:
+    - "192.168.200.63/24"
 interfaces:
   - { name: swp51, profile: "{{ leaf_spine_interface }}" }
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
   - { name: swp53, profile: "{{ leaf_spine_interface }}" }
   - { name: swp54, profile: "{{ leaf_spine_interface }}" }
 vnis:
-  - "{{ vni10_leaf }}"
-  - "{{ vni20_leaf }}"
-  - "{{ vni30_leaf }}"
   - "{{ vniRED_leaf }}"
   - "{{ vniBLUE_leaf }}"
 bridge:
   vids:
-    - 10
-    - 20
-    - 30
+    - 101
+    - 102
     - 4001
     - 4002
 evpn_mh:
@@ -28,14 +27,14 @@ evpn_mh:
   bonds:
     - { profile: "{{ evpn_mhBondProfileFW }}", name: bond3, ports: [swp3], id: 1 }
 vlans:
-  - "{{ leaf_vlan10e }}"
-  - "{{ leaf_vlan20e }}"
-  - "{{ leaf_vlan30e }}"
+  - "{{ leaf_vlan101a }}"
+  - "{{ leaf_vlan102a }}"
   - "{{ leaf_vlan4001 }}"
   - "{{ leaf_vlan4002 }}"
 vrf:
-  - "{{ vrf_RED }}"
-  - "{{ vrf_BLUE }}"
+  - "{{ vrf_mgmt }}"
+  - "{{ vrf_RED_border }}"
+  - "{{ vrf_BLUE_border }}"
 bgp:
   asn: "{{ bgp_asn_prefix }}63"
   router_id: "{{vxlan_local_loopback_subnet}}.63"

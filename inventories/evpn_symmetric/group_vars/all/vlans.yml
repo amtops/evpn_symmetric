@@ -57,3 +57,35 @@ leaf_vlan4002:
   id: 4002
   vrf: BLUE
   hwaddress: "{{ mlag.sysmac }}"
+leaf_vlan101a:
+  name: vlan101
+  id: 101
+  vrf: RED
+  address:
+    - "10.1.101.2/24"
+  address_virtual:
+    - "00:00:00:00:ff:01 10.1.101.1/24"
+leaf_vlan101b:
+  name: vlan101
+  id: 101
+  vrf: RED
+  address:
+    - "10.1.101.3/24"
+  address_virtual:
+    - "00:00:00:00:ff:01 10.1.101.1/24"
+leaf_vlan102a:
+  name: vlan102
+  id: 102
+  vrf: BLUE
+  address:
+    - "10.1.102.2/24"
+  address_virtual:
+    - "00:00:00:00:ff:02 10.1.102.1/24"
+leaf_vlan102b:
+  name: vlan102
+  id: 102
+  vrf: BLUE
+  address:
+    - "10.1.102.3/24"
+  address_virtual:
+    - "00:00:00:00:ff:03 10.1.102.1/24"

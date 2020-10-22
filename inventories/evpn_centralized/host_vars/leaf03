@@ -8,6 +8,9 @@ interfaces:
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
   - { name: swp53, profile: "{{ leaf_spine_interface }}" }
   - { name: swp54, profile: "{{ leaf_spine_interface }}" }
+eth0:
+  ips:
+    - "192.168.200.13/24"
 vnis:
   - "{{ vni10_leaf }}"
   - "{{ vni20_leaf }}"
@@ -26,6 +29,8 @@ mlag:
 vlans:
   - "{{ leaf_vlan10 }}"
   - "{{ leaf_vlan20 }}"
+vrf:
+  - "{{ vrf_mgmt }}"
 bgp:
   asn: "{{ bgp_asn_prefix }}02"
   router_id: "{{vxlan_local_loopback_subnet}}.3"
@@ -46,3 +51,4 @@ bgp:
     - name: l2vpn_evpn
       neighbors:
         - { interface: underlay, activate: yes }
+      advertise_all_vni: yes

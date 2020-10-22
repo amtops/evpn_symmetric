@@ -9,13 +9,11 @@ iface eth0 inet dhcp
 # The data plane network interfaces
 auto eth1
 iface eth1 inet manual
-  bond-master uplink
   # Required for Vagrant
   post-up ip link set promisc on dev eth1
 
 auto eth2
 iface eth2 inet manual
-  bond-master uplink
   # Required for Vagrant
   post-up ip link set promisc on dev eth2
 
@@ -24,7 +22,7 @@ iface uplink inet static
   address {{ devices[inventory_hostname].bond.ip | ipaddr('address')  }}
   netmask {{ devices[inventory_hostname].bond.ip | ipaddr('netmask')  }}
   mtu 9000
-  bond-slaves none
+  bond-slaves eth1 eth2
   bond-mode 802.3ad
   bond-miimon 100
   bond-lacp-rate 1

@@ -8,6 +8,11 @@ interfaces:
   - { name: swp4, profile: "{{ leaf_spine_interface }}" }
   - { name: swp5, profile: "{{ leaf_spine_interface }}" }
   - { name: swp6, profile: "{{ leaf_spine_interface }}" }
+eth0:
+  ips:
+    - "192.168.200.23/24"
+vrf:
+  - "{{ vrf_mgmt }}"
 bgp:
   asn: "{{ bgp_asn_prefix }}99"
   router_id: "{{vxlan_local_loopback_subnet}}.103"

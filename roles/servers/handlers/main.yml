@@ -1,8 +1,7 @@
 ---
-- name: reboot server
-  reboot:
-    reboot_timeout: 1200
-    test_command: pwd
+- name: restart networking
+  become: true
+  command: ifreload -a
 
 - name: restart ntp
   service:

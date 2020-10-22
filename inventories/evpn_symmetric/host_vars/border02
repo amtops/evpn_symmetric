@@ -3,6 +3,9 @@ loopback:
     - "{{vxlan_local_loopback_subnet}}.64/32"
   vxlan_local_tunnel_ip: "{{vxlan_local_loopback_subnet}}.64"
   clag_vxlan_anycast_ip: "{{vxlan_anycast_loopback_subnet}}.254"
+eth0:
+  ips:
+    - "192.168.200.64/24"
 interfaces:
   - { name: swp51, profile: "{{ leaf_spine_interface }}" }
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
@@ -13,6 +16,8 @@ vnis:
   - "{{ vniBLUE_leaf }}"
 bridge:
   vids:
+    - 101
+    - 102
     - 4001
     - 4002
 mlag:
@@ -23,11 +28,14 @@ mlag:
   bonds:
     - { profile: "{{ mlagBondProfileFW }}", name: bond3, ports: [swp3], id: 1 }
 vlans:
+  - "{{ leaf_vlan101a }}"
+  - "{{ leaf_vlan102a }}"
   - "{{ leaf_vlan4001 }}"
   - "{{ leaf_vlan4002 }}"
 vrf:
-  - "{{ vrf_RED }}"
-  - "{{ vrf_BLUE }}"
+  - "{{ vrf_mgmt }}"
+  - "{{ vrf_RED_border }}"
+  - "{{ vrf_BLUE_border }}"
 bgp:
   asn: "{{ bgp_asn_prefix }}32"
   router_id: "{{vxlan_local_loopback_subnet}}.64"

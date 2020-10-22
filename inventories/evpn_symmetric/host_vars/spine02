@@ -1,6 +1,9 @@
 loopback:
   ips:
     - "{{vxlan_local_loopback_subnet}}.102/32"
+eth0:
+  ips:
+    - "192.168.200.22/24"
 interfaces:
   - { name: swp1, profile: "{{ leaf_spine_interface }}" }
   - { name: swp2, profile: "{{ leaf_spine_interface }}" }
@@ -29,3 +32,5 @@ bgp:
     - name: l2vpn_evpn
       neighbors:
         - { interface: underlay, activate: yes }
+vrf:
+  - "{{ vrf_mgmt }}"

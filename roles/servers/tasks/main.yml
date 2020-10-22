@@ -7,15 +7,11 @@
   template:
     src: ntp.j2
     dest: /etc/ntp.conf
+    mode: 0644
   notify:
     - restart ntp
 
 - meta: flush_handlers
-
-- name: Add bonding module
-  modprobe:
-    name: bonding
-    state: present
 
 - name: Add lldp package
   apt:
@@ -26,19 +22,11 @@
   copy:
     src: port_info.conf
     dest: /etc/lldpd.d/port_info.conf
-
-- name: Add ifenslave
-  apt:
-    name: ifenslave
-    state: present
-
-- name: Remove netplan
-  apt:
-    name: netplan.io
-    state: absent
+    mode: 0644
 
 - name: Push interfaces config to servers
   template:
     src: interfaces.j2
     dest: /etc/network/interfaces
-  notify: reboot server
+    mode: 0644
+  notify: restart networking

@@ -3,6 +3,9 @@ loopback:
   ips:
     - "{{vxlan_local_loopback_subnet}}.2/32"
   vxlan_local_tunnel_ip: "{{vxlan_local_loopback_subnet}}.2"
+eth0:
+  ips:
+    - "192.168.200.12/24"
 interfaces:
   - { name: swp51, profile: "{{ leaf_spine_interface }}" }
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }
@@ -35,6 +38,7 @@ vlans:
   - "{{ leaf_vlan4001 }}"
   - "{{ leaf_vlan4002 }}"
 vrf:
+  - "{{ vrf_mgmt }}"
   - "{{ vrf_RED }}"
   - "{{ vrf_BLUE }}"
 bgp:
