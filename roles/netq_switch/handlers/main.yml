@@ -1,6 +1,6 @@
 ---
-- name: restart netq
-  service:
-    name: netq-agent
-    state: restarted
-    enabled: True
+- name: restart netq agent
+  command: netq config restart agent
+
+- name: restart netq cli
+  command: netq config restart cli
