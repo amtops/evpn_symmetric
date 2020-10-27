@@ -5,7 +5,7 @@ loopback:
   clag_vxlan_anycast_ip: "{{vxlan_anycast_loopback_subnet}}.2"
 eth0:
   ips:
-    - "192.168.200.15/24"
+    - "192.168.200.14/24"
 interfaces:
   - { name: swp51, profile: "{{ leaf_spine_interface }}" }
   - { name: swp52, profile: "{{ leaf_spine_interface }}" }

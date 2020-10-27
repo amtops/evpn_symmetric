@@ -1,8 +1,7 @@
 netq-cli:
-  netq-user: air@cumulusnetworks.com
-  port: 443
-  premises: CITC
-  server: api.air.netq.cumulusnetworks.com
+  port: {{ netq.cli_port }}
+  premises: {{ netq.cli_premises }}
+  server: {{ netq.cli_server }}
   vrf: mgmt
 netq-agent:
   port: 31980

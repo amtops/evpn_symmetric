@@ -60,8 +60,8 @@ tacacs:
 netq:
   version: latest
   agent_server: 192.168.200.250
-  cli_server: api.netq.cumulusnetworks.com
+  cli_server: api.air.netq.cumulusnetworks.com
   cli_access_key: long-key-0987654321
   cli_secret_key: long-key-1234567890
-  cli_premise: demo-site-1234
+  cli_premises: CITC
   cli_port: 443

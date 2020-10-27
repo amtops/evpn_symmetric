@@ -1,4 +1,10 @@
 ---
+- name: check if running on air
+  set_fact:
+    on_air: true
+  when: item.mount == '/mnt/air'
+  loop: "{{ ansible_facts.mounts }}"
+
 - name: Add Cumulus Apt Key
   apt_key:
     url: "https://apps3.cumulusnetworks.com/setup/cumulus-apps-deb.pubkey"
@@ -16,33 +22,34 @@
       - netq-apps
       - netq-agent
     state: latest # noqa 403
-    policy_rc_d: 0
 
-# This way is more idemotent but not ideal for netq. It works, but has some caveats.
-#
-- name: copy netq config file
-  template:
-    src: netq.yml.j2
-    dest: /etc/netq/netq.yml
-    mode: 0644
-  notify: restart netq
+- name: configure netq-agent
+  command: netq config add agent server {{ netq.agent_server }}
+  register: result
+  changed_when: '"Updated" in result.stdout'
+  failed_when: '"Updated" not in result.stdout'
 
-# Working with netq via shell isn't idempodent. Working on this
-#- name: configure netq-agent
-#  command: netq config add agent server {{ netq.agent_server }}
-#  register: result
-#  changed_when: '"Updated" in result.stdout'
-#  failed_when: '"Updated" not in result.stdout'
+- name: restart netq-agent
+  command: netq config restart agent
+  register: result
+  changed_when: '"Restarting" in result.stdout'
+  failed_when: '"Restarting" not in result.stdout'
 
-#- name: restart netq-agent
-#  command: netq config restart agent
-#  register: result
-#  changed_when: '"Restarting" in result.stdout'
-#  failed_when: '"Restarting" not in result.stdout'
+# Don't need the CLI configured for AIR
+- name: configure netq-cli for NetQ Cloud
+  command: >
+    netq config add cli server {{ netq.cli_server }}
+    access_key {{ netq.cli_access_key }}
+    secret-key {{ netq.cli_secret_key }}
+    premise {{ netq.cli_premise }}
+    port {{ netq.cli_port }}
+  register: result
+  changed_when: '"Updated" in result.stdout'
+  failed_when: '"Updated" not in result.stdout'
+  when: not on_air
 
-# Don't need the CLI configured for CI nor do we want to do this for AIR, disabling for now.
-#- name: configure netq-cli
-#  shell: netq config add cli server {{ netq.cli_server }} access_key {{ netq.cli_access_key }} secret-key {{ netq.cli_secret_key }} premise {{ netq.cli_premise }} port {{ netq.cli_port }}
-
-#- name: restart cli
-#  shell: netq config restart cli
+- name: restart cli
+  command: netq config restart cli
+  register: result
+  changed_when: '"Restarting" in result.stdout'
+  failed_when: '"Restarting" not in result.stdout'
