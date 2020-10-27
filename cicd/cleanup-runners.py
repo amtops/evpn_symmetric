@@ -16,8 +16,14 @@ project = gl.projects.get(PROJECT_ID)
 
 for p_runner in project.runners.list(all=True):
     try:
-        if p_runner.attributes['status'] == "not_connected":
-            print("Removing not connected/inactive runner:")
+        if p_runner.attributes['status'] == "not_connected" and ("netq-ts:evpn_" in p_runner.attributes['description'] or "oob-mgmt-server:evpn_" in p_runner.attributes['description']):
+            print("Removing not connected runner:")
+            print(p_runner)
+            runner = gl.runners.get(p_runner.id)
+            print(runner)
+            runner.delete()
+        if p_runner.attributes['status'] == "offline" and ("netq-ts:evpn_" in p_runner.attributes['description'] or "oob-mgmt-server:evpn_" in p_runner.attributes['description']):
+            print("Removing offline runner:")
             print(p_runner)
             runner = gl.runners.get(p_runner.id)
             print(runner)
