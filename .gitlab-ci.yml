@@ -2,7 +2,7 @@
 stages:
   - lint
   - setup
-#  - trigger child pipelines
+  - trigger child pipelines
 
 lint:
   stage: lint
@@ -53,7 +53,7 @@ launch l2_only pipeline:
       - /^dev.*$/
     changes:
       - cicd/tests/evpn_l2only/*
-      - cicd/*
+#      - cicd/*
       - roles/**/*
       - playbooks/**/*
       - inventories/evpn_l2only/**/*
@@ -71,7 +71,7 @@ launch centralized pipeline:
       - /^dev.*$/
     changes:
       - cicd/tests/evpn_centralized/*
-      - cicd/*
+#      - cicd/*
       - roles/**/*
       - playbooks/**/*
       - inventories/evpn_centralized/**/*
@@ -89,7 +89,7 @@ launch symmetric pipeline:
       - /^dev.*$/
     changes:
       - cicd/tests/evpn_symmetric/*
-      - cicd/*
+#      - cicd/*
       - roles/**/*
       - playbooks/**/*
       - inventories/evpn_symmetric/**/*
