@@ -18,6 +18,8 @@ lint:
 generate-pipelines:
   stage: setup
   image: python:3.6
+  before_script:
+    - pip3 install jinja2
   script:
     - python3 ./cicd/generate-pipelines.py
   artifacts:
