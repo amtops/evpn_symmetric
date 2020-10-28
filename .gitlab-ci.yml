@@ -2,34 +2,27 @@
 stages:
   - lint
   - setup
-  - trigger child pipelines
+#  - trigger child pipelines
 
 lint:
   stage: lint
-  # image: python:3.6
   image:
     name: cytopia/ansible-lint:latest
     entrypoint: ["/bin/sh", "-c"]
   before_script:
     - pip3 install yamllint
-  #  - pip3 install yamllint ansible-lint
   script:
     - yamllint ./ -c cicd/.yamllint-ansible
     - ansible-lint -v
 
-# todo: make this python to render jinja2
 generate-pipelines:
   stage: setup
   image: python:3.6
-  before_script:
-    - pip3 install j2cli[yaml]
   script:
-    - bash ./cicd/generate-pipelines.sh
+    - python3 ./cicd/generate-pipelines.py
   artifacts:
     expire_in: 1 week
     untracked: true
-    paths:
-      - ./cicd/
   only:
     refs:
       - /^dev.*$/
