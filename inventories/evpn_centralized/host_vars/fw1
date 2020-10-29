@@ -1,5 +1,29 @@
 eth0:
   ips:
     - "192.168.200.61/24"
+bridge:
+  vids:
+    - 10
+    - 20
+  interfaces:
+    - { name: borderBond }
+vlans:
+  - name: vlan10
+    id: 10
+    address:
+      - "10.1.10.1/24"
+  - name: vlan20
+    id: 20
+    address:
+      - "10.1.20.1/24"
+bonds:
+  - profile:
+      bridge_vids:
+        - 10
+        - 20
+    name: borderBond
+    ports:
+      - swp1
+      - swp2
 vrf:
   - "{{ vrf_mgmt }}"
