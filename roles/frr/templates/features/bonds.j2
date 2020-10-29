@@ -1,0 +1,8 @@
+{% for bond in bonds|default() %}
+interface {{ bond.name }}
+{%   if bond.profile.pim is defined %}
+{%     if bond.profile.pim %}
+  ip pim
+{%     endif %}
+{%   endif %}
+{% endfor %}

@@ -1,22 +1,9 @@
 {% if comments|default(False) %}
 ###############
-# Mgmt interface
+# Eth0 interface
 ###############
-{{ mgmt | default() | to_nice_yaml | comment(prefix='# mgmt:', postfix='') -}}
+{{ eth0|default()|to_nice_yaml|comment(prefix='# mgmt:', postfix='') -}}
 {% endif %}
-auto mgmt
-iface mgmt
-    vrf-table auto
-    address 127.0.0.1/8
-    address ::1/128
-{% for address in mgmt.ips|default() %}
-    address {{ address }}
-{% endfor %}
-{% for extra in mgmt.extras|default() %}
-    {{ extra }}
-{% endfor %}
-
-
 {% if eth0.ips is not defined %}
 auto eth0
 iface eth0 inet dhcp
@@ -32,3 +19,5 @@ iface eth0
     {{ extra }}
 {%   endfor %}
 {% endif %}
+
+{##}

@@ -5,17 +5,26 @@ log syslog informational
 zebra nexthop proto only
 service integrated-vtysh-config
 !
-{% if evpn_mh is defined %}
-{% include './features/evpn_mh.conf.j2' %}
+{% if pim is defined %}
+{%   include './features/pim.j2' %}
 {% endif %}
-!
+{% if interfaces is defined %}
+{%   include './features/interfaces.j2' %}
+{% endif %}
+{% if evpn_mh is defined %}
+{%   if evpn_mh.bonds is defined %}
+{%     include './features/bonds_evpn_mh.j2' %}
+{%   endif %}
+{% endif %}
+{% if bonds is defined %}
+{%   include './features/bonds.j2' %}
+{% endif %}
 {% if vrf is defined %}
 {%   include './features/vrf.j2' %}
 {% endif %}
 {% if bgp is defined %}
 {%   include './features/bgp.j2' %}
 {% endif %}
-
 !
 line vty
 !

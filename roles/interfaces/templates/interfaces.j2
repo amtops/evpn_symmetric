@@ -1,6 +1,6 @@
 {{ ansible_managed }}
 {% include './features/loopback.j2' %}
-{% include './features/mgmt.j2' %}
+{% include './features/eth0.j2' %}
 {% if vrf is defined %}
 {%   include './features/vrfs.j2' %}
 {% endif %}
@@ -14,17 +14,16 @@
 {%   include './features/vlans.j2' %}
 {% endif %}
 {% if interfaces is defined %}
-{%   include './features/swps.j2' %}
+{%   include './features/interfaces.j2' %}
 {% endif %}
 {% if mlag is defined %}
 {%   include './features/mlag.j2' %}
-{%   include './features/mlagbonds.j2' %}
+{%   include './features/bonds_mlag.j2' %}
 {% endif %}
-{% if evpn_mh.rp_links is defined %}
-{%   include './features/evpn_mh_rp_link.j2' %}
-{% endif %}
-{% if evpn_mh.bonds is defined %}
-{%   include './features/evpn_mh_bonds.j2' %}
+{% if evpn_mh is defined %}
+{%   if evpn_mh.bonds is defined %}
+{%     include './features/bonds_evpn_mh.j2' %}
+{%   endif %}
 {% endif %}
 {% if bonds is defined %}
 {%   include './features/bonds.j2' %}

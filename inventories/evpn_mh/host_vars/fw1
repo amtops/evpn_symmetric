@@ -5,6 +5,8 @@ bridge:
   vids:
     - 101
     - 102
+  interfaces:
+    - { name: borderBond }
 vlans:
   - name: vlanRED
     id: 101
@@ -16,6 +18,7 @@ vlans:
       - "10.1.102.4/24"
 bonds:
   - profile:
+      pim: True
       bridge_vids:
         - 101
         - 102

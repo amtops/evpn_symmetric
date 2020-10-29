@@ -9,12 +9,11 @@
 auto {{ port }}
 iface {{ port }}
     alias bond member of {{ bond.name }}
-    mtu 9000
 {%   endfor %}
 auto {{ bond.name }}
 iface {{ bond.name }}
     alias {{ bond.name }} on {{ bond.ports|join(' and ') }}
-    mtu 9000
+    mtu {{ bond.profile.mtu|default( "9000" ) }}
 {%   if bond.profile.bridge_access is defined %}
     bridge-access {{ bond.profile.bridge_access }}
 {%   endif %}
@@ -31,5 +30,3 @@ iface {{ bond.name }}
 {%   endfor %}
 
 {% endfor %}
-
-
