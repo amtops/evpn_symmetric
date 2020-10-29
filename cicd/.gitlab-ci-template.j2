@@ -87,7 +87,7 @@ oob-mgmt runner delete:
     - test from oob-mgmt
 
 # delete the test simulation
-delete test simulation:
+cleanup and report:
   stage: cleanup
   before_script:
     - pip3 install --cache-dir $PIP_CACHE_DIR requests
