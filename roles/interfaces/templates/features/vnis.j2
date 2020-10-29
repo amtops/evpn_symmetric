@@ -16,5 +16,6 @@ iface {{ vni.name }}
 {%   for extra in vni.extras|default() %}
     {{ extra }}
 {%   endfor %}
+
 {% endfor %}
 

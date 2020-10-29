@@ -9,5 +9,6 @@ auto {{ interface.name }}
 iface {{ interface.name }}
 {%   for extra in interface.profile.extras|default() %}
     {{ extra }}
-{%   endfor %} 
+{%   endfor %}
+
 {% endfor %}

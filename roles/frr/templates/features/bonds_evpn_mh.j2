@@ -1,0 +1,10 @@
+{% if evpn_mh.bonds is defined %}
+{%   for bond in evpn_mh.bonds %}
+interface {{ bond.name }}
+{%     if bond.es_df_pref is defined %}
+  evpn mh es-df-pref {{ bond.es_df_pref }}
+{%     endif %}
+  evpn mh es-id {{ bond.id }}
+  evpn mh es-sys-mac {{ evpn_mh.sysmac }}
+{%   endfor %}
+{% endif %}

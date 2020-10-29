@@ -5,6 +5,8 @@ bridge:
   vids:
     - 101
     - 102
+  interfaces:
+    - { name: borderBond }
 vlans:
   - name: vlanRED
     id: 101
