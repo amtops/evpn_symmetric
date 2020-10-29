@@ -28,14 +28,14 @@ simulation_response = {}
 with open('simulation_put_response.json') as json_file:
     simulation_response = json.load(json_file)
 
-print("Test sim response from duplication pulled back in:")
-print(json.dumps(simulation_response, indent=4))
+#print("Test sim response from duplication pulled back in:")
+#print(json.dumps(simulation_response, indent=4))
 
 # generate the simulation control URL
-simulation_control_url = simulation_response["url"] + "control/"
+#simulation_control_url = simulation_response["url"] + "control/"
 
-simulation_control_post_data = {}
-simulation_control_post_data["action"] = "store"
+#simulation_control_post_data = {}
+#simulation_control_post_data["action"] = "store"
 
 #print("About to POST:")
 #print(json.dumps(simulation_control_post_data, indent=4))
