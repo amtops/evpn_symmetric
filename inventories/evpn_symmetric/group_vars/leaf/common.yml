@@ -58,7 +58,6 @@ bgp:
     - { interface: swp54, unnumbered: yes, peergroup: underlay }
   extras:
     - "bgp bestpath as-path multipath-relax"
-    - "neighbor peerlink.4094 allowas-in"
   address_family:
     - name: ipv4_unicast
       redistribute:
