@@ -25,7 +25,7 @@ HEADERS["Authorization"] = "Bearer " + air.get_token(username=os.getenv('AIR_USE
 ########## Delete the sim we cloned for test
 # pull back in simulation PUT response from earlier job for details
 simulation_response = {}
-with open('simulation_put_response.json') as json_file:
+with open('simulation_patch_response.json') as json_file:
     simulation_response = json.load(json_file)
 
 #print("Test sim response from duplication pulled back in:")
