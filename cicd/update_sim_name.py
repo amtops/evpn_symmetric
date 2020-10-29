@@ -40,30 +40,32 @@ simulation_url = duplicate_response["simulation"]["url"]
 
 # calculate sleep/expires timers for CI run
 now_time = datetime.now()
-expires_at = now_time + timedelta(hours=24)
+expires_at = now_time + timedelta(hours=12)
 sleep_at = now_time + timedelta(hours=8)
 
-# build the json body for the PUT to update the duplicated sim
-simulation_put_data = {}
-simulation_put_data["topology"] = duplicate_response["simulation"]["topology"]
-simulation_put_data["name"] = SITE + ":" + PARENT_PIPELINE_ID
-simulation_put_data["title"] = "CI Test Simulation"
-simulation_put_data["expires_at"] = expires_at.isoformat()
-simulation_put_data["sleep_at"] = sleep_at.isoformat()
+# build the json body for the PATCH to update the duplicated sim
+simulation_patch_data = {}
+simulation_patch_data["topology"] = duplicate_response["simulation"]["topology"]
+simulation_patch_data["name"] = SITE + ":" + PARENT_PIPELINE_ID
+simulation_patch_data["title"] = "PRA CI Simulation"
+simulation_patch_data["expires_at"] = expires_at.isoformat()
+# don't sleep - just expire
+simulation_patch_data["sleep"] = "false"
+#simulation_patcj_data["sleep_at"] = sleep_at.isoformat()
 
-# PUT to update the duplicated sim
+# PATCH to update the duplicated sim
 try:
-    simulation_put_response = requests.put(url=simulation_url, headers=HEADERS, json=simulation_put_data)
-    simulation_put_response.raise_for_status()
-    simulation_put_response = simulation_put_response.json()
+    simulation_patch_response = requests.patch(url=simulation_url, headers=HEADERS, json=simulation_patch_data)
+    simulation_patch_response.raise_for_status()
+    simulation_patch_response = simulation_patch_response.json()
 except requests.exceptions.HTTPError as err:
     print("HTTP Error submitting the clone instructions!")
     print(err)
     sys.exit(1)
 
-print("Simulation PUT/update response:")
-print(json.dumps(simulation_put_response, indent=4))
+print("Simulation PATCH/update response:")
+print(json.dumps(simulation_patch_response, indent=4))
 print("Writing to file...")
 
-with open('simulation_put_response.json', 'w') as outfile:
-    json.dump(simulation_put_response, outfile)
+with open('simulation_patch_response.json', 'w') as outfile:
+    json.dump(simulation_patch_response, outfile)

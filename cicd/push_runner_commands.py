@@ -32,13 +32,13 @@ HEADERS = {}
 HEADERS["Authorization"] = "Bearer " + air.get_token(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 ################
-# pull in the artifact from the job where we performed PUT /simulation/id to update the name
-simulation_put_response = {}
-with open('simulation_put_response.json') as json_file:
-    simulation_put_response = json.load(json_file)
+# pull in the artifact from the job where we performed PATCH /simulation/id to update the name
+simulation_patch_response = {}
+with open('simulation_patch_response.json') as json_file:
+    simulation_patch_response = json.load(json_file)
 
 ## Pull out simulation_node list
-node_list = simulation_put_response["nodes"]
+node_list = simulation_patch_response["nodes"]
 
 print("NODE LIST:")
 print(node_list)

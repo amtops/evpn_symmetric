@@ -39,7 +39,7 @@ provision:
   script:
     - ansible-playbook playbooks/deploy.yml -i inventories/{{ site }}/hosts
   after_script:
-    - sleep 180 # sleep for 180 sec to converge/stabilize
+    - sleep 120 # sleep for 120 sec to converge/stabilize
   tags:
     - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
   dependencies: []
@@ -87,7 +87,7 @@ oob-mgmt runner delete:
     - test from oob-mgmt
 
 # delete the test simulation
-delete test simulation:
+cleanup and report:
   stage: cleanup
   before_script:
     - pip3 install --cache-dir $PIP_CACHE_DIR requests
