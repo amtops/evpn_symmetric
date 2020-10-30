@@ -39,7 +39,7 @@ bgp:
   peergroups:
     - { name: underlay, remote_as: external }
   neighbors:
-    - { interface: peerlink.4094, unnumbered: yes, remote_as: internal }
+    - { interface: peerlink.4094, unnumbered: yes, peergroup: underlay }
     - { interface: swp51, unnumbered: yes, peergroup: underlay }
     - { interface: swp52, unnumbered: yes, peergroup: underlay }
     - { interface: swp53, unnumbered: yes, peergroup: underlay }
