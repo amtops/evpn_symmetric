@@ -5,8 +5,6 @@ bridge:
   vids:
     - 101
     - 102
-  interfaces:
-    - { name: borderBond }
 vlans:
   - name: vlanRED
     id: 101
@@ -17,15 +15,13 @@ vlans:
     address:
       - "10.1.102.4/24"
 bonds:
-  - profile:
+  - name: borderBond
+    ports: [ swp1, swp2 ]
+    bridge:
+      vids: [ 101, 102 ]
+    options:
       pim: True
-      bridge_vids:
-        - 101
-        - 102
-    name: borderBond
-    ports:
-      - swp1
-      - swp2
+      mtu: 9000
 vrf:
   - "{{ vrf_mgmt }}"
   - "{{ vrf_default_FW }}"

@@ -10,10 +10,12 @@ interface lo
 {% endif %}
 {% for interface in interfaces|default() %}
 interface {{ interface.name }}
-{%   if interface.profile.evpn_mh_uplink is defined %}
+{%   if interface.options is defined %}
+{%     if interface.options.evpn_mh_uplink is defined %}
   evpn mh uplink
-{%   endif %}
-{%   if interface.profile.pim is defined %}
+{%     endif %}
+{%     if interface.options.pim is defined %}
   ip pim
+{%     endif %}
 {%   endif %}
 {% endfor %}

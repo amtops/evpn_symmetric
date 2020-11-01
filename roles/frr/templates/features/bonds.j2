@@ -1,8 +1,18 @@
 {% for bond in bonds|default() %}
 interface {{ bond.name }}
-{%   if bond.profile.pim is defined %}
-{%     if bond.profile.pim %}
+{%   if bond.options is defined %}
+{%     if bond.options.pim is defined %}
+{%       if bond.options.pim %}
   ip pim
+{%       endif %}
 {%     endif %}
 {%   endif %}
+{%   if bond.es_df_pref is defined %}
+  evpn mh es-df-pref {{ bond.es_df_pref }}
+{%   endif %}
+{%   if bond.es_id is defined %}
+  evpn mh es-id {{ bond.es_id }}
+  evpn mh es-sys-mac {{ evpn_mh.sysmac }}
+{%   endif %}
 {% endfor %}
+

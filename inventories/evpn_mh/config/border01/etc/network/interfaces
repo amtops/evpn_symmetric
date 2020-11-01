@@ -26,7 +26,7 @@ iface BLUE
 
 auto bridge
 iface bridge
-    bridge-ports bond3 
+    bridge-ports bond1
     bridge-ports vni101 vni102 vniRED vniBLUE 
     bridge-vids 101 102 4001 4002  
     bridge-vlan-aware yes
@@ -101,35 +101,19 @@ iface vlan4002
 
 auto swp51
 iface swp51
-    alias leaf to spine
+    alias to spine
 
 auto swp52
 iface swp52
-    alias leaf to spine
+    alias to spine
 
 auto swp53
 iface swp53
-    alias leaf to spine
+    alias to spine
 
 auto swp54
 iface swp54
-    alias leaf to spine
-
-auto swp3
-iface swp3
-    alias bond member of bond3
-    mtu 9000
-
-auto bond3
-iface bond3
-    alias bond3 on swp3
-    mtu 9000
-    es-sys-mac 44:38:39:BE:EF:FF
-    bond-mode 802.3ad
-    bond-min-links 1
-    bond-lacp-rate 1
-    bridge-vids 101 102
-    bond-slaves swp3 
+    alias to spine
 
 auto swp49
 iface swp49
@@ -139,7 +123,16 @@ iface swp50
     alias bond member of rp_link
 auto rp_link
 iface rp_link
-    alias rp_link on swp49 and swp50
-    mtu 9216
     bond-slaves swp49 swp50 
+    mtu 9216
+
+auto swp3
+iface swp3
+    alias bond member of bond1
+auto bond1
+iface bond1
+    bond-slaves swp3 
+    es-sys-mac 44:38:39:BE:EF:FF
+    bridge-vids 101 102
+    mtu 9000
 

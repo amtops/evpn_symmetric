@@ -1,4 +1,0 @@
----
-rp_link_bond:
-  pim: True
-  mtu: 9216

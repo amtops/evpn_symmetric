@@ -13,6 +13,8 @@ iface eth0
 auto mgmt
 iface mgmt
   vrf-table auto
+  address 127.0.0.1/8
+  address ::1/128
 
 auto RED
 iface RED
@@ -25,7 +27,7 @@ iface BLUE
 auto bridge
 iface bridge
     bridge-ports peerlink
-    bridge-ports bond3 
+    bridge-ports bond1
     bridge-ports vniRED vniBLUE 
     bridge-vids 101 102 4001 4002  
     bridge-vlan-aware yes
@@ -80,19 +82,19 @@ iface vlan4002
 
 auto swp51
 iface swp51
-    alias leaf to spine
+    alias to spine
 
 auto swp52
 iface swp52
-    alias leaf to spine
+    alias to spine
 
 auto swp53
 iface swp53
-    alias leaf to spine
+    alias to spine
 
 auto swp54
 iface swp54
-    alias leaf to spine
+    alias to spine
 
 auto swp49
 iface swp49
@@ -110,19 +112,16 @@ auto peerlink.4094
 iface peerlink.4094
     clagd-backup-ip 10.10.10.63
     clagd-peer-ip linklocal
-    clagd-priority 1000
+    clagd-priority 32768
     clagd-sys-mac 44:38:39:BE:EF:FF
 
 auto swp3
 iface swp3
-    alias bond member of bond3
-    mtu 9000
-
-auto bond3
-iface bond3
-    alias bond3 on swp3
-    mtu 9000
+    alias bond member of bond1
+auto bond1
+iface bond1
+    bond-slaves swp3 
     clag-id 1
     bridge-vids 101 102
-    bond-slaves swp3 
+    mtu 9000
 

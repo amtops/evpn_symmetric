@@ -25,7 +25,7 @@ iface BLUE
 
 auto bridge
 iface bridge
-    bridge-ports bond1 bond2 bond3 
+    bridge-ports bond1 bond2 bond3
     bridge-ports vni10 vni20 vni30 vniRED vniBLUE 
     bridge-vids 10 20 30 4001 4002  
     bridge-vlan-aware yes
@@ -118,35 +118,29 @@ iface vlan4002
 
 auto swp51
 iface swp51
-    alias leaf to spine
+    alias to spine
 
 auto swp52
 iface swp52
-    alias leaf to spine
+    alias to spine
 
 auto swp53
 iface swp53
-    alias leaf to spine
+    alias to spine
 
 auto swp54
 iface swp54
-    alias leaf to spine
+    alias to spine
 
 auto swp1
 iface swp1
     alias bond member of bond1
-    mtu 9000
-
 auto bond1
 iface bond1
-    alias bond1 on swp1
-    mtu 9000
-    es-sys-mac 44:38:39:BE:EF:AA
-    bond-mode 802.3ad
-    bond-min-links 1
-    bond-lacp-rate 1
-    bridge-access 10
     bond-slaves swp1 
+    es-sys-mac 44:38:39:BE:EF:AA
+    bridge-access 10
+    mtu 9000
     bond-lacp-bypass-allow yes
     mstpctl-bpduguard yes
     mstpctl-portadminedge yes
@@ -154,18 +148,12 @@ iface bond1
 auto swp2
 iface swp2
     alias bond member of bond2
-    mtu 9000
-
 auto bond2
 iface bond2
-    alias bond2 on swp2
-    mtu 9000
-    es-sys-mac 44:38:39:BE:EF:AA
-    bond-mode 802.3ad
-    bond-min-links 1
-    bond-lacp-rate 1
-    bridge-access 20
     bond-slaves swp2 
+    es-sys-mac 44:38:39:BE:EF:AA
+    bridge-access 20
+    mtu 9000
     bond-lacp-bypass-allow yes
     mstpctl-bpduguard yes
     mstpctl-portadminedge yes
@@ -173,18 +161,12 @@ iface bond2
 auto swp3
 iface swp3
     alias bond member of bond3
-    mtu 9000
-
 auto bond3
 iface bond3
-    alias bond3 on swp3
-    mtu 9000
-    es-sys-mac 44:38:39:BE:EF:AA
-    bond-mode 802.3ad
-    bond-min-links 1
-    bond-lacp-rate 1
-    bridge-access 30
     bond-slaves swp3 
+    es-sys-mac 44:38:39:BE:EF:AA
+    bridge-access 30
+    mtu 9000
     bond-lacp-bypass-allow yes
     mstpctl-bpduguard yes
     mstpctl-portadminedge yes

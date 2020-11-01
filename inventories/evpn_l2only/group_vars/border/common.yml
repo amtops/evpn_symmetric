@@ -5,14 +5,22 @@ loopback:
     - "{{ vxlan_local_loopback }}"
   vxlan_local_tunnel_ip: "{{ vxlan_local_loopback | ipaddr('address') }}"
   clag_vxlan_anycast_ip: "{{ vxlan_anycast_loopback | ipaddr('address') }}"
-interfaces:
-  - { name: swp51, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp52, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp53, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp54, profile: "{{ leaf_spine_interface }}" }
 eth0:
   ips:
     - "{{ eth0_ip }}"
+interfaces:
+  - { name: swp51, options: "{{ leaf_spine_interface }}" }
+  - { name: swp52, options: "{{ leaf_spine_interface }}" }
+  - { name: swp53, options: "{{ leaf_spine_interface }}" }
+  - { name: swp54, options: "{{ leaf_spine_interface }}" }
+bonds:
+  - name: "bond1"
+    ports: [ "swp3" ]
+    clag_id: 1
+    bridge:
+      vids: [ 10, 20 ]
+    options:
+      mtu: 9000
 vrf:
   - "{{ vrf_mgmt }}"
 vnis:
@@ -27,8 +35,6 @@ mlag:
   priority: "{{ mlag_priority }}"
   peerlinks: [ swp49, swp50 ]
   backup: "{{ hostvars[ mlag_neighbor ].loopback.vxlan_local_tunnel_ip | ipaddr('address') }}"
-  bonds:
-    - { profile: "{{ mlagBondProfileFW }}", name: bond3, ports: [swp3], id: 1 }
 vlans:
   - "{{ vlan10 }}"
   - "{{ vlan20 }}"

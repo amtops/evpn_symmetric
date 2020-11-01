@@ -1,7 +1,10 @@
 ---
 leaf_spine_interface:
-  name: leaf_spine
   evpn_mh_uplink: True
   pim: True
   extras:
-    - "alias leaf to spine"
+    - "alias to spine"
+spine_leaf_interface:
+  pim: True
+  extras:
+    - "alias to leaf"

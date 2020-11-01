@@ -1,8 +1,8 @@
-{% if comments|default(False) %}
+{% if comments|default( False ) %}
 ###############
 # Bonds
 ###############
-{{ bonds | to_nice_yaml | comment(prefix='# bonds:', postfix='') -}}
+{{ bonds|to_nice_yaml|comment( prefix='# bonds:', postfix='' ) -}}
 {% endif %}
 {% for bond in bonds %}
 {%   for port in bond.ports %}
@@ -12,21 +12,33 @@ iface {{ port }}
 {%   endfor %}
 auto {{ bond.name }}
 iface {{ bond.name }}
-    alias {{ bond.name }} on {{ bond.ports|join(' and ') }}
-    mtu {{ bond.profile.mtu|default( "9000" ) }}
-{%   if bond.profile.bridge_access is defined %}
-    bridge-access {{ bond.profile.bridge_access }}
-{%   endif %}
-{%   if bond.profile.bridge_vids is defined %}
-    bridge-vids {{ bond.profile.bridge_vids|join(' ') }}
-{%   endif %}
-{%   if bond.profile.bridge_pvid is defined %}
-    bridge-pvid {{ bond.profile.bridge_pvid }}
-{%   endif %}
     bond-slaves {% for port in bond.ports %}{{ port }} {% endfor %}
 
-{%   for extra in bond.profile.extras|default() %}
+{%   if bond.es_id is defined %}
+    es-sys-mac {{ evpn_mh.sysmac }}
+{%   endif %}
+{%   if bond.clag_id is defined %}
+    clag-id {{ bond.clag_id }}
+{%   endif %}
+{%   if bond.bridge is defined %}
+{%     if bond.bridge.access is defined %}
+    bridge-access {{ bond.bridge.access }}
+{%     endif %}
+{%     if bond.bridge.vids is defined %}
+    bridge-vids {{ bond.bridge.vids|join(' ') }}
+{%     endif -%}
+{%     if bond.bridge.pvid is defined %}
+    bridge-pvid {{ bond.bridge.pvid }}
+{%     endif %}
+{%   endif %}
+{%   if bond.options is defined %}
+{%     if bond.options.mtu is defined %}
+    mtu {{ bond.options.mtu }}
+{%     endif %}
+{%     for extra in bond.options.extras|default() %}
     {{ extra }}
-{%   endfor %}
+{%     endfor %}
+{%   endif %}
 
 {% endfor %}
+

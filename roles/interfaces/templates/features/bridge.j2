@@ -12,14 +12,9 @@ iface bridge
 {% endif %}
 {% if mlag is defined %}
     bridge-ports peerlink
-    bridge-ports {% for mlag_bond in mlag.bonds %}{{ mlag_bond.name }} {% endfor %}
-
 {% endif %}
-{% if evpn_mh is defined %}
-{%    if evpn_mh.bonds is defined %}
-    bridge-ports {% for evpn_mh_bond in evpn_mh.bonds %}{{ evpn_mh_bond.name }} {% endfor %}
-
-{%    endif %}
+{% if bonds|selectattr('bridge', 'defined') is defined %}
+    bridge-ports {{ bonds|selectattr('bridge', 'defined')|map(attribute='name')|list|join(' ') }}
 {% endif %}
 {% if vnis is defined %}
     bridge-ports {% for vni in vnis %}{{ vni.name }} {% endfor %}
