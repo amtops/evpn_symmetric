@@ -16,7 +16,7 @@ iface mgmt
 
 auto bridge
 iface bridge
-    bridge-ports borderBond 
+    bridge-ports borderBond
     bridge-vids 101 102  
     bridge-vlan-aware yes
 
@@ -40,8 +40,7 @@ iface swp2
     alias bond member of borderBond
 auto borderBond
 iface borderBond
-    alias borderBond on swp1 and swp2
-    mtu 9000
-    bridge-vids 101 102
     bond-slaves swp1 swp2 
+    bridge-vids 101 102
+    mtu 9000
 

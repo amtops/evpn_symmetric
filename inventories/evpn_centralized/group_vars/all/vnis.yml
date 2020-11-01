@@ -1,9 +1,9 @@
 ---
-vni10_leaf:
+vni10:
   name: vni10
   vlan_id: 10
   vxlan_id: 10
-vni20_leaf:
+vni20:
   name: vni20
   vlan_id: 20
   vxlan_id: 20

@@ -11,11 +11,6 @@ service integrated-vtysh-config
 {% if interfaces is defined %}
 {%   include './features/interfaces.j2' %}
 {% endif %}
-{% if evpn_mh is defined %}
-{%   if evpn_mh.bonds is defined %}
-{%     include './features/bonds_evpn_mh.j2' %}
-{%   endif %}
-{% endif %}
 {% if bonds is defined %}
 {%   include './features/bonds.j2' %}
 {% endif %}

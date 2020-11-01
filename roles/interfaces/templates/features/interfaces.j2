@@ -7,8 +7,13 @@
 {% for interface in interfaces %}
 auto {{ interface.name }}
 iface {{ interface.name }}
-{%   for extra in interface.profile.extras|default() %}
+{%   if interface.options is defined %}
+{%     if interface.options.mtu is defined %}
+    mtu {{ interface.options.mtu }}
+{%     endif %}
+{%   for extra in interface.options.extras|default() %}
     {{ extra }}
 {%   endfor %}
+{% endif %}
 
 {% endfor %}

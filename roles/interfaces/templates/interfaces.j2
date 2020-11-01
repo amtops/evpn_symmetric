@@ -18,12 +18,6 @@
 {% endif %}
 {% if mlag is defined %}
 {%   include './features/mlag.j2' %}
-{%   include './features/bonds_mlag.j2' %}
-{% endif %}
-{% if evpn_mh is defined %}
-{%   if evpn_mh.bonds is defined %}
-{%     include './features/bonds_evpn_mh.j2' %}
-{%   endif %}
 {% endif %}
 {% if bonds is defined %}
 {%   include './features/bonds.j2' %}

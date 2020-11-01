@@ -2,16 +2,16 @@
 loopback:
   ips:
     - "{{ vxlan_local_loopback }}"
-interfaces:
-  - { name: swp1, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp2, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp3, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp4, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp5, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp6, profile: "{{ leaf_spine_interface }}" }
 eth0:
   ips:
     - "{{ eth0_ip }}"
+interfaces:
+  - { name: swp1, options: "{{ spine_leaf_interface }}" }
+  - { name: swp2, options: "{{ spine_leaf_interface }}" }
+  - { name: swp3, options: "{{ spine_leaf_interface }}" }
+  - { name: swp4, options: "{{ spine_leaf_interface }}" }
+  - { name: swp5, options: "{{ spine_leaf_interface }}" }
+  - { name: swp6, options: "{{ spine_leaf_interface }}" }
 vrf:
   - "{{ vrf_mgmt }}"
 bgp:

@@ -12,12 +12,24 @@ eth0:
   ips:
     - "{{ eth0_ip }}"
 interfaces:
-  - { name: swp51, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp52, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp53, profile: "{{ leaf_spine_interface }}" }
-  - { name: swp54, profile: "{{ leaf_spine_interface }}" }
+  - { name: swp51, options: "{{ leaf_spine_interface }}" }
+  - { name: swp52, options: "{{ leaf_spine_interface }}" }
+  - { name: swp53, options: "{{ leaf_spine_interface }}" }
+  - { name: swp54, options: "{{ leaf_spine_interface }}" }
 bonds:
-  - { name: rp_link, profile: "{{ rp_link_bond }}", ports: [ "swp49", "swp50" ] }
+  - name: "rp_link"
+    ports: [ "swp49", "swp50" ]
+    options:
+      pim: True
+      mtu: 9216
+  - name: "bond1"
+    ports: [ "swp3" ]
+    es_id: 1
+    es_df_pref: "{{ es_df_pref | default( 1 ) }}"
+    bridge:
+      vids: [ 101, 102 ]
+    options:
+      mtu: 9000
 vnis:
   - "{{ vni101 }}"
   - "{{ vni102 }}"
@@ -37,8 +49,6 @@ msdp:
 evpn_mh:
   rp: True
   sysmac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
-  bonds:
-    - { profile: "{{ evpn_mhBondProfileFW }}", name: bond3, ports: [ swp3 ], id: 1, es_df_pref: "{{ es_df_pref }}" }
 vlans:
   - "{{ vlan101 }}"
   - "{{ vlan102 }}"
@@ -49,7 +59,7 @@ vrf:
   - "{{ vrf_RED_border }}"
   - "{{ vrf_BLUE_border }}"
 bgp:
-  asn: "{{ bgp_asn_prefix }}{{ id }}"
+  asn: "{{ bgp_asn_prefix }}0{{ id }}"
   router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
   peergroups:
     - { name: underlay, remote_as: external }

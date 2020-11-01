@@ -5,8 +5,6 @@ bridge:
   vids:
     - 10
     - 20
-  interfaces:
-    - { name: borderBond }
 vlans:
   - name: vlan10
     id: 10
@@ -17,13 +15,11 @@ vlans:
     address:
       - "10.1.20.1/24"
 bonds:
-  - profile:
-      bridge_vids:
-        - 10
-        - 20
-    name: borderBond
-    ports:
-      - swp1
-      - swp2
+  - name: borderBond
+    ports: [ swp1, swp2 ]
+    bridge:
+      vids: [ 10, 20 ]
+    options:
+      mtu: 9000
 vrf:
   - "{{ vrf_mgmt }}"
