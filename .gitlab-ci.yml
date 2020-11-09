@@ -1,27 +1,30 @@
 ---
 stages:
-  - lint
   - setup
-  - trigger child pipelines
+  - auto ci
+
+cache:
+  paths:
+    - .cache/pip/
 
 lint:
-  stage: lint
+  stage: setup
   image:
     name: cytopia/ansible-lint:latest
     entrypoint: ["/bin/sh", "-c"]
   before_script:
     - pip3 install yamllint
   script:
-    - yamllint ./ -c cicd/.yamllint-ansible
+    - yamllint ./ -c cicd/scripts/.yamllint-ansible
     - ansible-lint -v
 
-generate-pipelines:
+generate-auto-ci-pipeline:
   stage: setup
   image: python:3.6
   before_script:
     - pip3 install jinja2
   script:
-    - python3 ./cicd/generate-pipelines.py
+    - python3 ./cicd/scripts/generate-auto-ci-pipeline.py
   artifacts:
     expire_in: 1 week
     untracked: true
@@ -29,88 +32,10 @@ generate-pipelines:
     refs:
       - /^dev.*$/
 
-cleanup-runners:
-  stage: setup
-  image: python:3.6
-  before_script:
-    - pip3 install python-gitlab
-  script:
-    - python3 ./cicd/cleanup-runners.py
-  artifacts:
-    expire_in: 1 week
-    untracked: true
-  only:
-    refs:
-      - /^dev.*$/
-
-launch l2_only pipeline:
-  stage: trigger child pipelines
+start auto ci:
+  stage: auto ci
   trigger:
     include:
-      - artifact: evpn_l2only-pipeline.yml
-        job: generate-pipelines
+      - artifact: auto-ci-pipeline.yml
+        job: generate-auto-ci-pipeline
     strategy: depend
-  only:
-    refs:
-      - /^dev.*$/
-    changes:
-      - cicd/tests/evpn_l2only/*
-      - cicd/*
-      - roles/**/*
-      - playbooks/**/*
-      - inventories/evpn_l2only/**/*
-      - .gitlab-ci.yml
-
-launch centralized pipeline:
-  stage: trigger child pipelines
-  trigger:
-    include:
-      - artifact: evpn_centralized-pipeline.yml
-        job: generate-pipelines
-    strategy: depend
-  only:
-    refs:
-      - /^dev.*$/
-    changes:
-      - cicd/tests/evpn_centralized/*
-      - cicd/*
-      - roles/**/*
-      - playbooks/**/*
-      - inventories/evpn_centralized/**/*
-      - .gitlab-ci.yml
-
-launch symmetric pipeline:
-  stage: trigger child pipelines
-  trigger:
-    include:
-      - artifact: evpn_symmetric-pipeline.yml
-        job: generate-pipelines
-    strategy: depend
-  only:
-    refs:
-      - /^dev.*$/
-    changes:
-      - cicd/tests/evpn_symmetric/*
-      - cicd/*
-      - roles/**/*
-      - playbooks/**/*
-      - inventories/evpn_symmetric/**/*
-      - .gitlab-ci.yml
-
-#launch evpn_mh pipeline:
-#  stage: trigger child pipelines
-#  trigger:
-#    include:
-#      - artifact: evpn_mh-pipeline.yml
-#        job: generate-pipelines
-#    strategy: depend
-#  only:
-#    refs:
-#      - /^dev.*$/
-#    changes:
-#      - cicd/tests/evpn_mh/*
-#      - cicd/*
-#      - roles/**/*
-#      - playbooks/**/*
-#      - inventories/evpn_mh/**/*
-#      - .gitlab-ci.yml

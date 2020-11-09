@@ -10,10 +10,9 @@ sites = os.listdir('inventories')
 parent_pipeline_id = os.getenv('CI_PIPELINE_ID')
 
 #load template
-file_loader = FileSystemLoader('cicd')
+file_loader = FileSystemLoader('cicd/templates')
 env = Environment(loader=file_loader)
-
-template = env.get_template('.gitlab-ci-template.j2')
+template = env.get_template('site-ci-template.j2')
 
 for site in sites:
   print (site)
