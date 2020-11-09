@@ -1,9 +1,6 @@
 ---
 image: python:3.6
 
-variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
 cache:
   paths:
     - .cache/pip
@@ -20,12 +17,12 @@ stages:
 duplicate snapshot:
   stage: build
   before_script:
-    - pip3 install --cache-dir $PIP_CACHE_DIR requests
-    - pip3 install --cache-dir $PIP_CACHE_DIR git+https://gitlab.com/cumulus-consulting/air/cumulus_air_sdk.git
+    - pip3 install jinja2
+    - pip3 install requests
+    - pip3 install git+https://gitlab.com/cumulus-consulting/air/cumulus_air_sdk.git
   script:
-    - python3 cicd/duplicate_snapshot.py
-    - python3 cicd/update_sim_name.py {{ site }} {{ parent_pipeline_id }}
-    - python3 cicd/push_runner_commands.py {{ site }} {{ parent_pipeline_id }}
+    - python3 cicd/scripts/duplicate_snapshot.py {{ site }} {{ parent_pipeline_id }}
+    - python3 cicd/scripts/push_runner_commands.py {{ site }} {{ parent_pipeline_id }}
   artifacts:
     expire_in: 1 week
     untracked: true
@@ -35,13 +32,13 @@ provision:
   stage: provision
   retry: 2
   before_script:
-    - sleep 120 # just to make sure sim is completely loaded
+    - sleep 60 # just to make sure sim is completely loaded
   script:
     - ansible-playbook playbooks/deploy.yml -i inventories/{{ site }}/hosts
   after_script:
-    - sleep 120 # sleep for 120 sec to converge/stabilize
+    - sleep 60 # sleep for 120 sec to converge/stabilize
   tags:
-    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
+    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt-server
   dependencies: []
 
 test from oob-mgmt:
@@ -53,7 +50,7 @@ test from oob-mgmt:
   script:
     - bash $SCRIPT   
   tags:
-    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
+    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt-server
   dependencies: []
 
 test from netq-ts:
@@ -82,7 +79,7 @@ oob-mgmt runner delete:
   script:
     - sudo gitlab-runner unregister --all-runners
   tags:
-    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt
+    - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt-server
   needs:
     - test from oob-mgmt
 
@@ -90,10 +87,13 @@ oob-mgmt runner delete:
 cleanup and report:
   stage: cleanup
   before_script:
-    - pip3 install --cache-dir $PIP_CACHE_DIR requests
-    - pip3 install --cache-dir $PIP_CACHE_DIR git+https://gitlab.com/cumulus-consulting/air/cumulus_air_sdk.git
+    - pip3 install requests
+    - pip3 install python-gitlab
+    - pip3 install git+https://gitlab.com/cumulus-consulting/air/cumulus_air_sdk.git
   script:
-    - python3 cicd/cleanup_test_sim.py
+    - python3 cicd/scripts/cleanup-runners.py {{ site }}
+    - python3 cicd/scripts/cleanup_test_sim.py
   artifacts:
     expire_in: 1 week
     untracked: true
+
