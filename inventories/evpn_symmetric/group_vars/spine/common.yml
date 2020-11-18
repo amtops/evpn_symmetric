@@ -26,8 +26,6 @@ bgp:
     - { interface: swp4, unnumbered: yes, peergroup: underlay }
     - { interface: swp5, unnumbered: yes, peergroup: underlay }
     - { interface: swp6, unnumbered: yes, peergroup: underlay }
-  extras:
-    - "bgp bestpath as-path multipath-relax"
   address_family:
     - name: ipv4_unicast
       redistribute:
