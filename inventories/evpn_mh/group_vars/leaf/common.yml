@@ -90,8 +90,6 @@ bgp:
     - { interface: swp52, unnumbered: yes, peergroup: underlay }
     - { interface: swp53, unnumbered: yes, peergroup: underlay }
     - { interface: swp54, unnumbered: yes, peergroup: underlay }
-  extras:
-    - "bgp bestpath as-path multipath-relax"
   address_family:
     - name: ipv4_unicast
       redistribute:
@@ -100,3 +98,22 @@ bgp:
       neighbors:
         - { interface: underlay, activate: yes }
       advertise_all_vni: yes
+  vrfs:
+    - name: RED
+      router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+      address_family:
+        - name: ipv4_unicast
+          redistribute:
+            - { type: connected }
+        - name: l2vpn_evpn
+          extras:
+            - "advertise ipv4 unicast"
+    - name: BLUE
+      router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+      address_family:
+        - name: ipv4_unicast
+          redistribute:
+            - { type: connected }
+        - name: l2vpn_evpn
+          extras:
+            - "advertise ipv4 unicast"

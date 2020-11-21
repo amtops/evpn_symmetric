@@ -14,8 +14,6 @@ vrf_RED_border:
   vxlan_id: 4001
   routes:
     - 10.1.30.0/24 10.1.101.4
-    - 10.1.10.0/24 Null0
-    - 10.1.20.0/24 Null0
 vrf_BLUE:
   name: BLUE
   vxlan_id: 4002
@@ -25,7 +23,6 @@ vrf_BLUE_border:
   routes:
     - 10.1.10.0/24 10.1.102.4
     - 10.1.20.0/24 10.1.102.4
-    - 10.1.30.0/24 Null0
 vrf_default_FW:
   name: default
   routes:

@@ -20,14 +20,14 @@ iface bridge
     bridge-vids 101 102  
     bridge-vlan-aware yes
 
-auto vlan101
-iface vlan101
+auto vlanRED
+iface vlanRED
     address 10.1.101.4/24
     vlan-raw-device bridge
     vlan-id 101
 
-auto vlan102
-iface vlan102
+auto vlanBLUE
+iface vlanBLUE
     address 10.1.102.4/24
     vlan-raw-device bridge
     vlan-id 102

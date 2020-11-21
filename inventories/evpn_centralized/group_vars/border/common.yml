@@ -53,8 +53,6 @@ bgp:
     - { interface: swp52, unnumbered: yes, peergroup: underlay }
     - { interface: swp53, unnumbered: yes, peergroup: underlay }
     - { interface: swp54, unnumbered: yes, peergroup: underlay }
-  extras:
-    - "bgp bestpath as-path multipath-relax"
   address_family:
     - name: ipv4_unicast
       redistribute:
