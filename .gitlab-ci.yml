@@ -39,3 +39,6 @@ start auto ci:
       - artifact: auto-ci-pipeline.yml
         job: generate-auto-ci-pipeline
     strategy: depend
+  only:
+    refs:
+      - /^dev.*$/
