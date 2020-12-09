@@ -21,14 +21,6 @@ if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
 else:
     air = AirApi()
  
-# function for validating an email for permissions
-def check(email):
-    regex = '^[a-z0-9]+[\._]?[a-z0-9]+[@]\w+[.]\w{2,3}$'  
-    if(re.search(regex,email)):  
-        return True    
-    else:  
-        return False
-
 # auth
 air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
@@ -82,8 +74,8 @@ with open('cicd/email-permissions.txt') as f:
 
 #print (emails)
 for email in emails:
-    if check(email):
+    try:
         print ("Enabling permission for: " + email)
         air.permission.create_permission(email, simulation=cloned_simulation.id)
-    else:
-        print ("invalid email address detected: " + email)
+    except:
+        print(f'Invalid email address detected: {email}')
