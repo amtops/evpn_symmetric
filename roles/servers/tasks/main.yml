@@ -1,4 +1,11 @@
 ---
+- name: Package installs
+  apt:
+    pkg:
+      - ntp
+      - lldpd
+    state: present
+
 - name: Set time zone
   timezone:
     name: "{{ ntp.timezone }}"
@@ -8,21 +15,16 @@
     src: ntp.j2
     dest: /etc/ntp.conf
     mode: 0644
-  notify:
-    - restart ntp
+  notify: restart ntp
 
 - meta: flush_handlers
-
-- name: Add lldp package
-  apt:
-    name: lldpd
-    state: present
 
 - name: Copy lldp configuration
   copy:
     src: port_info.conf
     dest: /etc/lldpd.d/port_info.conf
     mode: 0644
+  notify: restart lldpd
 
 - name: Push interfaces config to servers
   template:

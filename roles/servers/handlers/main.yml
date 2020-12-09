@@ -8,3 +8,9 @@
     name: ntp
     state: restarted
     enabled: true
+
+- name: restart lldpd
+  service:
+    name: lldpd
+    state: restarted
+    enabled: true
