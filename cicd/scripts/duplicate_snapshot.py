@@ -25,11 +25,12 @@ else:
 air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 # Get the current CITC simulation & output for report
-citc_simulation = air.simulation.get_citc_simulation()
-print (citc_simulation.__dict__)
+#citc_simulation = air.simulation.get_citc_simulation()
+#print (citc_simulation.__dict__)
 
 #clone that simulation
-cloned_simulation_response = air.simulation.duplicate(citc_simulation.id)
+#cloned_simulation_response = air.simulation.duplicate(citc_simulation.id)
+cloned_simulation_response = air.simulation.duplicate("cd7f00e2-4fe0-40ff-a3dc-c58e176815ac")
 print("Raw response obj dump:")
 print(cloned_simulation_response)
 print("")
