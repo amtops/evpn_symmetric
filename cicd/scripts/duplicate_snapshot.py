@@ -30,7 +30,7 @@ air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWO
 
 #clone that simulation
 #cloned_simulation_response = air.simulation.duplicate(citc_simulation.id)
-cloned_simulation_response = air.simulation.duplicate("cd7f00e2-4fe0-40ff-a3dc-c58e176815ac")
+cloned_simulation_response = air.simulation.duplicate("380093ef-abc0-4624-a514-9445ead905cd")
 print("Raw response obj dump:")
 print(cloned_simulation_response)
 print("")
