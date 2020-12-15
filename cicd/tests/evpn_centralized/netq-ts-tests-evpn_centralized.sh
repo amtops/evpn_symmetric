@@ -37,7 +37,7 @@ netq check clag include 3
 netq check clag include 4
 netq check clag include 5
 netq check clag include 6
-netq check clag include 7 || echo "These singly connected bond warnings are expected"
+netq check clag include 7
 netq check clag include 8
 netq check clag include 9
 netq check clag include 10
