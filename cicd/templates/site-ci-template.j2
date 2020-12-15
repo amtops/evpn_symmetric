@@ -35,8 +35,9 @@ provision:
     - sleep 60 # just to make sure sim is completely loaded
   script:
     - ansible-playbook playbooks/deploy.yml -i inventories/{{ site }}/hosts
+    - ansible all -a 'netq config restart agent' -i inventories/{{ site }}/hosts
   after_script:
-    - sleep 60 # sleep for 120 sec to converge/stabilize
+    - sleep 60
   tags:
     - {{ site }}:{{ parent_pipeline_id }}:oob-mgmt-server
   dependencies: []
