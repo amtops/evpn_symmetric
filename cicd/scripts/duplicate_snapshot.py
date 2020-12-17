@@ -53,17 +53,12 @@ now_time = datetime.now()
 expires_at = now_time + timedelta(hours=12)
 sleep_at = now_time + timedelta(hours=4)
 
-# build the json body to update the details of the freshly duplicated simulation
-simulation_update_data = {}
-# this name needs to be unique from other simulations for proper netq functionality
-simulation_update_data["name"] = SITE + ":" + PARENT_PIPELINE_ID
-simulation_update_data["title"] = "PRA CI Simulation"
-simulation_update_data["expires_at"] = expires_at.isoformat()
-simulation_update_data["sleep"] = "false"
-#simulation_patch_data["sleep_at"] = sleep_at.isoformat()
-
+# generate some strings we'll use to update the simulation details with
 sim_name = SITE + ":" + PARENT_PIPELINE_ID
-cloned_sim_update_response = cloned_simulation.update(name=sim_name, title="PRA CI Simulation", expires_at=expires_at.isoformat(), sleep="false")
+title = "PRA CI Simulation " + SITE
+
+# update sim name
+cloned_sim_update_response = cloned_simulation.update(name=sim_name, title=title, expires_at=expires_at.isoformat(), sleep="false")
 
 print("Raw response obj dump:")
 print(cloned_sim_update_response)
@@ -77,6 +72,6 @@ with open('cicd/email-permissions.txt') as f:
 for email in emails:
     try:
         print ("Enabling permission for: " + email)
-        air.permission.create_permission(email, simulation=cloned_simulation.id)
+        cloned_simulation.add_permission(email)
     except:
         print(f'Invalid email address detected: {email}')
