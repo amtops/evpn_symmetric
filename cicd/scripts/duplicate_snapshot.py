@@ -30,22 +30,17 @@ air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWO
 
 #clone that simulation
 #cloned_simulation_response = air.simulation.duplicate(citc_simulation.id)
-cloned_simulation_response = air.simulation.duplicate("2be322c9-0910-4f2b-b02b-caa73c23a672")
-print("Raw response obj dump:")
-print(cloned_simulation_response)
+cloned_simulation, response = air.simulation.duplicate("2be322c9-0910-4f2b-b02b-caa73c23a672")
+
+print("Simulation clone response:")
+print(response)
+print("")
+print("Simulation clone object dump:")
+print(cloned_simuation.__dict__)
 print("")
 
 # pull out the simulation obj from the tuple response we get
-cloned_simulation = cloned_simulation_response[0]
-
-#store elements of the duplicated simulation that I care about for later CI jobs. Only the ID for now.
-simulation_duplicate_response = {}
-simulation_duplicate_response["id"] = cloned_simulation.id
-print("Duplicated sim id:")
-print(json.dumps(simulation_duplicate_response, indent=4))
-print("Writing to file...")
-with open('simulation_duplicate_response.json', 'w') as outfile:
-    json.dump(simulation_duplicate_response, outfile)
+#cloned_simulation = cloned_simulation_response[0]
 
 ### Next update/set cloned sim details
 # calculate sleep/expires timers for CI run
@@ -58,10 +53,10 @@ sim_name = SITE + ":" + PARENT_PIPELINE_ID
 title = "PRA CI Simulation " + SITE
 
 # update sim name
-cloned_sim_update_response = cloned_simulation.update(name=sim_name, title=title, expires_at=expires_at.isoformat(), sleep="false")
+cloned_simulation.update(name=sim_name, title=title, expires_at=expires_at.isoformat(), sleep="false")
 
-print("Raw response obj dump:")
-print(cloned_sim_update_response)
+print("Cloned sim details post update:")
+print(cloned_simulation.__dict__)
 print("")
 
 # Enable permissions/visibility on AIR by email address:
@@ -75,3 +70,12 @@ for email in emails:
         cloned_simulation.add_permission(email)
     except:
         print(f'Invalid email address detected: {email}')
+
+#store elements of the duplicated simulation that I care about for later CI jobs. Only the ID for now.
+simulation_duplicate_response = {}
+simulation_duplicate_response["id"] = cloned_simulation.id
+print("Duplicated sim id:")
+print(json.dumps(simulation_duplicate_response, indent=4))
+print("Writing to file...")
+with open('simulation_duplicate_response.json', 'w') as outfile:
+    json.dump(simulation_duplicate_response, outfile)
