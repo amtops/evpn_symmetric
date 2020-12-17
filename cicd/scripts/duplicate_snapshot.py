@@ -35,8 +35,8 @@ cloned_simulation, response = air.simulation.duplicate("997e73a0-3d65-479f-9614-
 print("Simulation clone response:")
 print(response)
 print("")
-print("Simulation clone object dump:")
-print(cloned_simuation.__dict__)
+print("Cloned simulation object dump:")
+print(cloned_simulation.__dict__)
 print("")
 
 # pull out the simulation obj from the tuple response we get
