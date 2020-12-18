@@ -61,6 +61,7 @@ test from netq-ts:
     - SCRIPT="cicd/tests/{{ site }}/netq-ts-tests-{{ site }}.sh"
     - if [ -f "$SCRIPT" ]; then echo "SS script good"; else SCRIPT="cicd/tests/default/netq-ts-tests.sh"; fi
   script:
+    - sleep 30
     - bash $SCRIPT
   tags:
     - {{ site }}:{{ parent_pipeline_id }}:netq-ts
@@ -97,4 +98,3 @@ cleanup and report:
   artifacts:
     expire_in: 1 week
     untracked: true
-
