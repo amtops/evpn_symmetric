@@ -5,12 +5,13 @@ import sys
 import os
 from air_sdk import AirApi
 
+#check for staging
 if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
-    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', api_version='v1')
+    print ("ON staging branch. using air staging")
+    AIR = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 else:
-    air = AirApi()
-
-air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    print ("Didn't detect staging branch. Using air prod")
+    AIR = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 ########## Delete the sim we cloned for test
 # pull back in simulation PUT response from earlier job for details
@@ -18,7 +19,7 @@ simulation_response = {}
 with open('simulation_duplicate_response.json') as json_file:
     simulation_response = json.load(json_file)
 
-tested_simulation = air.simulation.get_simulation(simulation_response["id"])
+tested_simulation = air.simulations.get(simulation_response["id"])
 
 # Uncomment if we want to unconditionally dispose of the test sim
 #tested_simulation.delete()

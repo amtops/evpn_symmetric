@@ -15,22 +15,21 @@ else:
     print("Arg error. Abort")
     sys.exit(1)
 
-#check branch name to init sdk
+#check for staging
 if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
-    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', api_version='v1')
+    print ("ON staging branch. using air staging")
+    AIR = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 else:
-    air = AirApi()
- 
-# auth
-air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    print ("Didn't detect staging branch. Using air prod")
+    AIR = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 # Get the current CITC simulation & output for report
-#citc_simulation = air.simulation.get_citc_simulation()
+#citc_simulation = air.simulations.get_citc_simulation()
 #print (citc_simulation.__dict__)
 
 #clone that simulation
-#cloned_simulation_response = air.simulation.duplicate(citc_simulation.id)
-cloned_simulation, response = air.simulation.duplicate("997e73a0-3d65-479f-9614-c206f6183ce1")
+#cloned_simulation_response = air.simulations.duplicate(citc_simulation)
+cloned_simulation, response = air.simulations.duplicate("65b56ce4-827f-430f-bd88-ce470f7ce4df")
 
 print("Simulation clone response:")
 print(response)
@@ -38,9 +37,6 @@ print("")
 print("Cloned simulation object dump:")
 print(cloned_simulation.__dict__)
 print("")
-
-# pull out the simulation obj from the tuple response we get
-#cloned_simulation = cloned_simulation_response[0]
 
 ### Next update/set cloned sim details
 # calculate sleep/expires timers for CI run

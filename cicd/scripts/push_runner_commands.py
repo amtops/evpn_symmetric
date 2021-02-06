@@ -7,98 +7,81 @@ import requests
 from air_sdk import AirApi
 from jinja2 import Environment, FileSystemLoader
 
-# set SITE var from args. Bail if not passed in.
-if len(sys.argv) > 2:
-    SITE = sys.argv[1]
-    PARENT_PIPELINE_ID = sys.argv[2]
-else:
-    print("Arg error. Abort")
-    sys.exit(1)
+# return dict/json as in file
+def get_artifact(artifact_name):
+    artifact = {}
+    with open(artifact_name) as json_file:
+        artifact = json.load(json_file)
 
-if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
-    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', api_version='v1')
-else:
-    air = AirApi()
+    return artifact
 
-air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+def get_simulation_node(air, simulation_id, nodestr):
+    try: # get simulation node
+        simulation_node = air.simulation_nodes.list(simulation=simulation_id, name=nodestr)
+        if len(simulation_node) > 1:
+            print (f'More than one simulation node returned by sim.id and name {nodestr}')
+            sys.exit(1)
+        simulation_node = simulation_node[0]
+    except:
+        print(f'Unexpected error while getting the simulation-node for {simulation_node}')
+        raise
 
-# Build the HTTP HEADERS with an auth token.
-# can go away when sdk supports topology
-HEADERS = {}
-HEADERS["Authorization"] = "Bearer " + air.get_token(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    return simulation_node
 
-################
-# pull in the artifact that stored the simulaion id of our fresh cloned sim
-simulation_duplicate_response = {}
-with open('simulation_duplicate_response.json') as json_file:
-    simulation_duplicate_response = json.load(json_file)
+def send_file_executor_instruction(node, data):
+    try:
+        node.create_instructions(data=json.dumps(data), executor='file')
+        print(f'created instruction for: {node}')
+    except:
+        print(f'Error while creating instruction for: {node}')
+        raise
 
-#fetch simulation-nodes for our fresh sim by name
-netq_ts_node_json = air.simulation_node.get_simulation_nodes(simulation=simulation_duplicate_response["id"], name="netq-ts")[0]
-oob_mgmt_server_node_json = air.simulation_node.get_simulation_nodes(simulation=simulation_duplicate_response["id"], name="oob-mgmt-server")[0]
+def drop_runner_reg_instruction(node, file_str):
+    #build oob-mgmt-server instructions
+    data = {}
+    data["/home/cumulus/runner-script.sh"] = file_str
+    data["post_cmd"] = ["sh /home/cumulus/runner-script.sh"]
 
-#load template
-file_loader = FileSystemLoader('cicd/templates')
-env = Environment(loader=file_loader)
-template = env.get_template('runner-reg-instructions.sh.j2')
+    # debugging
+    print(f'{src_filename} instruction data is:')
+    print(data)
 
-#build oob-mgmt-server instructions
-data = {}
-data["/home/cumulus/runner-script.sh"] = template.render(site=SITE, parent_pipeline_id=PARENT_PIPELINE_ID, simulation_node_name="oob-mgmt-server", ci_server_url=os.getenv('CI_SERVER_URL'), runner_reg_token=os.getenv('RUNNER_REG_TOKEN'))
-data["post_cmd"] = ["sh /home/cumulus/runner-script.sh"]
+    send_file_executor_instruction(node, data)
 
-oob_mgmt_instructions_post_data = {}
-oob_mgmt_instructions_post_data["executor"] = "file"
-oob_mgmt_instructions_post_data["data"] = json.dumps(data)
+if __name__ == '__main__':
+    #check for staging
+    if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
+        print ("ON staging branch. using air staging")
+        AIR = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    else:
+        print ("Didn't detect staging branch. Using air prod")
+        AIR = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
-oob_mgmt_instructions_url = oob_mgmt_server_node_json["url"] + "instructions/"
+    # set SITE var from args. Bail if not passed in.
+    if len(sys.argv) > 2:
+        SITE = sys.argv[1]
+        PARENT_PIPELINE_ID = sys.argv[2]
+    else:
+        print("Arg error. Abort")
+        sys.exit(1)
 
-########
-print("About to send instructions to oob-mgmt-server:")
-print(json.dumps(oob_mgmt_instructions_post_data, indent=4))
-try:
-    oob_mgmt_instructions_response = requests.post(url=oob_mgmt_instructions_url, headers=HEADERS, json=oob_mgmt_instructions_post_data)
-    oob_mgmt_instructions_response.raise_for_status()
-    oob_mgmt_instructions_response = oob_mgmt_instructions_response.json()
-except requests.exceptions.HTTPError as err:
-    print("HTTP Error submitting the clone instructions!")
-    print(err)
-    sys.exit(1)
- 
-print("oob_mgmt Instructions post response:")
-print(json.dumps(oob_mgmt_instructions_response, indent=4))
-print("Writing to file...")
-with open('oob_mgmt_instructions_response.json', 'w') as outfile:
-    json.dump(oob_mgmt_instructions_response, outfile)
+    # this is just a json {"id":"66c9ed73-d076-4e1a-858d-61667bb60c5e"}
+    SIMULATION_ID = get_artifact('simulation_duplicate_response.json')["id"]
 
-####### Work on netq-ts
-#build netq-ts instructions
-data = {}
-data["/home/cumulus/runner-script.sh"] = template.render(site=SITE, parent_pipeline_id=PARENT_PIPELINE_ID, simulation_node_name="netq-ts", ci_server_url=os.getenv('CI_SERVER_URL'), runner_reg_token=os.getenv('RUNNER_REG_TOKEN'))
-data["post_cmd"] = ["sh /home/cumulus/runner-script.sh"]
+    OOB_NODE = get_simulation_node(AIR, SIMULATION_ID, "oob-mgmt-server")
+    NETQ_TS_NODE = get_simulation_node(AIR, SIMUlATION_ID, "netq-ts")
 
-netq_ts_instructions_post_data = {}
-netq_ts_instructions_post_data["executor"] = "file"
-netq_ts_instructions_post_data["data"] = json.dumps(data)
+    #load template
+    file_loader = FileSystemLoader('cicd/templates')
+    env = Environment(loader=file_loader)
+    template = env.get_template('runner-reg-instructions.sh.j2')
 
-netq_ts_instructions_url = netq_ts_node_json["url"] + "instructions/"
-#####
-print("About to send instructions to netq-ts:")
-print(json.dumps(netq_ts_instructions_post_data, indent=4))
-try:
-    netq_ts_instructions_response = requests.post(url=netq_ts_instructions_url, headers=HEADERS, json=netq_ts_instructions_post_data)
-    netq_ts_instructions_response.raise_for_status()
-    netq_ts_instructions_response = netq_ts_instructions_response.json()
-except requests.exceptions.HTTPError as err:
-    print("HTTP Error submitting the clone instructions!")
-    print(err)
-    sys.exit(1)
+    #render the template/script into a string
+    OOB_REG_SCRIPT = template.render(site=SITE, parent_pipeline_id=PARENT_PIPELINE_ID, simulation_node_name="oob-mgmt-server", ci_server_url=os.getenv('CI_SERVER_URL'), runner_reg_token=os.getenv('RUNNER_REG_TOKEN'))
+    NETQ_TS_REG_SCRIPT = template.render(site=SITE, parent_pipeline_id=PARENT_PIPELINE_ID, simulation_node_name="netq-ts", ci_server_url=os.getenv('CI_SERVER_URL'), runner_reg_token=os.getenv('RUNNER_REG_TOKEN'))
 
-print("NetQ-TS Instruction post response:")
-print(json.dumps(netq_ts_instructions_response, indent=4))
-print("Writing to file...")
-# write to file
-with open('netq_ts_instructions_response.json', 'w') as outfile:
-    json.dump(netq_ts_instructions_response, outfile)
+    #render template and send instruction for runner register
+    drop_runner_reg_instruction(OOB_NODE, OOB_REG_SCRIPT)
+    drop_runner_reg_instruction(NETQ_TS_NODE, NETQ_TS_REG_SCRIPT)
 
-print ("Done")
+    print ("Done")
