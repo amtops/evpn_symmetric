@@ -18,10 +18,10 @@ else:
 #check for staging
 if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
     print ("ON staging branch. using air staging")
-    AIR = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 else:
     print ("Didn't detect staging branch. Using air prod")
-    AIR = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    air = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 # Get the current CITC simulation & output for report
 #citc_simulation = air.simulations.get_citc_simulation()
