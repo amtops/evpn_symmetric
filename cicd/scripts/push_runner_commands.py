@@ -69,7 +69,7 @@ if __name__ == '__main__':
     SIMULATION_ID = get_artifact('simulation_duplicate_response.json')["id"]
 
     OOB_NODE = get_simulation_node(AIR, SIMULATION_ID, "oob-mgmt-server")
-    NETQ_TS_NODE = get_simulation_node(AIR, SIMUlATION_ID, "netq-ts")
+    NETQ_TS_NODE = get_simulation_node(AIR, SIMULATION_ID, "netq-ts")
 
     #load template
     file_loader = FileSystemLoader('cicd/templates')
