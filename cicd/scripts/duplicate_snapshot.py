@@ -24,12 +24,12 @@ else:
     air = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 # Get the current CITC simulation & output for report
-#citc_simulation = air.simulations.get_citc_simulation()
-#print (citc_simulation.__dict__)
+citc_simulation = air.simulations.get_citc_simulation()
+print (citc_simulation.__dict__)
 
 #clone that simulation
-#cloned_simulation_response = air.simulations.duplicate(citc_simulation)
-cloned_simulation, response = air.simulations.duplicate("65b56ce4-827f-430f-bd88-ce470f7ce4df")
+cloned_simulation_response = air.simulations.duplicate(citc_simulation)
+#cloned_simulation, response = air.simulations.duplicate("65b56ce4-827f-430f-bd88-ce470f7ce4df")
 
 print("Simulation clone response:")
 print(response)
@@ -41,8 +41,8 @@ print("")
 ### Next update/set cloned sim details
 # calculate sleep/expires timers for CI run
 now_time = datetime.now()
-expires_at = now_time + timedelta(hours=12)
-sleep_at = now_time + timedelta(hours=4)
+expires_at = now_time + timedelta(hours=4)
+#sleep_at = now_time + timedelta(hours=4)
 
 # generate some strings we'll use to update the simulation details with
 sim_name = SITE + ":" + PARENT_PIPELINE_ID
