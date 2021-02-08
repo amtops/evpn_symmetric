@@ -43,8 +43,8 @@ def drop_runner_reg_instruction(node, file_str):
     data["post_cmd"] = ["sh /home/cumulus/runner-script.sh"]
 
     # debugging
-    print(f'{src_filename} instruction data is:')
-    print(data)
+    print(f'{file_str} instruction data is:')
+    print(f'{data} data dict we are about to send:')
 
     send_file_executor_instruction(node, data)
 
