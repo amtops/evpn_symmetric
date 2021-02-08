@@ -35,7 +35,7 @@ netq check clag include 1
 netq check clag include 2
 netq check clag include 3
 netq check clag include 4
-#netq check clag include 5
+netq check clag include 5
 netq check clag include 6
 netq check clag include 7
 netq check clag include 8

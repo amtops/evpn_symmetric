@@ -15,36 +15,28 @@ else:
     print("Arg error. Abort")
     sys.exit(1)
 
-#check branch name to init sdk
+#check for staging
 if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
-    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', api_version='v1')
+    print ("ON staging branch. using air staging")
+    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 else:
-    air = AirApi()
- 
-# auth
-air.authorize(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    print ("Didn't detect staging branch. Using air prod")
+    air = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 # Get the current CITC simulation & output for report
-citc_simulation = air.simulation.get_citc_simulation()
-print (citc_simulation.__dict__)
+#citc_simulation = air.simulations.get_citc_simulation()
+#print (citc_simulation.__dict__)
 
 #clone that simulation
-cloned_simulation_response = air.simulation.duplicate(citc_simulation.id)
-print("Raw response obj dump:")
-print(cloned_simulation_response)
+#cloned_simulation_response = air.simulations.duplicate(citc_simulation)
+cloned_simulation, response = air.simulations.duplicate("65b56ce4-827f-430f-bd88-ce470f7ce4df")
+
+print("Simulation clone response:")
+print(response)
 print("")
-
-# pull out the simulation obj from the tuple response we get
-cloned_simulation = cloned_simulation_response[0]
-
-#store elements of the duplicated simulation that I care about for later CI jobs. Only the ID for now.
-simulation_duplicate_response = {}
-simulation_duplicate_response["id"] = cloned_simulation.id
-print("Duplicated sim id:")
-print(json.dumps(simulation_duplicate_response, indent=4))
-print("Writing to file...")
-with open('simulation_duplicate_response.json', 'w') as outfile:
-    json.dump(simulation_duplicate_response, outfile)
+print("Cloned simulation object dump:")
+print(cloned_simulation.__dict__)
+print("")
 
 ### Next update/set cloned sim details
 # calculate sleep/expires timers for CI run
@@ -52,20 +44,15 @@ now_time = datetime.now()
 expires_at = now_time + timedelta(hours=12)
 sleep_at = now_time + timedelta(hours=4)
 
-# build the json body to update the details of the freshly duplicated simulation
-simulation_update_data = {}
-# this name needs to be unique from other simulations for proper netq functionality
-simulation_update_data["name"] = SITE + ":" + PARENT_PIPELINE_ID
-simulation_update_data["title"] = "PRA CI Simulation"
-simulation_update_data["expires_at"] = expires_at.isoformat()
-simulation_update_data["sleep"] = "false"
-#simulation_patch_data["sleep_at"] = sleep_at.isoformat()
-
+# generate some strings we'll use to update the simulation details with
 sim_name = SITE + ":" + PARENT_PIPELINE_ID
-cloned_sim_update_response = cloned_simulation.update(name=sim_name, title="PRA CI Simulation", expires_at=expires_at.isoformat(), sleep="false")
+title = "PRA CI Simulation " + SITE
 
-print("Raw response obj dump:")
-print(cloned_sim_update_response)
+# update sim name
+cloned_simulation.update(name=sim_name, title=title, expires_at=expires_at.isoformat(), sleep="false")
+
+print("Cloned sim details post update:")
+print(cloned_simulation.__dict__)
 print("")
 
 # Enable permissions/visibility on AIR by email address:
@@ -76,6 +63,15 @@ with open('cicd/email-permissions.txt') as f:
 for email in emails:
     try:
         print ("Enabling permission for: " + email)
-        air.permission.create_permission(email, simulation=cloned_simulation.id)
+        cloned_simulation.add_permission(email)
     except:
         print(f'Invalid email address detected: {email}')
+
+#store elements of the duplicated simulation that I care about for later CI jobs. Only the ID for now.
+simulation_duplicate_response = {}
+simulation_duplicate_response["id"] = cloned_simulation.id
+print("Duplicated sim id:")
+print(json.dumps(simulation_duplicate_response, indent=4))
+print("Writing to file...")
+with open('simulation_duplicate_response.json', 'w') as outfile:
+    json.dump(simulation_duplicate_response, outfile)
