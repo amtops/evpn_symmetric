@@ -8,13 +8,13 @@ from air_sdk import AirApi
 #check for staging
 if "staging" in os.getenv('CI_COMMIT_REF_NAME'):
     print ("ON staging branch. using air staging")
-    AIR = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    air = AirApi(api_url='https://staging.air.cumulusnetworks.com/api/', username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 else:
     print ("Didn't detect staging branch. Using air prod")
-    AIR = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
+    air = AirApi(username=os.getenv('AIR_USERNAME'), password=os.getenv('AIR_PASSWORD'))
 
 ########## Delete the sim we cloned for test
-# pull back in simulation PUT response from earlier job for details
+# pull back in simulation id
 simulation_response = {}
 with open('simulation_duplicate_response.json') as json_file:
     simulation_response = json.load(json_file)
