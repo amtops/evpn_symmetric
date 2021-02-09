@@ -28,7 +28,7 @@ citc_simulation = air.simulations.get_citc_simulation()
 print (citc_simulation.__dict__)
 
 #clone that simulation
-cloned_simulation_response = air.simulations.duplicate(citc_simulation)
+cloned_simulation, response = air.simulations.duplicate(citc_simulation)
 #cloned_simulation, response = air.simulations.duplicate("65b56ce4-827f-430f-bd88-ce470f7ce4df")
 
 print("Simulation clone response:")
