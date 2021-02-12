@@ -16,7 +16,7 @@ dns:
     vrf: mgmt
 snmp:
   addresses:
-    - "{{ hostvars[inventory_hostname]['ansible_eth0']['ipv4']['address'] }}@mgmt"
+    - "{{ eth0_ip }}@mgmt"
     - "udp6:[::1]:161"
   rocommunity: public
 syslog:

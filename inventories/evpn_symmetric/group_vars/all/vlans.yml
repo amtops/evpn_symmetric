@@ -49,9 +49,9 @@ vlan4001:
   name: vlan4001
   id: 4001
   vrf: RED
-  hwaddress: "{{ mlag.sysmac }}"
+  hwaddress: "{{ mlag.sysmac|default() }}"
 vlan4002:
   name: vlan4002
   id: 4002
   vrf: BLUE
-  hwaddress: "{{ mlag.sysmac }}"
+  hwaddress: "{{ mlag.sysmac|default() }}"

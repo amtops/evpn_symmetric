@@ -114,6 +114,7 @@ iface peerlink.4094
     clagd-peer-ip linklocal
     clagd-priority 1000
     clagd-sys-mac 44:38:39:BE:EF:FF
+    clagd-args --initDelay 10
 
 auto swp3
 iface swp3

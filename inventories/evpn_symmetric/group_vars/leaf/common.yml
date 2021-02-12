@@ -69,6 +69,7 @@ mlag:
   priority: "{{ mlag_priority }}"
   peerlinks: [ swp49, swp50 ]
   backup: "{{ hostvars[ mlag_neighbor ].loopback.vxlan_local_tunnel_ip | ipaddr('address') }}"
+  init_delay: 10
 vlans:
   - "{{ vlan10 }}"
   - "{{ vlan20 }}"

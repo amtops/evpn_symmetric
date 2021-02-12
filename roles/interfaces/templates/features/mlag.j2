@@ -24,6 +24,7 @@ iface peerlink.4094
     clagd-peer-ip linklocal
     clagd-priority {{ '1000' if mlag.priority == 'primary' else '32768' }}
     clagd-sys-mac {{ mlag.sysmac }}
+    clagd-args --initDelay {{ mlag.init_delay|default('180')  }}
 
 {% for extra in peerlink.extras|default() %}
     {{ extra }}
