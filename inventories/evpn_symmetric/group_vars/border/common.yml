@@ -45,7 +45,7 @@ vrf:
   - "{{ vrf_RED_border }}"
   - "{{ vrf_BLUE_border }}"
 bgp:
-  asn: "{{ bgp_asn_prefix }}0{{ id }}"
+  asn: "{{ bgp_asn_prefix }}{{ id }}"
   router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
   peergroups:
     - { name: underlay, remote_as: external }
