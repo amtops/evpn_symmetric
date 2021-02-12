@@ -16,3 +16,6 @@ interface {{ bond.name }}
 {%   endif %}
 {% endfor %}
 
+{% if evpn_mh is defined and evpn_mh.startup_delay is defined %}
+ evpn mh startup-delay {{ evpn_mh.startup_delay }}
+{% endif %}
