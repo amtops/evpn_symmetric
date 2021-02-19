@@ -1,6 +1,6 @@
 # NVIDIA Cumulus Linux Roles
 
-[![Pipeline](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_evpn/badges/master/pipeline.svg)](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_evpn/pipelines)
+[![Pipeline](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/badges/master/pipeline.svg)](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/pipelines?scope=branches)
 [![License](https://img.shields.io/badge/License-Apache%202.0-83389B.svg)](https://opensource.org/licenses/Apache-2.0)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 [![Slack Status](https://img.shields.io/badge/Slack-2800+-F1446F)](https://slack.cumulusnetworks.com)
@@ -37,7 +37,7 @@ Included in this repo are 3 different demos each with their own inventories:
 
 Push your configs with the correct inventory using the -i flag with ansible-playbook.
 ```bash
-cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook -i inventories/evpn_centralized/ playbooks/deploy.yml
+cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook -i inventories/evpn_centralized/hosts playbooks/deploy.yml
 ```
 
 

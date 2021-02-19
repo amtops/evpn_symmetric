@@ -3,6 +3,7 @@
   template:
     src: daemons.j2
     dest: /etc/frr/daemons
+    mode: 0640
   notify:
     - restart frr
 
@@ -11,6 +12,7 @@
     src: "frr.conf.j2"
     dest: /etc/frr/frr.conf
     validate: vtysh -f %s --dryrun
+    mode: 0640
   notify:
     - reload frr
 

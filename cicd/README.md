@@ -1,8 +1,12 @@
-# Hey there this is where I'll talk about CI
+# Gitlab CI/CD supporting files
 
-In this folder, you will find the .gitlab-ci.yml include files for each "demo". In our case a demo would be similar to how to manage multiple "sites" or "pods" in real operations.  
+Folders:
 
-Each of these files contains all of the jobs for that site/demo. Pay attention to the `tags:` key for the jobs, they determin which gitlab-runner the job will be picked up by and thereby determining where that job actually runs.  
+- `scripts`: python scripts that are executed by gitlab jobs
+- `templates`: jinja2 templates used for various purposes. Child Pipeline templates are here
+- `tests`: Contains sub-folders that should match structure of inventories folder. Per site CI testing is here
 
+Files:
 
-
+- `email-permissions.txt`: list of email addresses to grant visibility/permission of CI test simulations
+- `README.md`: This file
