@@ -1,14 +1,25 @@
 {{ ansible_managed }}
 frr defaults datacenter
 hostname {{ inventory_hostname }}
-username cumulus nopassword
-!
+log syslog informational
+zebra nexthop proto only
 service integrated-vtysh-config
 !
-log syslog informational
-!
-{% include './features/bgp.conf.j2' %}
-
+{% if pim is defined %}
+{%   include './features/pim.j2' %}
+{% endif %}
+{% if interfaces is defined %}
+{%   include './features/interfaces.j2' %}
+{% endif %}
+{% if bonds is defined %}
+{%   include './features/bonds.j2' %}
+{% endif %}
+{% if vrf is defined %}
+{%   include './features/vrf.j2' %}
+{% endif %}
+{% if bgp is defined %}
+{%   include './features/bgp.j2' %}
+{% endif %}
 !
 line vty
 !

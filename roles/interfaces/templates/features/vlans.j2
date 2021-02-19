@@ -5,8 +5,8 @@
 {{ vlans | default() | to_nice_yaml | comment(prefix='# vlans:', postfix='') -}}
 {% endif %}
 {% for vlan in vlans %}
-auto vlan{{ vlan.id }}
-iface vlan{{ vlan.id }}
+auto {{ vlan.name }}
+iface {{ vlan.name }}
 {%   if vlan.hwaddress is defined %}
     hwaddress {{ vlan.hwaddress }}
 {%   endif %}
@@ -25,4 +25,4 @@ iface vlan{{ vlan.id }}
     {{ extra }}
 {%   endfor %}
 
-{% endfor %} 
+{% endfor %}

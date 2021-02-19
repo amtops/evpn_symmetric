@@ -9,8 +9,13 @@ auto {{ vni.name }}
 iface {{ vni.name }}
     bridge-access {{ vni.vlan_id }}
     vxlan-id {{ vni.vxlan_id }}
+    mstpctl-portbpdufilter yes
+    mstpctl-bpduguard yes
+    bridge-learning off
+    bridge-arp-nd-suppress on
 {%   for extra in vni.extras|default() %}
     {{ extra }}
 {%   endfor %}
+
 {% endfor %}
 

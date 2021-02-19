@@ -1,0 +1,11 @@
+---
+- name: Configure breakouts and optics
+  template:
+    src: 'ports.conf.j2'
+    dest: '/etc/cumulus/ports.conf'
+    validate: /usr/cumulus/bin/validate-ports -f %s
+    mode: 0644
+  notify: reload switchd
+  when: ports|default()
+
+- meta: flush_handlers

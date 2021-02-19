@@ -8,11 +8,13 @@
   template:
     src: tacplus_servers.j2
     dest: /etc/tacplus_servers
+    mode: 0600
 
 - name: Configure Accounting
   template:
     src: tacplus_accounting.j2
     dest: /etc/audisp/audisp-tac_plus.conf
+    mode: 0644
   notify: restart auditd
 
 - name: Setup NCLU to allow show for TACACS users
@@ -38,7 +40,7 @@
 - name: Fix Permissions on /var/log/audit so it will be able to start
   file:
     path: /var/log/audit
-    mode: 0640
+    mode: 0755
     recurse: yes
 
 - name: Change Logrotate Permissions on FRR and Nginx so All Users can see logs that have rolled
@@ -61,3 +63,4 @@
       # tacacs1         ALL=(ALL:ALL) NOPASSWD:NOEXEC: /usr/sbin/lldpctl
     dest: /etc/sudoers.d/tacplus_privilege1
     validate: /usr/sbin/visudo -cf %s
+    mode: 0644

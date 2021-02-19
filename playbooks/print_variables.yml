@@ -1,30 +1,14 @@
 ---
-- name: dump all
+- name: dump user defined vars
   hosts: all
+  gather_facts: False
   tasks:
-    - name: Print Variables
-      vars:
-        msg: |
-          Module Variables ("vars"):
-          --------------------------------
-          {{ vars | to_nice_json }}
+    - name: create dictionary of all vars without ansible_
+      set_fact:
+        user_vars: "{{ user_vars|default({})|combine( { item.key: item.value }, recursive=True ) }}"
+      loop: "{{ hostvars[inventory_hostname]|dict2items }}"
+      when: item.key[:8]|default('') != 'ansible_'
 
-          Environment Variables ("environment"):
-          --------------------------------
-          {{ environment | to_nice_json }}
-
-          GROUP NAMES Variables ("group_names"):
-          --------------------------------
-          {{ group_names | to_nice_json }}
-
-          GROUPS Variables ("groups"):
-          --------------------------------
-          {{ groups | to_nice_json }}
-
-          HOST Variables ("hostvars"):
-          --------------------------------
-          {{ hostvars | to_nice_json }}
-
+    - name: print user variables
       debug:
-        msg: "{{ msg.split('\n') }}"
-      tags: debug_info
+        msg: "{{ user_vars|to_nice_yaml( width=50, explicit_start=True, explicit_end=True) }}"

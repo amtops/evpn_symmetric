@@ -1,46 +1,21 @@
 ---
-vni10_leaf:
+vni10:
   name: vni10
   vlan_id: 10
   vxlan_id: 10
-  extras:
-    - "mstpctl-portbpdufilter yes"
-    - "mstpctl-bpduguard yes"
-    - "bridge-learning off"
-    - "bridge-arp-nd-suppress on"
-vni20_leaf:
+vni20:
   name: vni20
   vlan_id: 20
   vxlan_id: 20
-  extras:
-    - "mstpctl-portbpdufilter yes"
-    - "mstpctl-bpduguard yes"
-    - "bridge-learning off"
-    - "bridge-arp-nd-suppress on"
-vni30_leaf:
+vni30:
   name: vni30
   vlan_id: 30
   vxlan_id: 30
-  extras:
-    - "mstpctl-portbpdufilter yes"
-    - "mstpctl-bpduguard yes"
-    - "bridge-learning off"
-    - "bridge-arp-nd-suppress on"
-vniRED_leaf:
+vniRED:
   name: vniRED
   vlan_id: 4001
   vxlan_id: 4001
-  extras:
-    - "mstpctl-portbpdufilter yes"
-    - "mstpctl-bpduguard yes"
-    - "bridge-learning off"
-    - "bridge-arp-nd-suppress on"
-vniBLUE_leaf:
+vniBLUE:
   name: vniBLUE
   vlan_id: 4002
   vxlan_id: 4002
-  extras:
-    - "mstpctl-portbpdufilter yes"
-    - "mstpctl-bpduguard yes"
-    - "bridge-learning off"
-    - "bridge-arp-nd-suppress on"

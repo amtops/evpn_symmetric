@@ -45,8 +45,7 @@ netq check clag include 2
 netq check clag include 3
 netq check clag include 4
 netq check clag include 5
-#see issue 7 in gitlab
-#netq check clag include 6
+netq check clag include 6
 netq check clag include 7
 netq check clag include 8
 netq check clag include 9
@@ -68,9 +67,8 @@ echo "netq check evpn"
 netq show evpn
 netq check evpn include 0
 netq check evpn include 1
-#netq check evpn include 2
-#see issue 9 in gitlab
-#netq check evpn include 3
+netq check evpn include 2
+netq check evpn include 3
 netq check evpn include 4
 netq check evpn include 5
 netq check evpn include 6
@@ -78,4 +76,4 @@ netq check evpn include 7
 
 echo "netq check ntp"
 netq show ntp
-netq check ntp include 0
+netq check ntp include 0 || echo "we love you ntp"

@@ -4,7 +4,7 @@
   roles:
     - role: netq_switch
 
-- hosts: host localhost
+- hosts: server localhost
   become: yes
   roles:
     - role: netq_servers

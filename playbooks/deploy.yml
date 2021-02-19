@@ -1,7 +1,13 @@
 ---
-- hosts: spine leaf border
+- hosts: spine leaf border fw
   become: yes
+  user: cumulus
+  gather_facts: no
   roles:
+    - { role: ports, tags: ['ports'] }
+    - { role: interfaces, tags: ['interfaces'] }
+    - { role: frr, tags: ['frr'] }
+    - { role: backup, tags: ['backup'] }
     - { role: hostname, tags: ['hostname'] }
     - { role: motd, tags: ['motd'] }
     - { role: dns, tags: ['dns'] }
@@ -11,27 +17,19 @@
     - { role: syslog, tags: ['syslog'] }
     - { role: ntp, tags: ['ntp'] }
     - { role: tacacs_client, tags: ['tacacs_client'] }
-    - { role: interfaces, tags: ['interfaces'] }
-    - { role: frr, tags: ['frr'] }
-    - { role: backup, tags: ['backup'] }
-    #- { role: netq_switch, tags: ['netq_switch'] }
+#    - { role: netq_switch, tags: ['netq_switch'] }
 
-- hosts: fw
+- hosts: server
   become: yes
-  roles:
-    - { role: firewalls, tags: ['fw'] }
-    - { role: backup, tags: ['backup'] }
-    #- { role: netq_switch, tags: ['netq_switch'] }
-
-- hosts: host
-  become: yes
+  gather_facts: no
   roles:
     - { role: servers, tags: ['servers'] }
     - { role: backup, tags: ['backup'] }
-    #- { role: netq_servers, tags: ['netq_servers'] }
+#    - { role: netq_servers, tags: ['netq_servers'] }
 
 - hosts: localhost
   become: yes
+  gather_facts: no
   roles:
     - { role: tacacs_server, tags: ['tacacs_server'] }
-    #- { role: netq_servers, tags: ['netq_servers'] }
+#    - { role: netq_servers, tags: ['netq_servers'] }
