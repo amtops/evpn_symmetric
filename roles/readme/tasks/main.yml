@@ -29,7 +29,7 @@
   template:
     src: "{{ item }}_readme.md.j2"
     dest: "{{ lookup('env', 'PWD') + '/roles/' + item + '/README.md' }}"
-    mode: 0644
+    mode: "0644"
   loop:
     - dns
     - hostname
@@ -50,7 +50,7 @@
   template:
     src: "{{ item }}_readme.md.j2"
     dest: "{{ lookup('env', 'PWD') + '/inventories/' + item + '/README.md' }}"
-    mode: 0644
+    mode: "0644"
   loop:
     - evpn_symmetric
     - evpn_centralized
