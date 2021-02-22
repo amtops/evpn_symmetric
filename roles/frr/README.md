@@ -35,7 +35,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651063'
+  asn: '65163'
   neighbors:
   -   interface: peerlink.4094
       peergroup: underlay
@@ -127,7 +127,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651064'
+  asn: '65164'
   neighbors:
   -   interface: peerlink.4094
       peergroup: underlay
@@ -803,7 +803,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -889,7 +889,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -975,7 +975,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -1061,7 +1061,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -1150,7 +1150,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651063'
+  asn: '65163'
   neighbors:
   -   interface: peerlink.4094
       peergroup: underlay
@@ -1241,7 +1241,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651064'
+  asn: '65164'
   neighbors:
   -   interface: peerlink.4094
       peergroup: underlay
@@ -1913,7 +1913,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -1999,7 +1999,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -2085,7 +2085,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -2171,7 +2171,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -2260,7 +2260,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651063'
+  asn: '65163'
   neighbors:
   -   interface: rp_link
       peergroup: underlay
@@ -2398,7 +2398,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651064'
+  asn: '65164'
   neighbors:
   -   interface: rp_link
       peergroup: underlay
@@ -3310,7 +3310,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -3408,7 +3408,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -3506,7 +3506,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -3604,7 +3604,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -3705,7 +3705,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651063'
+  asn: '65163'
   neighbors:
   -   interface: peerlink.4094
       peergroup: underlay
@@ -3824,7 +3824,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651064'
+  asn: '65164'
   neighbors:
   -   interface: peerlink.4094
       peergroup: underlay
@@ -4669,7 +4669,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -4755,7 +4755,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -4841,7 +4841,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay
@@ -4927,7 +4927,7 @@ bgp:
       neighbors:
       -   activate: true
           interface: underlay
-  asn: '651000'
+  asn: '65100'
   neighbors:
   -   interface: swp1
       peergroup: underlay

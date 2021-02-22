@@ -34,6 +34,7 @@ Included in this repo are 3 different demos each with their own inventories:
 * [EVPN Centralized](inventories/evpn_centralized)
 * [EVPN L2Only](inventories/evpn_l2only)
 * [EVPN Symmetric](inventories/evpn_symmetric)
+* [EVPN Multihoming](inventories/evpn_mh)
 
 Push your configs with the correct inventory using the -i flag with ansible-playbook.
 ```bash

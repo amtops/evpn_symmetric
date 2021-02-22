@@ -1,27 +1,4 @@
 ---
-ansible_check_mode: false
-ansible_diff_mode: false
-ansible_facts:
-    discovered_interpreter_python: /usr/bin/python
-ansible_forks: 50
-ansible_inventory_sources:
-- /home/cumulus/cumulus_ansible_modules/inventories/evpn_symmetric/hosts
-ansible_playbook_python: /usr/bin/python3
-ansible_run_tags:
-- backup
-- frr
-- servers
-- interfaces
-ansible_skip_tags: []
-ansible_ssh_pass: CumulusLinux!
-ansible_user: cumulus
-ansible_verbosity: 0
-ansible_version:
-    full: 2.9.13
-    major: 2
-    minor: 9
-    revision: 13
-    string: 2.9.13
 backup:
     files:
     - /etc/network/interfaces
