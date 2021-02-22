@@ -1,4 +1,5 @@
 ---
+<<<<<<< HEAD
 ansible_check_mode: false
 ansible_diff_mode: false
 ansible_facts:
@@ -22,6 +23,8 @@ ansible_version:
     minor: 9
     revision: 13
     string: 2.9.13
+=======
+>>>>>>> dev
 backup:
     files:
     - /etc/network/interfaces
@@ -38,7 +41,11 @@ bgp:
         neighbors:
         -   activate: true
             interface: underlay
+<<<<<<< HEAD
     asn: '651063'
+=======
+    asn: '65163'
+>>>>>>> dev
     neighbors:
     -   interface: rp_link
         peergroup: underlay

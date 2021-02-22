@@ -21,7 +21,11 @@
     name: "{{ item.0.item }}_{{ item.1 }}"
   loop: "{{ hosts_per_inventory.results|subelements('stdout_lines') }}"
 
+<<<<<<< HEAD
 - name: template readmes
+=======
+- name: template role readmes
+>>>>>>> dev
   template:
     src: "{{ item }}_readme.md.j2"
     dest: "{{ lookup('env', 'PWD') + '/roles/' + item + '/README.md' }}"
@@ -39,3 +43,17 @@
     - tacacs_server
     - interfaces
     - frr
+<<<<<<< HEAD
+=======
+
+- name: template inventory readmes
+  template:
+    src: "{{ item }}_readme.md.j2"
+    dest: "{{ lookup('env', 'PWD') + '/inventories/' + item + '/README.md' }}"
+    mode: 0644
+  loop:
+    - evpn_symmetric
+    - evpn_centralized
+    - evpn_l2only
+    - evpn_mh
+>>>>>>> dev
