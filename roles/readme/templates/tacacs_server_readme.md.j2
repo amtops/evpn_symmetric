@@ -1,7 +1,7 @@
 
-# Cumulus TACACS+ Client Role
+# Cumulus TACACS+ Server Role
 
-Configure TACACS+ Client
+Configure TACACS+ Server
 
 Variable | Choices | Type
 --- | --- | ---

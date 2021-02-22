@@ -1,68 +1,75 @@
-{{ ansible_managed }}
-# /etc/ntp.conf, configuration for ntpd; see ntp.conf(5) for help
+# NVIDIA Cumulus Linux Roles
 
-driftfile /var/lib/ntp/ntp.drift
+[![Pipeline](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/badges/master/pipeline.svg)](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/pipelines?scope=branches)
+[![License](https://img.shields.io/badge/License-Apache%202.0-83389B.svg)](https://opensource.org/licenses/Apache-2.0)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+[![Slack Status](https://img.shields.io/badge/Slack-2800+-F1446F)](https://slack.cumulusnetworks.com)
+[![Code of Conduct](https://img.shields.io/badge/Contributing-Code%20of%20Conduct-1EB5BD)](https://docs.cumulusnetworks.com/contributor-guide/#contributor-covenant-code-of-conduct)
 
-# Enable this if you want statistics to be logged.
-#statsdir /var/log/ntpstats/
+<img src="https://www.ansible.com/hubfs/2016_Images/Assets/Ansible-Mark-Large-RGB-BlackOutline.png" height="150" title="Ansible" align="right" /> 
+<img src="https://gitlab.com/cumulus-consulting/goldenturtle/cldemo2/-/raw/master/documentation/images/cumulus-logo.svg" height="150" title="Cumulus Networks" align="right" /> 
 
-statistics loopstats peerstats clockstats
-filegen loopstats file loopstats type day enable
-filegen peerstats file peerstats type day enable
-filegen clockstats file clockstats type day enable
+Modules to configure a Cumulus Linux Switch
 
-
-# You do need to talk to an NTP server or two (or three).
-#pool ntp.your-provider.example
-# OR
-#server ntp.your-provider.example
-
-# pool.ntp.org maps to about 1000 low-stratum NTP servers.  Your server will
-# pick a different set every time it starts up.  Please consider joining the
-# pool: <http://www.pool.ntp.org/join.html>
-
-# Access control configuration; see /usr/share/doc/ntp-doc/html/accopt.html for
-# details.  The web page <http://support.ntp.org/bin/view/Support/AccessRestrictions>
-# might also be helpful.
-#
-# Note that "restrict" applies to both servers and clients, so a configuration
-# that might be intended to block requests from certain clients could also end
-# up blocking replies from your own upstream servers.
-
-# By default, exchange time with everybody, but don't allow configuration.
-restrict -4 default kod notrap nomodify nopeer noquery limited
-restrict -6 default kod notrap nomodify nopeer noquery limited
-
-# Local users may interrogate the ntp server more closely.
-restrict 127.0.0.1
-restrict ::1
-
-# Needed for adding pool entries
-restrict source notrap nomodify noquery
-
-# Clients from this (example!) subnet have unlimited access, but only if
-# cryptographically authenticated.
-#restrict 192.168.123.0 mask 255.255.255.0 notrust
+- [NVIDIA Cumulus Linux Roles](#NVIDIA-cumulus-linux-roles)
+  * [Roles](#roles)
+    + [backup](roles/backup/README.md)
+    + [dns](roles/dns/README.md)
+    + [frr](roles/frr/README.md)
+    + [hostname](roles/hostname/README.md)
+    + [interfaces](roles/interfaces/README.md)
+    + [motd](roles/motd/README.md)
+    + [ntp](roles/ntp/README.md)
+    + [ptm](roles/ptm/README.md)
+    + [snmp](roles/snmp/README.md)
+    + [ssh](roles/ssh/README.md)
+    + [ports](roles/ports/README.md)
+    + [syslog](roles/syslog/README.md)
+    + [tacacs_client](roles/tacacs_client/README.md)
+    + [tacacs_server](roles/tacacs_server/README.md)
+    + [netq_server](roles/netq_server/README.md)
+    + [netq_client](roles/netq_client/README.md)
 
 
-# If you want to provide time to your local subnet, change the next line.
-# (Again, the address is an example only.)
-#broadcast 192.168.123.255
+## How to Use
 
-# If you want to listen to time broadcasts on your local subnet, de-comment the
-# next lines.  Please do this only if you trust everybody on the network!
-#disable auth
-#broadcastclient
+Included in this repo are 3 different demos each with their own inventories:
+* [EVPN Centralized](inventories/evpn_centralized)
+* [EVPN L2Only](inventories/evpn_l2only)
+* [EVPN Symmetric](inventories/evpn_symmetric)
+* [EVPN Multihoming](inventories/evpn_mh)
 
-# Specify interfaces, don't listen on switch ports
-interface listen eth0
-{% if ntp.server_ips is defined %}
-{% for ip in ntp.server_ips %}
-server {{ ip }} iburst
-{% endfor %}
-{% else %}
-0.cumulusnetworks.pool.ntp.org
-1.cumulusnetworks.pool.ntp.org
-2.cumulusnetworks.pool.ntp.org
-3.cumulusnetworks.pool.ntp.org
-{% endif %}
+Push your configs with the correct inventory using the -i flag with ansible-playbook.
+```bash
+cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook -i inventories/evpn_centralized/hosts playbooks/deploy.yml
+```
+
+
+## Requirements
+
+* NVIDIA Cumulus Linux Version
+  ```bash
+  cumulus@leaf01:mgmt-vrf:~$ net sh ver
+  NCLU_VERSION=1.0-cl3u32
+  DISTRIB_ID="Cumulus Linux"
+  DISTRIB_RELEASE=3.7.12
+  DISTRIB_DESCRIPTION="Cumulus Linux 3.7.12"
+  ```
+* Ansible Version
+  ```bash
+  cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible --version
+  ansible 2.9.11
+    config file = /home/cumulus/cumulus_ansible_modules/ansible.cfg
+    configured module search path = ['/home/cumulus/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+    ansible python module location = /home/cumulus/.local/lib/python3.6/site-packages/ansible
+    executable location = /usr/local/bin/ansible
+    python version = 3.6.9 (default, Apr 18 2020, 01:56:04) [GCC 8.4.0]
+  ```
+* Ubuntu Version
+  ```bash
+  cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ cat /etc/lsb-release
+  DISTRIB_ID=Ubuntu
+  DISTRIB_RELEASE=18.04
+  DISTRIB_CODENAME=bionic
+  DISTRIB_DESCRIPTION="Ubuntu 18.04.4 LTS"
+  ```
