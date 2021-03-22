@@ -227,12 +227,14 @@ vlan20_border:
 vlan20_subnet: 10.1.20.0/24
 vlan30_subnet: 10.1.30.0/24
 vni10:
+    bridge:
+        access: 10
     name: vni10
-    vlan_id: 10
     vxlan_id: 10
 vni20:
+    bridge:
+        access: 20
     name: vni20
-    vlan_id: 20
     vxlan_id: 20
 vrf_default_FW:
     name: default
