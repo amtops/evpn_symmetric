@@ -69,13 +69,12 @@ echo "skipping: netq check vxlan"
 #netq check vxlan include 0
 #netq check vxlan include 1 || echo "this check failing skip for now"
 
-
 echo "netq check evpn"
 netq show evpn
 netq check evpn include 0
 netq check evpn include 1
 netq check evpn include 2
-netq check evpn include 3
+#netq check evpn include 3
 netq check evpn include 4
 netq check evpn include 5
 netq check evpn include 6

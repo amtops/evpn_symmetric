@@ -22,8 +22,9 @@ echo "netq check evpn"
 netq show evpn
 netq check evpn include 0
 netq check evpn include 1
-#netq check evpn include 2
-netq check evpn include 3
+netq check evpn include 2
+# same problem with check 3 as affects vxlan problem in 4.0.0
+#netq check evpn include 3
 netq check evpn include 4
 netq check evpn include 5
 netq check evpn include 6

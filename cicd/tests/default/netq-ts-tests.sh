@@ -14,8 +14,8 @@ netq check bgp
 #echo "netq check vxlan"
 #netq check vxlan
 
-echo "netq check evpn"
-netq check evpn
+#echo "netq check evpn"
+#netq check evpn
 
 echo "netq check clag"
 netq check clag
