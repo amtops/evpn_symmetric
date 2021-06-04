@@ -11,8 +11,8 @@ netq show agents
 echo "netq check bgp"
 netq check bgp
 
-echo "netq check vxlan"
-netq check vxlan
+#echo "netq check vxlan"
+#netq check vxlan
 
 echo "netq check evpn"
 netq check evpn
