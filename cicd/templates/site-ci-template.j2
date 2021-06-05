@@ -26,6 +26,8 @@ duplicate snapshot:
   artifacts:
     expire_in: 1 week
     untracked: true
+  when: delayed
+  start_in {{ range(10, 60) | random }} seconds
 
 # this job might show 'stuck' until the sim comes up and the air-agent executes the commands to register the runner.
 provision:
