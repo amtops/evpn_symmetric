@@ -17,8 +17,7 @@
     fail_on_missing: false
     flat: true
   loop: '{{ backup.files|default( [ "/etc/network/interfaces", "/etc/frr/frr.conf", "/etc/frr/daemons" ] ) }}'
-  become: false
-
+  become: true
 
 - name: create dictionary with all variables
   set_fact:
