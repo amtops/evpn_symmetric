@@ -1,0 +1,67 @@
+---
+- name: Install a list of packages for Grafana
+  apt:
+    pkg:
+    - apt-transport-https
+    - software-properties-common 
+    - wget
+    - adduser 
+    - libfontconfig1
+
+- name: Check if Grafana server already installed
+  command: dpkg-query -W grafana
+  register: grafana_server_already_installed
+  changed_when: grafana_server_already_installed.rc == 1
+  failed_when: grafana_server_already_installed.rc > 1
+
+- name: Check if Grafana server deb already download
+  stat:
+    path: /tmp/{{ grafana_filename }}
+  register: grafana_server_deb_exists
+  when: grafana_server_already_installed.changed
+
+- name: Download Grafana server deb file
+  get_url:
+    url: https://dl.grafana.com/enterprise/release/{{ grafana_filename }}
+    dest: /tmp
+    mode: '0440'
+  when: grafana_server_already_installed.changed
+  register: grafana_server_deb
+
+- name: Install Grafana server  
+  apt:
+    deb: /tmp/{{ grafana_filename }}
+  register: grafana_installed 
+
+## Install Grafana Plugin
+- name: 
+  shell: grafana-cli --pluginUrl https://netq-grafana-dsrc.s3-us-west-2.amazonaws.com/{{ netq_plugin_filename }} plugins install netq-dashboard
+
+# Copy in config file in the grafana.ini
+- name: Copy Grafana Config
+  copy:
+    src: grafana.ini
+    dest: /etc/grafana
+    mode: 0644
+
+# Copy in keys
+- name: Copy Grafana Cert
+  copy:
+    src: grafana.crt
+    dest: /etc/grafana
+    mode: 0644
+  
+- name: Copy Grafana Key
+  copy:
+    src: grafana.key
+    dest: /etc/grafana
+    mode: 0444
+
+- name: Start Grafana service
+  become: yes
+  systemd:
+    daemon_reload: yes
+    name: grafana-server
+    state: restarted
+    enabled: yes
+
