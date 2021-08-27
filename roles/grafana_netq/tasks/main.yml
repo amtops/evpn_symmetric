@@ -57,6 +57,34 @@
     dest: /etc/grafana
     mode: 0444
 
+#### steps up until here get us a working/blank grafana install
+#### with the netq-dashboard plugin installed and visible (unsigned)
+
+###these steps below attempt to restore all the settings to setup the datasource
+### and dashboard
+
+- name: Install grafana-backup-tool
+  pip:
+    name: grafana-backup
+
+- name: Copy grafana backup to tmp
+  copy:
+    src: backup_8.1.2.tar.gz
+    dest: /tmp/backup.tar.gz
+    mode: 04444
+
+# File should be in home dir of user executing
+# become: yes so it goes into /root
+- name: Copy grafana-backup settings to home dir
+  copy:
+    src: grafanaSettings.json.for-grafana-backup
+    dest: /root/.grafana-backup.json
+    mode: 04444
+
+# run the restore
+- name: Restore Grafana backup using 
+  shell: grafana-backup restore /tmp/backup.tar.gz
+
 - name: Start Grafana service
   become: yes
   systemd:
@@ -64,4 +92,3 @@
     name: grafana-server
     state: restarted
     enabled: yes
-
