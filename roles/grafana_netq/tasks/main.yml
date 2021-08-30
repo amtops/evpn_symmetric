@@ -51,7 +51,7 @@
     src: grafana.crt
     dest: /etc/grafana
     mode: 0644
-  
+ 
 - name: Copy Grafana Key
   copy:
     src: grafana.key
