@@ -8,7 +8,7 @@
   },
   "grafana": {
     "url": "https://localhost:3000",
-    "token": "eyJrIjoiZ3VkZHFyODYyRG1tbDNXd1owM3pPQTlvVjFURDF3RTQiLCJuIjoiYmFja3VwLWFwaSIsImlkIjoxfQ==",
+    "token": "eyJrIjoiN0hzYWoyNThyZ2lZYlhFSTJSYUVONVhuS3RzM3JBWjQiLCJuIjoiYmFja3VwLXJlc3RvcmUiLCJpZCI6MX0=",
     "search_api_limit": 5000,
     "default_password": "CumulusLinux!",
     "admin_account": "admin",
