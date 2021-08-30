@@ -16,7 +16,7 @@ lint:
     - python3 -m pip install yamllint
   script:
     - yamllint ./ -c cicd/scripts/.yamllint-ansible
-    - ansible-lint -v
+    - ansible-lint -v -x idiom
 
 generate-auto-ci-pipeline:
   stage: setup

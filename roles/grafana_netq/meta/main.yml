@@ -1,0 +1,14 @@
+---
+galaxy_info:
+  role_name: grafana_netq
+  author: Cumulus Networks
+  description: Grafana Dashboard for NetQ
+  company: NVIDIA Cumulus Networks
+  license: Apache
+  min_ansible_version: 2.7
+  platforms:
+    - name: ubuntu
+      versions:
+        - 18.04
+  galaxy_tags: ["grafana", "netq", "cumulus", "cumuluslinux", "nvidia"]
+dependencies: []
