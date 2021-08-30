@@ -2,11 +2,11 @@
 - name: Install a list of packages for Grafana
   apt:
     pkg:
-    - apt-transport-https
-    - software-properties-common 
-    - wget
-    - adduser 
-    - libfontconfig1
+      - apt-transport-https
+      - software-properties-common
+      - wget
+      - adduser
+      - libfontconfig1
 
 - name: Check if Grafana server already installed
   command: dpkg-query -W grafana
