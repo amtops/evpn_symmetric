@@ -67,12 +67,12 @@
     group: grafana
 
 - name: Start Grafana service
-  become: yes
+  become: true
   systemd:
-    daemon_reload: yes
+    daemon_reload: true
     name: grafana-server
     state: restarted
-    enabled: yes
+    enabled: true
 
 - name: Pause for 3 seconds to allow grafana to start
   pause:
