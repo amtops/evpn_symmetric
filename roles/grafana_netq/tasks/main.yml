@@ -31,10 +31,11 @@
 - name: Install Grafana server  
   apt:
     deb: /tmp/{{ grafana_filename }}
-  register: grafana_installed 
+  register: grafana_installed
+  when: grafana_server_already_installed.changed
 
 ## Install Grafana Plugin
-- name: 
+- name: Install NetQ-Dashbaord Grafana Plugin using grafana-cli
   shell: grafana-cli --pluginUrl https://netq-grafana-dsrc.s3-us-west-2.amazonaws.com/{{ netq_plugin_filename }} plugins install netq-dashboard
 
 # Copy in config file in the grafana.ini
@@ -80,7 +81,7 @@
 #### steps up until here get us a working/blank grafana install
 #### with the netq-dashboard plugin installed and visible (unsigned)
 
-###these steps below attempt to restore all the settings to setup the datasource
+### these steps below attempt to restore all the settings to setup the datasource
 ### and dashboard
 
 - name: Install grafana-backup-tool
