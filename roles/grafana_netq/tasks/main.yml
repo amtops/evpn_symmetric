@@ -28,15 +28,15 @@
   when: grafana_server_already_installed.changed
   register: grafana_server_deb
 
-- name: Install Grafana server  
+- name: Install Grafana server
   apt:
     deb: /tmp/{{ grafana_filename }}
   register: grafana_installed
   when: grafana_server_already_installed.changed
 
 ## Install Grafana Plugin
-- name: Install NetQ-Dashbaord Grafana Plugin using grafana-cli
-  shell: grafana-cli --pluginUrl https://netq-grafana-dsrc.s3-us-west-2.amazonaws.com/{{ netq_plugin_filename }} plugins install netq-dashboard
+- name: Install NetQ-Dashbaord Grafana Plugin using grafana-cli  # noqa no-changed-when
+  command: grafana-cli --pluginUrl https://netq-grafana-dsrc.s3-us-west-2.amazonaws.com/{{ netq_plugin_filename }} plugins install netq-dashboard
 
 # Copy in config file in the grafana.ini
 - name: Copy Grafana Config
@@ -103,5 +103,5 @@
     mode: 04444
 
 # run the restore
-- name: Restore Grafana backup using 
-  shell: grafana-backup restore /tmp/backup.tar.gz
+- name: Restore Grafana backup using  # noqa no-changed-when
+  command: grafana-backup restore /tmp/backup.tar.gz
