@@ -16,24 +16,12 @@ Servers are configured for access vlan. The servers use a route for 10.0.0.0/8 p
 
 #### Server IPs
 ```
-server01
-  vlan 10
-    10.1.10.101/24
-server02
-  vlan 20
-    10.1.20.102/24
-server03
-  vlan 30
-    10.1.30.103/24
-server04
-  vlan 10
-    10.1.10.104/24
-server05
-  vlan 20
-    10.1.20.105/24
-server06
-  vlan 30
-    10.1.30.106/24
+server01 - vlan 10 - 10.1.10.101/24
+server02 - vlan 20 - 10.1.20.102/24
+server03 - vlan 30 - 10.1.30.103/24
+server04 - vlan 10 - 10.1.10.104/24
+server05 - vlan 20 - 10.1.20.105/24
+server06 - vlan 30 - 10.1.30.106/24
 ```
 #### Switch IPs
 ```
