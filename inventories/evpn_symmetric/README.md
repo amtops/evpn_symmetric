@@ -97,6 +97,34 @@ The playbooks have the following important structure:
 <!-- AIR:tour -->
 ## Validate
 
+### Login Credentials
+
+If this playbook is being run on the NVIDIA demo market place, the passwords for the nodes are idenfied below:
+
+oob-mgmt-server:
+```
+username: cumulus
+password: CumulusLinux!
+```
+
+leaf01, leaf02, leaf03, leaf04, spine01, spine02, spine03, spine04, border01, border02:
+```
+username: cumulus
+password: CumulusLinux!
+```
+
+server01, server02, server03, server04, server05, server06, server07, server08
+```
+username: cumulus
+password: CumulusLinux!
+```
+
+fw1, fw2:
+```
+username: cumulus
+password: CumulusLinux!
+```
+
 ### Server to Server connectivity
 
 Log into `server01`:
