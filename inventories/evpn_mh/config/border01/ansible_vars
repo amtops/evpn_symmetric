@@ -236,9 +236,11 @@ pim:
 playbook_dir: /home/cumulus/cumulus_ansible_modules/playbooks
 snmp:
     addresses:
-    - 192.168.200.63/24@mgmt
-    - udp6:[::1]:161
-    rocommunity: public
+    - 192.168.200.63@mgmt
+    - udp6:[::1]:161@mgmt
+    rocommunity:
+    - public
+    - private
 spine_leaf_interface:
     extras:
     - alias to leaf
@@ -319,12 +321,14 @@ vlan30:
     vrf: BLUE
 vlan30_subnet: 10.1.30.0/24
 vlan4001:
-    hwaddress: 44:38:39:BE:EF:FF
+    address_virtual:
+    - 44:38:39:BE:EF:FF
     id: 4001
     name: vlan4001
     vrf: RED
 vlan4002:
-    hwaddress: 44:38:39:BE:EF:FF
+    address_virtual:
+    - 44:38:39:BE:EF:FF
     id: 4002
     name: vlan4002
     vrf: BLUE
@@ -343,11 +347,13 @@ vlans:
     id: 102
     name: vlan102
     vrf: BLUE
--   hwaddress: 44:38:39:BE:EF:FF
+-   address_virtual:
+    - 44:38:39:BE:EF:FF
     id: 4001
     name: vlan4001
     vrf: RED
--   hwaddress: 44:38:39:BE:EF:FF
+-   address_virtual:
+    - 44:38:39:BE:EF:FF
     id: 4002
     name: vlan4002
     vrf: BLUE

@@ -101,14 +101,14 @@ iface vlan30
 
 auto vlan4001
 iface vlan4001
-    hwaddress 44:38:39:BE:EF:AA
+    address-virtual 44:38:39:BE:EF:AA
     vrf RED
     vlan-raw-device bridge
     vlan-id 4001
 
 auto vlan4002
 iface vlan4002
-    hwaddress 44:38:39:BE:EF:AA
+    address-virtual 44:38:39:BE:EF:AA
     vrf BLUE
     vlan-raw-device bridge
     vlan-id 4002

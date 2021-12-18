@@ -4,6 +4,7 @@
   user: cumulus
   gather_facts: false
   roles:
+    - {role: repo, tags: ["repo"]}
     - {role: ports, tags: ["ports"]}
     - {role: interfaces, tags: ["interfaces"]}
     - {role: frr, tags: ["frr"]}
@@ -26,6 +27,22 @@
     - {role: servers, tags: ["servers"]}
     - {role: backup, tags: ["backup"]}
 #    - {role: netq_servers, tags: ['netq_servers']}
+
+- hosts: localhost
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Remove apps3 http source
+      ansible.builtin.apt_repository:
+        repo: deb http://apps3.cumulusnetworks.com/repos/deb bionic netq-latest
+        state: absent
+        filename: apps3_cumulusnetworks_com_repos_deb
+
+    - name: Add apps3 https source
+      ansible.builtin.apt_repository:
+        repo: deb https://apps3.cumulusnetworks.com/repos/deb CumulusLinux-4 netq-latest
+        state: present
+        filename: apps3_cumulusnetworks_com_repos_deb
 
 - hosts: localhost
   become: true

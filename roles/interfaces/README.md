@@ -13,7 +13,7 @@ loopback|loopback interface options.|dictionary
 mlag|all mlag related variables.|dictionary
 vlans|list of all SVIs.|list of dictionaries
 vnis|list of all vnis.|list of dictionaries
-vrf|list of all vrf loopback interfaces.|list of dictionaries
+vrfs|list of all vrf loopback interfaces.|list of dictionaries
 
 
 ### Tasks
@@ -26,6 +26,11 @@ vrf|list of all vrf loopback interfaces.|list of dictionaries
 border01
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
   vids:
   - 10
   - 20
@@ -77,13 +82,13 @@ mlag:
   sysmac: 44:38:39:BE:EF:FF
 vlans:
   -   address:
-      - 10.1.10.2/24
+      - 10.1.10.3/24
       address_virtual:
       - 00:00:00:00:00:10 10.1.10.1/24
       id: 10
       name: vlan10
   -   address:
-      - 10.1.20.2/24
+      - 10.1.20.3/24
       address_virtual:
       - 00:00:00:00:00:20 10.1.20.1/24
       id: 20
@@ -101,13 +106,15 @@ vlans:
       id: 102
       name: vlan102
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -118,6 +125,11 @@ vrf:
 border02
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
   vids:
   - 10
   - 20
@@ -169,13 +181,13 @@ mlag:
   sysmac: 44:38:39:BE:EF:FF
 vlans:
   -   address:
-      - 10.1.10.1/24
+      - 10.1.10.2/24
       address_virtual:
       - 00:00:00:00:00:10 10.1.10.1/24
       id: 10
       name: vlan10
   -   address:
-      - 10.1.20.1/24
+      - 10.1.20.2/24
       address_virtual:
       - 00:00:00:00:00:20 10.1.20.1/24
       id: 20
@@ -193,13 +205,15 @@ vlans:
       id: 102
       name: vlan102
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -210,6 +224,8 @@ vrf:
 fw1
 <pre><code>
 bridge:
+  ports:
+  - borderBond
   vids:
   - 101
   - 102
@@ -248,7 +264,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -263,6 +279,12 @@ vrf:
 leaf01
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -330,13 +352,15 @@ vlans:
   -   id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -347,6 +371,12 @@ vrf:
 leaf02
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -414,13 +444,15 @@ vlans:
   -   id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -431,6 +463,12 @@ vrf:
 leaf03
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -498,13 +536,15 @@ vlans:
   -   id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -515,6 +555,12 @@ vrf:
 leaf04
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -582,13 +628,15 @@ vlans:
   -   id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -622,7 +670,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -652,7 +700,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -682,7 +730,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -712,7 +760,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -764,7 +812,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -820,7 +868,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -876,7 +924,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -932,7 +980,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -945,6 +993,11 @@ vrf:
 border01
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
   vids:
   - 10
   - 20
@@ -1004,13 +1057,15 @@ vlans:
       id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1021,6 +1076,11 @@ vrf:
 border02
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
   vids:
   - 10
   - 20
@@ -1080,13 +1140,15 @@ vlans:
       id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1097,6 +1159,8 @@ vrf:
 fw1
 <pre><code>
 bridge:
+  ports:
+  - borderBond
   vids:
   - 10
   - 20
@@ -1135,7 +1199,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1146,6 +1210,12 @@ vrf:
 leaf01
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -1219,13 +1289,15 @@ vlans:
       id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1236,6 +1308,12 @@ vrf:
 leaf02
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -1309,13 +1387,15 @@ vlans:
       id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1326,6 +1406,12 @@ vrf:
 leaf03
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -1399,13 +1485,15 @@ vlans:
       id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1416,6 +1504,12 @@ vrf:
 leaf04
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - peerlink
+  - bond1
+  - bond2
   vids:
   - 10
   - 20
@@ -1489,13 +1583,15 @@ vlans:
       id: 20
       name: vlan20
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
       vxlan_id: 20
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1529,7 +1625,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1559,7 +1655,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1589,7 +1685,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1619,7 +1715,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1671,7 +1767,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1727,7 +1823,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1783,7 +1879,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1839,7 +1935,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1852,19 +1948,16 @@ vrf:
 border01
 <pre><code>
 bridge:
+  ports:
+  - vni101
+  - vni102
+  - vniRED
+  - vniBLUE
+  - bond1
   vids:
   - 101
   - 102
-  - 4001
-  - 4002
 bonds:
-  -   name: rp_link
-      options:
-          mtu: 9216
-          pim: true
-      ports:
-      - swp49
-      - swp50
   -   bridge:
           vids:
           - 101
@@ -1930,32 +2023,42 @@ vlans:
       id: 102
       name: vlan102
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.101
+  -   bridge:
+          access: 101
+      extras:
+      - vxlan-mcastgrp 239.1.1.101
       name: vni101
-      vlan_id: 101
+      type: l2
       vxlan_id: 101
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.102
+  -   bridge:
+          access: 102
+      extras:
+      - vxlan-mcastgrp 239.1.1.102
       name: vni102
-      vlan_id: 102
+      type: l2
       vxlan_id: 102
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1975,19 +2078,16 @@ vrf:
 border02
 <pre><code>
 bridge:
+  ports:
+  - vni101
+  - vni102
+  - vniRED
+  - vniBLUE
+  - bond1
   vids:
   - 101
   - 102
-  - 4001
-  - 4002
 bonds:
-  -   name: rp_link
-      options:
-          mtu: 9216
-          pim: true
-      ports:
-      - swp49
-      - swp50
   -   bridge:
           vids:
           - 101
@@ -2053,32 +2153,42 @@ vlans:
       id: 102
       name: vlan102
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.101
+  -   bridge:
+          access: 101
+      extras:
+      - vxlan-mcastgrp 239.1.1.101
       name: vni101
-      vlan_id: 101
+      type: l2
       vxlan_id: 101
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.102
+  -   bridge:
+          access: 102
+      extras:
+      - vxlan-mcastgrp 239.1.1.102
       name: vni102
-      vlan_id: 102
+      type: l2
       vxlan_id: 102
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2098,6 +2208,8 @@ vrf:
 fw1
 <pre><code>
 bridge:
+  ports:
+  - borderBond
   vids:
   - 101
   - 102
@@ -2137,7 +2249,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2153,12 +2265,19 @@ vrf:
 leaf01
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -2259,37 +2378,49 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.10
+  -   bridge:
+          access: 10
+      extras:
+      - vxlan-mcastgrp 239.1.1.10
       name: vni10
-      vlan_id: 10
+      type: l2
       vxlan_id: 10
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.20
+  -   bridge:
+          access: 20
+      extras:
+      - vxlan-mcastgrp 239.1.1.20
       name: vni20
-      vlan_id: 20
+      type: l2
       vxlan_id: 20
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.30
+  -   bridge:
+          access: 30
+      extras:
+      - vxlan-mcastgrp 239.1.1.30
       name: vni30
-      vlan_id: 30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2304,12 +2435,19 @@ vrf:
 leaf02
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -2410,37 +2548,49 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.10
+  -   bridge:
+          access: 10
+      extras:
+      - vxlan-mcastgrp 239.1.1.10
       name: vni10
-      vlan_id: 10
+      type: l2
       vxlan_id: 10
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.20
+  -   bridge:
+          access: 20
+      extras:
+      - vxlan-mcastgrp 239.1.1.20
       name: vni20
-      vlan_id: 20
+      type: l2
       vxlan_id: 20
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.30
+  -   bridge:
+          access: 30
+      extras:
+      - vxlan-mcastgrp 239.1.1.30
       name: vni30
-      vlan_id: 30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2455,12 +2605,19 @@ vrf:
 leaf03
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -2561,37 +2718,49 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.10
+  -   bridge:
+          access: 10
+      extras:
+      - vxlan-mcastgrp 239.1.1.10
       name: vni10
-      vlan_id: 10
+      type: l2
       vxlan_id: 10
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.20
+  -   bridge:
+          access: 20
+      extras:
+      - vxlan-mcastgrp 239.1.1.20
       name: vni20
-      vlan_id: 20
+      type: l2
       vxlan_id: 20
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.30
+  -   bridge:
+          access: 30
+      extras:
+      - vxlan-mcastgrp 239.1.1.30
       name: vni30
-      vlan_id: 30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2606,12 +2775,19 @@ vrf:
 leaf04
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -2712,37 +2888,49 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.10
+  -   bridge:
+          access: 10
+      extras:
+      - vxlan-mcastgrp 239.1.1.10
       name: vni10
-      vlan_id: 10
+      type: l2
       vxlan_id: 10
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.20
+  -   bridge:
+          access: 20
+      extras:
+      - vxlan-mcastgrp 239.1.1.20
       name: vni20
-      vlan_id: 20
+      type: l2
       vxlan_id: 20
-  -   extras:
-      - vxlan-mcastgrp 224.0.0.30
+  -   bridge:
+          access: 30
+      extras:
+      - vxlan-mcastgrp 239.1.1.30
       name: vni30
-      vlan_id: 30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2780,7 +2968,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -2810,7 +2998,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -2840,7 +3028,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -2870,7 +3058,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -2931,7 +3119,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2996,7 +3184,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3061,7 +3249,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3126,7 +3314,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3139,11 +3327,14 @@ vrf:
 border01
 <pre><code>
 bridge:
+  ports:
+  - peerlink
+  - bond1
+  - vniRED
+  - vniBLUE
   vids:
   - 101
   - 102
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           vids:
@@ -3203,22 +3394,28 @@ vlans:
       id: 102
       name: vlan102
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3238,11 +3435,14 @@ vrf:
 border02
 <pre><code>
 bridge:
+  ports:
+  - peerlink
+  - bond1
+  - vniRED
+  - vniBLUE
   vids:
   - 101
   - 102
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           vids:
@@ -3302,22 +3502,28 @@ vlans:
       id: 102
       name: vlan102
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:FF
+  -   address_virtual:
+      - 44:38:39:BE:EF:FF
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3337,6 +3543,8 @@ vrf:
 fw1
 <pre><code>
 bridge:
+  ports:
+  - borderBond
   vids:
   - 101
   - 102
@@ -3375,7 +3583,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3391,12 +3599,20 @@ vrf:
 leaf01
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - peerlink
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -3489,31 +3705,43 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
+      type: l2
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
+      type: l2
       vxlan_id: 20
-  -   name: vni30
-      vlan_id: 30
+  -   bridge:
+          access: 30
+      name: vni30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3528,12 +3756,20 @@ vrf:
 leaf02
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - peerlink
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -3626,31 +3862,43 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:AA
+  -   address_virtual:
+      - 44:38:39:BE:EF:AA
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
+      type: l2
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
+      type: l2
       vxlan_id: 20
-  -   name: vni30
-      vlan_id: 30
+  -   bridge:
+          access: 30
+      name: vni30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3665,12 +3913,20 @@ vrf:
 leaf03
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - peerlink
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -3763,31 +4019,43 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
+      type: l2
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
+      type: l2
       vxlan_id: 20
-  -   name: vni30
-      vlan_id: 30
+  -   bridge:
+          access: 30
+      name: vni30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3802,12 +4070,20 @@ vrf:
 leaf04
 <pre><code>
 bridge:
+  ports:
+  - vni10
+  - vni20
+  - vni30
+  - vniRED
+  - vniBLUE
+  - peerlink
+  - bond1
+  - bond2
+  - bond3
   vids:
   - 10
   - 20
   - 30
-  - 4001
-  - 4002
 bonds:
   -   bridge:
           access: 10
@@ -3900,31 +4176,43 @@ vlans:
       id: 30
       name: vlan30
       vrf: BLUE
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4001
       name: vlan4001
       vrf: RED
-  -   hwaddress: 44:38:39:BE:EF:BB
+  -   address_virtual:
+      - 44:38:39:BE:EF:BB
       id: 4002
       name: vlan4002
       vrf: BLUE
 vnis:
-  -   name: vni10
-      vlan_id: 10
+  -   bridge:
+          access: 10
+      name: vni10
+      type: l2
       vxlan_id: 10
-  -   name: vni20
-      vlan_id: 20
+  -   bridge:
+          access: 20
+      name: vni20
+      type: l2
       vxlan_id: 20
-  -   name: vni30
-      vlan_id: 30
+  -   bridge:
+          access: 30
+      name: vni30
+      type: l2
       vxlan_id: 30
-  -   name: vniRED
-      vlan_id: 4001
+  -   bridge:
+          access: 4001
+      name: vniRED
+      type: l3
       vxlan_id: 4001
-  -   name: vniBLUE
-      vlan_id: 4002
+  -   bridge:
+          access: 4002
+      name: vniBLUE
+      type: l3
       vxlan_id: 4002
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3962,7 +4250,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -3992,7 +4280,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4022,7 +4310,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4052,7 +4340,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4104,7 +4392,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4160,7 +4448,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4216,7 +4504,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4272,7 +4560,7 @@ vlans:
 vnis:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
