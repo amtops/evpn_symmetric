@@ -153,7 +153,9 @@ snmp:
     addresses:
     - False@mgmt
     - udp6:[::1]:161@mgmt
-    rocommunity: public
+    rocommunity:
+    - public
+    - private
 spine_leaf_interface:
     extras:
     - alias to leaf

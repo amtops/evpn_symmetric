@@ -16,12 +16,24 @@ Servers are configured for access vlan. The servers use a route for 10.0.0.0/8 p
 
 #### Server IPs
 ```
-server01 - vlan 10 - 10.1.10.101/24
-server02 - vlan 20 - 10.1.20.102/24
-server03 - vlan 30 - 10.1.30.103/24
-server04 - vlan 10 - 10.1.10.104/24
-server05 - vlan 20 - 10.1.20.105/24
-server06 - vlan 30 - 10.1.30.106/24
+server01
+  vlan 10
+    10.1.10.101/24
+server02
+  vlan 20
+    10.1.20.102/24
+server03
+  vlan 30
+    10.1.30.103/24
+server04
+  vlan 10
+    10.1.10.104/24
+server05
+  vlan 20
+    10.1.20.105/24
+server06
+  vlan 30
+    10.1.30.106/24
 ```
 #### Switch IPs
 ```
@@ -35,6 +47,10 @@ leaf01
   vlan 30
     10.1.30.2/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
+  vlan 4001
+    44:38:39:BE:EF:AA vrf RED
+  vlan 4002
+    44:38:39:BE:EF:AA vrf BLUE
 leaf02
   vlan 10
     10.1.10.3/24 vrf RED
@@ -45,6 +61,10 @@ leaf02
   vlan 30
     10.1.30.3/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
+  vlan 4001
+    44:38:39:BE:EF:AA vrf RED
+  vlan 4002
+    44:38:39:BE:EF:AA vrf BLUE
 leaf03
   vlan 10
     10.1.10.4/24 vrf RED
@@ -55,6 +75,10 @@ leaf03
   vlan 30
     10.1.30.4/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
+  vlan 4001
+    44:38:39:BE:EF:BB vrf RED
+  vlan 4002
+    44:38:39:BE:EF:BB vrf BLUE
 leaf04
   vlan 10
     10.1.10.5/24 vrf RED
@@ -65,6 +89,10 @@ leaf04
   vlan 30
     10.1.30.5/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
+  vlan 4001
+    44:38:39:BE:EF:BB vrf RED
+  vlan 4002
+    44:38:39:BE:EF:BB vrf BLUE
 border01
   vlan 101
     10.1.101.64/24 vrf RED
@@ -72,6 +100,10 @@ border01
   vlan 102
     10.1.102.64/24 vrf BLUE
     00:00:00:00:00:02 10.1.102.1/24 vrf BLUE
+  vlan 4001
+    44:38:39:BE:EF:FF vrf RED
+  vlan 4002
+    44:38:39:BE:EF:FF vrf BLUE
 border02
   vlan 101
     10.1.101.65/24 vrf RED
@@ -79,6 +111,10 @@ border02
   vlan 102
     10.1.102.65/24 vrf BLUE
     00:00:00:00:00:02 10.1.102.1/24 vrf BLUE
+  vlan 4001
+    44:38:39:BE:EF:FF vrf RED
+  vlan 4002
+    44:38:39:BE:EF:FF vrf BLUE
 ```
 
 
@@ -140,34 +176,6 @@ The playbooks have the following important structure:
 * Backup configurations are stored in `configs/`
 <!-- AIR:tour -->
 ## Validate
-
-### Login Credentials
-
-If this playbook is being run on the NVIDIA demo market place, the passwords for the nodes are idenfied below:
-
-oob-mgmt-server:
-```
-username: cumulus
-password: CumulusLinux!
-```
-
-leaf01, leaf02, leaf03, leaf04, spine01, spine02, spine03, spine04, border01, border02:
-```
-username: cumulus
-password: CumulusLinux!
-```
-
-server01, server02, server03, server04, server05, server06, server07, server08
-```
-username: cumulus
-password: CumulusLinux!
-```
-
-fw1, fw2:
-```
-username: cumulus
-password: CumulusLinux!
-```
 
 ### Server to Server connectivity
 

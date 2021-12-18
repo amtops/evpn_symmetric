@@ -18,7 +18,9 @@ snmp:
   addresses:
     - "{{ eth0_ip | ipaddr('address') }}@mgmt"
     - "udp6:[::1]:161@mgmt"
-  rocommunity: public
+  rocommunity:
+    - public
+    - private
 syslog:
   servers:
     - 192.168.200.1

@@ -13,7 +13,7 @@ loopback|loopback interface options.|dictionary
 mlag|all mlag related variables.|dictionary
 vlans|list of all SVIs.|list of dictionaries
 vnis|list of all vnis.|list of dictionaries
-vrf|list of all vrf loopback interfaces.|list of dictionaries
+vrfs|list of all vrf loopback interfaces.|list of dictionaries
 
 ### Tasks
 * Copy module to set `/etc/frr/daemons` then restart frr daemon `systemctl restart frr` if  `/etc/frr/daemons` has changed.
@@ -106,7 +106,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -198,7 +198,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -240,7 +240,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -349,7 +349,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -454,7 +454,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -559,7 +559,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -664,7 +664,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -698,7 +698,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -728,7 +728,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -758,7 +758,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -788,7 +788,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -870,7 +870,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -956,7 +956,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1042,7 +1042,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1128,7 +1128,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1221,7 +1221,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1312,7 +1312,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1354,7 +1354,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1459,7 +1459,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1564,7 +1564,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1669,7 +1669,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1774,7 +1774,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -1808,7 +1808,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1838,7 +1838,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1868,7 +1868,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1898,7 +1898,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -1980,7 +1980,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2066,7 +2066,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2152,7 +2152,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2238,7 +2238,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2262,9 +2262,6 @@ bgp:
           interface: underlay
   asn: '65163'
   neighbors:
-  -   interface: rp_link
-      peergroup: underlay
-      unnumbered: true
   -   interface: swp51
       peergroup: underlay
       unnumbered: true
@@ -2301,13 +2298,6 @@ bgp:
       name: BLUE
       router_id: 10.10.10.63
 bonds:
-  -   name: rp_link
-      options:
-          mtu: 9216
-          pim: true
-      ports:
-      - swp49
-      - swp50
   -   bridge:
           vids:
           - 101
@@ -2366,10 +2356,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.63
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2400,9 +2390,6 @@ bgp:
           interface: underlay
   asn: '65164'
   neighbors:
-  -   interface: rp_link
-      peergroup: underlay
-      unnumbered: true
   -   interface: swp51
       peergroup: underlay
       unnumbered: true
@@ -2439,13 +2426,6 @@ bgp:
       name: BLUE
       router_id: 10.10.10.64
 bonds:
-  -   name: rp_link
-      options:
-          mtu: 9216
-          pim: true
-      ports:
-      - swp49
-      - swp50
   -   bridge:
           vids:
           - 101
@@ -2504,10 +2484,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.64
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2559,10 +2539,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: ''
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2708,10 +2688,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.1
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -2856,10 +2836,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.2
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3004,10 +2984,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.3
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3152,10 +3132,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.4
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3193,10 +3173,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: ''
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -3226,10 +3206,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: ''
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -3259,10 +3239,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: ''
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -3292,10 +3272,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: ''
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -3386,10 +3366,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.101
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3484,10 +3464,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.102
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3582,10 +3562,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.103
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3680,10 +3660,10 @@ msdp:
 pim:
   ecmp: true
   keep_alive: 3600
-  rp_mcast_range: 224.0.0.0/4
+  rp_mcast_range: 239.1.1.0/24
   rpaddr: 10.10.100.100/32
   source: 10.10.10.104
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3795,7 +3775,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3914,7 +3894,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -3965,7 +3945,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4106,7 +4086,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4246,7 +4226,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4386,7 +4366,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4526,7 +4506,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4564,7 +4544,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4594,7 +4574,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4624,7 +4604,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4654,7 +4634,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   N/A
   ...
 </code></pre>
@@ -4736,7 +4716,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4822,7 +4802,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4908,7 +4888,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128
@@ -4994,7 +4974,7 @@ msdp:
 pim:
   N/A
   ...
-vrf:
+vrfs:
   -   extras:
       - address 127.0.0.1/8
       - address ::1/128

@@ -8,7 +8,13 @@ agentAddress hostvars[inventory_hostname]['ansible_eth0']['ipv4']['address']@mgm
 agentAddress udp6:[::1]:161
 {% endif %}
 
-rocommunity     {{ snmp.rocommunity|default("public") }}
+{% if snmp.rocommunity is defined %}
+{% for rocommunity in snmp.rocommunity %}
+rocommunity {{ rocommunity }} default
+{% endfor %}
+{% else %}
+rocommunity public
+{% endif %}
 
 agentxperms 777 777 snmp snmp
 agentxsocket /var/agentx/master
