@@ -1,4 +1,8 @@
 ---
+- name: Gather interface facts
+  ansible.builtin.setup:
+    gather_subset: interfaces
+
 - name: Setup snmpd server
   template:
     src: snmpd.conf.j2

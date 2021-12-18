@@ -27,6 +27,7 @@
     dest: "{{ lookup('env', 'PWD') + '/roles/' + item + '/README.md' }}"
     mode: "0644"
   loop:
+    - repo
     - dns
     - hostname
     - motd
