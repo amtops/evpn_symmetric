@@ -37,7 +37,7 @@ galaxy_info:
     - name: cumuluslinux
       versions:
         - 3.7.12
-        - 4.2
+        - 4.4
   # - name: SomePlatform
   #   versions:
   #   - all

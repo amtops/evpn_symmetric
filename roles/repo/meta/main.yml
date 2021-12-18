@@ -1,7 +1,7 @@
 galaxy_info:
-  role_name: Apt Repo
+  role_name: Repo
   author: Cumulus Networks
-  description: Apt Repo role for Cumulus Linux
+  description: Repo role for Cumulus Linux
   company: NVIDIA Cumulus Networks
 
   # If the issue tracker for your role is not on github, uncomment the
