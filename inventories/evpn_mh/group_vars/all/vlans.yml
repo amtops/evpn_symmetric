@@ -49,9 +49,11 @@ vlan4001:
   name: vlan4001
   id: 4001
   vrf: RED
-  hwaddress: "{{ evpn_mh.sysmac|default() }}"
+  address_virtual: 
+    - "{{ evpn_mh.sysmac|default() }}"
 vlan4002:
   name: vlan4002
   id: 4002
   vrf: BLUE
-  hwaddress: "{{ evpn_mh.sysmac|default() }}"
+  address_virtual: 
+    - "{{ evpn_mh.sysmac|default() }}"
