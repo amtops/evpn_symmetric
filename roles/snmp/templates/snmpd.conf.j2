@@ -1,10 +1,10 @@
 {{ ansible_managed }}
 {% if snmp.addresses is defined %}
-{% for address in snmp.addresses %}
+{%   for address in snmp.addresses|default([]) %}
 agentAddress {{ address }}
-{% endfor %}
+{%   endfor %}
 {% else %}
-agentAddress {{ hostvars[inventory_hostname]['ansible_eth0']['ipv4']['address'] }}@mgmt
+agentAddress hostvars[inventory_hostname]['ansible_eth0']['ipv4']['address']@mgmt
 agentAddress udp6:[::1]:161
 {% endif %}
 

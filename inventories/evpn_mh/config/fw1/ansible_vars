@@ -37,7 +37,8 @@ dns:
 eth0:
     ips:
     - 192.168.200.61/24
-eth0_ip: False/24
+eth0_id: 61
+eth0_ip: 192.168.200.61/24
 eth0_subnet: 192.168.200.0/24
 evpn_mh_sysmac_prefix: 44:38:39:BE:EF
 fabric_name: evpn_mh
@@ -142,8 +143,8 @@ pim:
 playbook_dir: /home/cumulus/cumulus_ansible_modules/playbooks
 snmp:
     addresses:
-    - False/24@mgmt
-    - udp6:[::1]:161
+    - 192.168.200.61@mgmt
+    - udp6:[::1]:161@mgmt
     rocommunity: public
 spine_leaf_interface:
     extras:
