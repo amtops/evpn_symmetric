@@ -19,7 +19,6 @@
   loop: '{{ backup.files|default( [ "/etc/network/interfaces", "/etc/frr/frr.conf", "/etc/frr/daemons" ] ) }}'
   become: true
 
-
 - name: create dictionary with all variables
   set_fact:
     user_vars: "{{ user_vars|default({})|combine( { item.key: item.value }, recursive=True ) }}"
