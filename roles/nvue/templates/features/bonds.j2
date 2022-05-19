@@ -1,0 +1,43 @@
+{% for bond in bonds %}
+      {{ bond.name }}:
+        bond:
+          mode: lacp
+          member:
+{%   for port in bond.ports %}
+            {{ port }}: {}
+{%   endfor %}
+{%   if bond.clag_id is defined %}
+          mlag:
+            id: {{ bond.clag_id }}
+{%   endif %}{# bond.clag_id #}
+          lacp-bypass: on
+        type: bond
+{%   if bond.bridge is defined %}
+        bridge:
+          domain:
+            br_default:
+{%     if bond.bridge.access is defined %}
+              access: {{ bond.bridge.access }}
+{%     elif bond.bridge.vids is defined %}
+{%       for vid in bond.bridge.vids %}
+              vlan:
+                '{{ vid }}': {}
+{%              endfor %}{# vids #}
+{%     endif %}
+{%   if bond.options is defined %}
+{%     if bond.options.extras is defined %}
+              stp:
+                bpdu-guard: on
+                auto-edge: on
+                admin-edge: on
+{%     endif %}{# bond.options.extras #}
+{%   endif %}{# bond.options #}
+{%   endif %}{# bond.bridge #}
+{%   if bond.options is defined %}
+{%     if bond.options.mtu is defined %}
+        link:
+          mtu: {{ bond.options.mtu }}
+{%     endif %}{# bond.options.mtu #}
+{%   endif %}{# bond.options #}
+{% endfor %}{# bonds #}
+

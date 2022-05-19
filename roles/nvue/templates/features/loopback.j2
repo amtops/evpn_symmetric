@@ -1,0 +1,10 @@
+      lo:
+        ip:
+          address:
+{% for loopback in loopback.ips|default() %}
+            {{ loopback }}: {}
+{% else %}
+            127.0.0.1: {}
+{% endfor %}
+        type: loopback
+

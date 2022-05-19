@@ -16,11 +16,9 @@ dns:
     vrf: mgmt
 snmp:
   addresses:
-    - "{{ eth0_ip | ipaddr('address') }}@mgmt"
-    - "udp6:[::1]:161@mgmt"
-  rocommunity:
-    - public
-    - private
+    - "{{ eth0_ip }}@mgmt"
+    - "udp6:[::1]:161"
+  rocommunity: public
 syslog:
   servers:
     - 192.168.200.1

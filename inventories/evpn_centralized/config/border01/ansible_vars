@@ -213,11 +213,9 @@ ntp:
 playbook_dir: /home/cumulus/cumulus_ansible_modules/playbooks
 snmp:
     addresses:
-    - 192.168.200.63@mgmt
-    - udp6:[::1]:161@mgmt
-    rocommunity:
-    - public
-    - private
+    - 192.168.200.63/24@mgmt
+    - udp6:[::1]:161
+    rocommunity: public
 spine_leaf_interface:
     extras:
     - alias to leaf

@@ -1,0 +1,14 @@
+    bridge: 
+      domain: 
+        br_default:
+          type: vlan-aware
+{% if inventory_hostname not in groups['border'] %}
+          vlan:
+{% for vlan in vlans -%}
+{%- if not "hwaddress" in vlan %}
+            '{{ vlan.id }}':
+              vni:
+                '{{ vlan.id }}': {}
+{% endif -%} 
+{% endfor -%}
+{% endif -%} 

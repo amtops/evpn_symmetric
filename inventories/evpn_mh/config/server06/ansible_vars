@@ -130,8 +130,8 @@ groups:
     - spine04
     ungrouped: []
 id: 9999
-inventory_dir: /home/cumulus/cumulus_ansible_modules/inventories/evpn_mh
-inventory_file: /home/cumulus/cumulus_ansible_modules/inventories/evpn_mh/hosts
+inventory_dir: /home/cumulus/cumulus_ansible_modules-nvue/inventories/evpn_mh
+inventory_file: /home/cumulus/cumulus_ansible_modules-nvue/inventories/evpn_mh/hosts
 inventory_hostname: server06
 inventory_hostname_short: server06
 leaf_spine_interface:
@@ -161,14 +161,12 @@ pim:
     rp_mcast_range: 239.1.1.0/24
     rpaddr: 10.10.100.100/32
     source: ''
-playbook_dir: /home/cumulus/cumulus_ansible_modules/playbooks
+playbook_dir: /home/cumulus/cumulus_ansible_modules-nvue/playbooks
 snmp:
     addresses:
-    - False@mgmt
-    - udp6:[::1]:161@mgmt
-    rocommunity:
-    - public
-    - private
+    - False/24@mgmt
+    - udp6:[::1]:161
+    rocommunity: public
 spine_leaf_interface:
     extras:
     - alias to leaf
@@ -248,14 +246,12 @@ vlan30:
     vrf: BLUE
 vlan30_subnet: 10.1.30.0/24
 vlan4001:
-    address_virtual:
-    - ''
+    hwaddress: ''
     id: 4001
     name: vlan4001
     vrf: RED
 vlan4002:
-    address_virtual:
-    - ''
+    hwaddress: ''
     id: 4002
     name: vlan4002
     vrf: BLUE

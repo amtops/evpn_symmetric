@@ -2,11 +2,10 @@
 
 This repository holds all the configurations for a standardized deployment using the following technologies:
 
+* MLAG and VRR
 * BGP underlay
-* VXLAN encapsulation server connectivity
-* EVPN symmetric mode control plane
-* Distributed gateway routing, with SVI as gateways living on border leafs
-
+* VXLAN overlay encapsulation server connectivity 
+* Distributed VXLAN routing using EVPN symmetric mode control plane, with SVI (VRR) as gateways on the Top-of-Rack (ToR) switches
 
 ## Demo architecture
 
@@ -39,6 +38,7 @@ border02 - vlan 10 - 10.1.10.1/10.1.10.3
          - vlan 20 - 10.1.20.1/10.1.20.3
 ```
 
+
 ### Features
 
 This automation repo is used to demonstrate the following features:
@@ -68,8 +68,8 @@ swp54  pass    spine04:swp1   spine04:swp1   spine04   swp1    fabric link  IfNa
 
 ### Ansible
 
-Prerequisites:
-- Cumulus Linux Reference Topology (cldemo2) has already been started and is running
+To configure the topoloty to EVPN Symmetric demo, 
+- Cumulus Linux Reference Topology has already been started and is running
 - From a shell session on the oob-mgmt-server inside of the simulation
 
 **Note: If you used the start-script.sh to start the simulation, the directory is already present on the oob-mgmt-server**

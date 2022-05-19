@@ -1,5 +1,0 @@
-- hosts: localhost
-  become: true
-  gather_facts: false
-  roles:
-    - {role: grafana_netq}

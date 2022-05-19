@@ -1,4 +1,6 @@
-# NVIDIA Cumulus Linux Roles
+# NVIDIA Cumulus Linux EVPN Demos
+
+This branch contains Ansible automation to configure different EVPN scenarios using NVUE CLI.
 
 [![Pipeline](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/badges/master/pipeline.svg)](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/pipelines?scope=branches)
 [![License](https://img.shields.io/badge/License-Apache%202.0-83389B.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -30,7 +32,7 @@ Modules to configure a Cumulus Linux Switch
 
 ## How to Use
 
-Included in this repo are 3 different demos each with their own inventories:
+Included in this repo are 4 different demos each with their own inventories:
 * [EVPN Centralized](inventories/evpn_centralized)
 * [EVPN L2Only](inventories/evpn_l2only)
 * [EVPN Symmetric](inventories/evpn_symmetric)
@@ -46,7 +48,7 @@ cumulus@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook -i inventori
 
 * NVIDIA Cumulus Linux Version
   ```bash
-  cumulus@leaf01:mgmt-vrf:~$ net sh ver
+  cumulus@leaf01:mgmt-vrf:~$ nv show system sh ver
   NCLU_VERSION=1.0-cl3u32
   DISTRIB_ID="Cumulus Linux"
   DISTRIB_RELEASE=3.7.12

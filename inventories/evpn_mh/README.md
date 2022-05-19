@@ -47,10 +47,6 @@ leaf01
   vlan 30
     10.1.30.2/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-  vlan 4001
-    44:38:39:BE:EF:AA vrf RED
-  vlan 4002
-    44:38:39:BE:EF:AA vrf BLUE
 leaf02
   vlan 10
     10.1.10.3/24 vrf RED
@@ -61,10 +57,6 @@ leaf02
   vlan 30
     10.1.30.3/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-  vlan 4001
-    44:38:39:BE:EF:AA vrf RED
-  vlan 4002
-    44:38:39:BE:EF:AA vrf BLUE
 leaf03
   vlan 10
     10.1.10.4/24 vrf RED
@@ -75,10 +67,6 @@ leaf03
   vlan 30
     10.1.30.4/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-  vlan 4001
-    44:38:39:BE:EF:BB vrf RED
-  vlan 4002
-    44:38:39:BE:EF:BB vrf BLUE
 leaf04
   vlan 10
     10.1.10.5/24 vrf RED
@@ -89,10 +77,6 @@ leaf04
   vlan 30
     10.1.30.5/24 vrf BLUE
     00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-  vlan 4001
-    44:38:39:BE:EF:BB vrf RED
-  vlan 4002
-    44:38:39:BE:EF:BB vrf BLUE
 border01
   vlan 101
     10.1.101.64/24 vrf RED
@@ -100,10 +84,6 @@ border01
   vlan 102
     10.1.102.64/24 vrf BLUE
     00:00:00:00:00:02 10.1.102.1/24 vrf BLUE
-  vlan 4001
-    44:38:39:BE:EF:FF vrf RED
-  vlan 4002
-    44:38:39:BE:EF:FF vrf BLUE
 border02
   vlan 101
     10.1.101.65/24 vrf RED
@@ -111,10 +91,6 @@ border02
   vlan 102
     10.1.102.65/24 vrf BLUE
     00:00:00:00:00:02 10.1.102.1/24 vrf BLUE
-  vlan 4001
-    44:38:39:BE:EF:FF vrf RED
-  vlan 4002
-    44:38:39:BE:EF:FF vrf BLUE
 ```
 
 

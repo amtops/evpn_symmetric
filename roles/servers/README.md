@@ -1,10 +1,15 @@
-### Servers Role
+# Servers Role
 
-Configure Ubuntu Servers for testing
+Configures Ubuntu servers with the following settings:
+ - NTP servers
+ - Uplink interface (bond) with:
+   - Access VLAN
+   - IP address 
+   - Default-gateway 
 
-##### Example 
+## Example 
 
-```python
+```
 devices:
   server01:
     bond:
@@ -20,6 +25,5 @@ ntp:
     - 1.cumulusnetworks.pool.ntp.org
     - 2.cumulusnetworks.pool.ntp.org
     - 3.cumulusnetworks.pool.ntp.org
-
 ```
 

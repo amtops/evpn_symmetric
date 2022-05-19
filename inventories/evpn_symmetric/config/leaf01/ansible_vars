@@ -273,11 +273,9 @@ ntp:
 playbook_dir: /home/cumulus/cumulus_ansible_modules/playbooks
 snmp:
     addresses:
-    - 192.168.200.11@mgmt
-    - udp6:[::1]:161@mgmt
-    rocommunity:
-    - public
-    - private
+    - 192.168.200.11/24@mgmt
+    - udp6:[::1]:161
+    rocommunity: public
 spine_leaf_interface:
     extras:
     - alias to leaf
@@ -357,14 +355,12 @@ vlan30:
     vrf: BLUE
 vlan30_subnet: 10.1.30.0/24
 vlan4001:
-    address_virtual:
-    - 44:38:39:BE:EF:AA
+    hwaddress: 44:38:39:BE:EF:AA
     id: 4001
     name: vlan4001
     vrf: RED
 vlan4002:
-    address_virtual:
-    - 44:38:39:BE:EF:AA
+    hwaddress: 44:38:39:BE:EF:AA
     id: 4002
     name: vlan4002
     vrf: BLUE
@@ -390,13 +386,11 @@ vlans:
     id: 30
     name: vlan30
     vrf: BLUE
--   address_virtual:
-    - 44:38:39:BE:EF:AA
+-   hwaddress: 44:38:39:BE:EF:AA
     id: 4001
     name: vlan4001
     vrf: RED
--   address_virtual:
-    - 44:38:39:BE:EF:AA
+-   hwaddress: 44:38:39:BE:EF:AA
     id: 4002
     name: vlan4002
     vrf: BLUE

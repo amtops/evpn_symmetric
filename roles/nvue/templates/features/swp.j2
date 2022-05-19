@@ -1,0 +1,7 @@
+{% for interface in interfaces|default() %}
+      {{ interface.name }}:
+        link:
+          state:
+            up: {}
+        type: swp
+{%   endfor %}
