@@ -11,9 +11,9 @@ tacacs.secret|TACACS+ secrect key|String
 
 ## Example
 
-...
+```
 tacacs.server_ips:
   - 192.168.200.1
 tacacs.vrf: mgmt
 tacacs.secret: tacacskey
-...
+```
