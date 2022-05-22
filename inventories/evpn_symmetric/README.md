@@ -18,7 +18,7 @@ This automation repo is used to demonstrate the following features:
 
 Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 via their default gateways (VRR) - 10.1.<VLAN>.1.
 
-__Hostname__| __VRF__ | __VLAN__ | __IP Adress__
+__Hostname__| __VRF__ | __VLAN__ | __IP Address__
 ---- | ---- | ---- | ----
 | server01 | RED  | 10 | 10.1.10.101/24
 | server02 | RED  | 20 | 10.1.20.102/24
