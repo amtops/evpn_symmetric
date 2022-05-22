@@ -1,6 +1,16 @@
 # EVPN Symmetric Inventory
 
-This repository holds all the configurations for a standardized deployment using the following technologies:
+This repository holds all the configurations for a best-peactice deployment of the [distributed EVPN Symmetric inter-subnet routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing).
+
+
+## Features
+
+This automation repo is used to demonstrate the following features:
+ * MLAG and VRR
+ * BGP unnumbered underlay fabric
+ * VXLAN overlay encapsulation data plane
+ * EVPN overlay control plane
+
 
 * MLAG and VRR
 * BGP underlay and VRFs 
@@ -21,80 +31,19 @@ server04 uplink - VLAN 10 - 10.1.10.104/24
 server05 uplink - VLAN 20 - 10.1.20.105/24
 server06 uplink - VLAN 30 - 10.1.30.106/24
 ```
-Hostname| VRF | VLAN | IP Adress
+__Hostname__| __VRF__ | __VLAN__ | __IP Adress__
 ---- | ---- | ---- | ----
-| leaf01<br>   | RED<br>RED<br>BLUE  | 10<br><br>20<br><br>30 | SVI - 10.1.10.2/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.2/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.2/24<br>VRR - 10.1.30.1/24<br>
-|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
-|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
-| leaf02<br>   | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
-|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
-|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
-| leaf03<br>   | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
-|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
-|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
-| leaf04<br>   | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
-|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
-|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
-| border01<br> | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
-|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
-|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
-| border02     | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
-|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
-|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
-           |         | 
-- VRF RED
-  - VLAN 10
-    - SVI - 10.1.10.2/24
-    - VRR - 10.1.10.1/24
-  - VLAN 10
-    - SVI - 10.1.20.2/24
-    - VRR - 10.1.20.1/24
-- VRF BLUE  
-  - VLAN 30 
-    - SVI - 10.1.30.2/24
-    - VRR - 10.1.30.1/24
+| server01 | RED  | 10 | 10.1.10.101/24
+| server02 | RED  | 20 | 10.1.20.102/24
+| server03 | BLUE | 30 | 10.1.30.103/24
+| server04 | RED  | 10 | 10.1.10.104/24
+| server05 | RED  | 20 | 10.1.20.105/24
+| server06 | BLUE | 30 | 10.1.300.106/24
+| leaf01   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.2/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.2/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.2/24<br>VRR - 10.1.30.1/24<br>
+| leaf02   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.3/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.3/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.3/24<br>VRR - 10.1.30.1/24<br>
+| leaf03   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.4/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.4/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.4/24<br>VRR - 10.1.30.1/24<br>
+| leaf04   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.5/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.5/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.5/24<br>VRR - 10.1.30.1/24<br>
 
-Variable | Choices/Defaults | Type
---- | --- | ---
-backup.path|__Default:__<br>"../inventories/{{ fabric_name }}/config/{{ inventory_hostname }}"|String
-backup_switch.files|__Default:__<br>backup_switch.files:<br>  - "/etc/nvue.d/startup.yaml" |List of Strings
-backup_host.files|__Default:__<br>backup_host.files:<br>  - "/etc/network/interfaces"  |List of Strings
-
-leaf01  
-- VRF RED
-  - VLAN 10
-    - SVI - 10.1.10.2/24
-    - VRR - 10.1.10.1/24
-  - VLAN 10
-    - SVI - 10.1.20.2/24
-    - VRR - 10.1.20.1/24
-- VRF BLUE  
-  - VLAN 30 
-    - SVI - 10.1.30.2/24
-    - VRR - 10.1.30.1/24
-
-leaf02   - VLAN 10 - 10.1.10.1/10.1.10.3 - vrf RED
-         - VLAN 20 - 10.1.20.1/10.1.20.3 - vrf RED
-         - VLAN 30 - 10.1.30.1/10.1.30.3 - vrf BLUE
-leaf03   - VLAN 10 - 10.1.10.1/10.1.10.4 - vrf RED
-         - VLAN 20 - 10.1.20.1/10.1.20.4 - vrf RED
-         - VLAN 30 - 10.1.30.1/10.1.30.4 - vrf BLUE
-leaf04   - VLAN 10 - 10.1.10.1/10.1.10.5 - vrf RED
-         - VLAN 20 - 10.1.20.1/10.1.20.5 - vrf RED
-         - VLAN 30 - 10.1.30.1/10.1.30.5 - vrf BLUE
-border01 - VLAN 10 - 10.1.10.1/10.1.10.2
-         - VLAN 20 - 10.1.20.1/10.1.20.2
-border02 - VLAN 10 - 10.1.10.1/10.1.10.3
-         - VLAN 20 - 10.1.20.1/10.1.20.3
-```
-
-
-### Features
-
-This automation repo is used to demonstrate the following features:
- * BGP unnumbered underlay fabric
- * VXLAN overlay encapsulation data plane
- * EVPN overlay control plane
 
 ### PTM
 
