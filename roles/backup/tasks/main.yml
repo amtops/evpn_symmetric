@@ -18,7 +18,8 @@
     flat: true
   loop: '{{ backup_switch.files|default( [ "/etc/nvue.d/startup.yaml" ] ) }}'
   become: true
-
+  when: inventory_hostname in groups["leaf"] or inventory_hostname in groups["spine"] or inventory_hostname in groups["border"]
+  
 - name: Fetch config from remote host and save to the config directory
   fetch:
     src: "{{ item }}"
@@ -27,6 +28,7 @@
     flat: true
   loop: '{{ backup_host.files|default( [ "/etc/network/interfaces" ] ) }}'
   become: true
+  when: inventory_hostname in groups["server"] or inventory_hostname in groups["fw"]
 
 - name: create dictionary with all variables
   set_fact:
