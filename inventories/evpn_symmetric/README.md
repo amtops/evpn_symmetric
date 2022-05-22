@@ -23,8 +23,24 @@ server06 uplink - VLAN 30 - 10.1.30.106/24
 ```
 Hostname| VRF | VLAN | IP Adress
 ---- | ---- | ---- | ----
-leaf01<br> | RED<br> | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
-| | RED<br> | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+| leaf01<br>   | RED<br>RED<br>BLUE  | 10<br><br>20<br><br>30 | SVI - 10.1.10.2/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.2/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.2/24<br>VRR - 10.1.30.1/24<br>
+|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
+| leaf02<br>   | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
+| leaf03<br>   | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
+| leaf04<br>   | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
+| border01<br> | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
+| border02     | RED<br>  | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+|              | RED<br>  | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
+|              | BLUE<br> | 30<br> | SVI - 10.1.30.2/24<br> VRR - 10.1.30.1/24
            |         | 
 - VRF RED
   - VLAN 10
