@@ -3,39 +3,72 @@
 This repository holds all the configurations for a standardized deployment using the following technologies:
 
 * MLAG and VRR
-* BGP underlay
+* BGP underlay and VRFs 
 * VXLAN overlay encapsulation server connectivity 
-* Distributed VXLAN routing using EVPN symmetric mode control plane, with SVI (VRR) as gateways on the Top-of-Rack (ToR) switches
+* Distributed inter-VLAN routing using EVPN symmetric mode control plane, with SVI (VRR) as gateways on the Top-of-Rack (ToR) switches
 
-## Demo architecture
+## Demo Architecture
 
 ### IPAM
 
-Servers are configured for access vlan. The servers use a route for 10.0.0.0/8 pointing to the firewall (10.1.<VLAN#>.1).
+Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 pointing to the firewall (10.1.<VLAN#>.1).
 
 ```
-server01 - vlan 10 - 10.1.10.101
-server02 - vlan 20 - 10.1.20.102
-server03 - vlan 30 - 10.1.30.103
-server04 - vlan 10 - 10.1.10.104
-server05 - vlan 20 - 10.1.20.105
-server06 - vlan 30 - 10.1.30.106
-leaf01   - vlan 10 - 10.1.10.1/10.1.10.2 - vrf RED
-         - vlan 20 - 10.1.20.1/10.1.20.2 - vrf RED
-         - vlan 30 - 10.1.30.1/10.1.30.2 - vrf BLUE
-leaf02   - vlan 10 - 10.1.10.1/10.1.10.3 - vrf RED
-         - vlan 20 - 10.1.20.1/10.1.20.3 - vrf RED
-         - vlan 30 - 10.1.30.1/10.1.30.3 - vrf BLUE
-leaf03   - vlan 10 - 10.1.10.1/10.1.10.4 - vrf RED
-         - vlan 20 - 10.1.20.1/10.1.20.4 - vrf RED
-         - vlan 30 - 10.1.30.1/10.1.30.4 - vrf BLUE
-leaf04   - vlan 10 - 10.1.10.1/10.1.10.5 - vrf RED
-         - vlan 20 - 10.1.20.1/10.1.20.5 - vrf RED
-         - vlan 30 - 10.1.30.1/10.1.30.5 - vrf BLUE
-border01 - vlan 10 - 10.1.10.1/10.1.10.2
-         - vlan 20 - 10.1.20.1/10.1.20.2
-border02 - vlan 10 - 10.1.10.1/10.1.10.3
-         - vlan 20 - 10.1.20.1/10.1.20.3
+server01 uplink - VLAN 10 - 10.1.10.101/24
+server02 uplink - VLAN 20 - 10.1.20.102/24
+server03 uplink - VLAN 30 - 10.1.30.103/24
+server04 uplink - VLAN 10 - 10.1.10.104/24
+server05 uplink - VLAN 20 - 10.1.20.105/24
+server06 uplink - VLAN 30 - 10.1.30.106/24
+
+Hostname| VRF | VLAN | IP Adress
+---- | ---- | ---- | ----
+leaf01<br> | RED<br> | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+           |         | 
+- VRF RED
+  - VLAN 10
+    - SVI - 10.1.10.2/24
+    - VRR - 10.1.10.1/24
+  - VLAN 10
+    - SVI - 10.1.20.2/24
+    - VRR - 10.1.20.1/24
+- VRF BLUE  
+  - VLAN 30 
+    - SVI - 10.1.30.2/24
+    - VRR - 10.1.30.1/24
+
+Variable | Choices/Defaults | Type
+--- | --- | ---
+backup.path|__Default:__<br>"../inventories/{{ fabric_name }}/config/{{ inventory_hostname }}"|String
+backup_switch.files|__Default:__<br>backup_switch.files:<br>  - "/etc/nvue.d/startup.yaml" |List of Strings
+backup_host.files|__Default:__<br>backup_host.files:<br>  - "/etc/network/interfaces"  |List of Strings
+
+leaf01  
+- VRF RED
+  - VLAN 10
+    - SVI - 10.1.10.2/24
+    - VRR - 10.1.10.1/24
+  - VLAN 10
+    - SVI - 10.1.20.2/24
+    - VRR - 10.1.20.1/24
+- VRF BLUE  
+  - VLAN 30 
+    - SVI - 10.1.30.2/24
+    - VRR - 10.1.30.1/24
+
+leaf02   - VLAN 10 - 10.1.10.1/10.1.10.3 - vrf RED
+         - VLAN 20 - 10.1.20.1/10.1.20.3 - vrf RED
+         - VLAN 30 - 10.1.30.1/10.1.30.3 - vrf BLUE
+leaf03   - VLAN 10 - 10.1.10.1/10.1.10.4 - vrf RED
+         - VLAN 20 - 10.1.20.1/10.1.20.4 - vrf RED
+         - VLAN 30 - 10.1.30.1/10.1.30.4 - vrf BLUE
+leaf04   - VLAN 10 - 10.1.10.1/10.1.10.5 - vrf RED
+         - VLAN 20 - 10.1.20.1/10.1.20.5 - vrf RED
+         - VLAN 30 - 10.1.30.1/10.1.30.5 - vrf BLUE
+border01 - VLAN 10 - 10.1.10.1/10.1.10.2
+         - VLAN 20 - 10.1.20.1/10.1.20.2
+border02 - VLAN 10 - 10.1.10.1/10.1.10.3
+         - VLAN 20 - 10.1.20.1/10.1.20.3
 ```
 
 

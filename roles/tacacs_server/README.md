@@ -25,4 +25,4 @@ tacacs.users:
       name: adminuser
       password: password
 tacacs.secret: tacacskey
-...
+```

@@ -2,6 +2,7 @@
 
 Configures Ubuntu servers with the following settings:
  - NTP servers
+ - Timezone
  - Uplink interface (bond) with:
    - Access VLAN
    - IP address 
