@@ -34,14 +34,14 @@ __Hostname__| __VRF__ | __VLAN__ | __IP Address__
 
 ### Devices Connectivity
 
-__Hostname__| __Local Port__ | __Remote Device__ | __Remote Port__
+__Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__
 ---- | ---- | ---- | ----
-| leaf01   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | server01<br>server02<br>server03<br>leaf02<br>leaf02<br>spine01<br>spine02<br>spine03<br>spine04<br> | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp1<br>swp1<br>swp1<br>swp1<br>
-| leaf02   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | server01<br>server02<br>server03<br>leaf01<br>leaf01<br>spine01<br>spine02<br>spine03<br>spine04<br> | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp2<br>swp2<br>swp2<br>swp2<br>
-| leaf03   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | server04<br>server05<br>server06<br>leaf04<br>leaf04<br>spine01<br>spine02<br>spine03<br>spine04<br> | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp3<br>swp3<br>swp3<br>swp3<br>
-| leaf04   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | server04<br>server05<br>server06<br>leaf03<br>leaf03<br>spine01<br>spine02<br>spine03<br>spine04<br> | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp4<br>swp4<br>swp4<br>swp4<br>
-| border01 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | server07<br>server08<br>fw1<br>fw2<br>border02<br>border02<br>spine01<br>spine02<br>spine03<br>spine04<br> | eth1<br>eth1<br>eth1<br>eth1<br>swp49<br>swp50<br>swp5<br>swp5<br>swp5<br>swp5<br>
-| border02 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | server07<br>server08<br>fw1<br>fw2<br>border01<br>border01<br>spine01<br>spine02<br>spine03<br>spine04<br> | eth2<br>eth2<br>eth2<br>eth2<br>swp49<br>swp50<br>swp6<br>swp6<br>swp6<br>swp6<br>
+| leaf01   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp1<br>swp1<br>swp1<br>swp1<br> | server01<br>server02<br>server03<br>leaf02<br>leaf02<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+| leaf02   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp2<br>swp2<br>swp2<br>swp2<br> | server01<br>server02<br>server03<br>leaf01<br>leaf01<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+| leaf03   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp3<br>swp3<br>swp3<br>swp3<br> | server04<br>server05<br>server06<br>leaf04<br>leaf04<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+| leaf04   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp4<br>swp4<br>swp4<br>swp4<br> | server04<br>server05<br>server06<br>leaf03<br>leaf03<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+| border01 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1<br>eth1<br>eth1<br>eth1<br>swp49<br>swp50<br>swp5<br>swp5<br>swp5<br>swp5<br> | server07<br>server08<br>fw1<br>fw2<br>border02<br>border02<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+| border02 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2<br>eth2<br>eth2<br>eth2<br>swp49<br>swp50<br>swp6<br>swp6<br>swp6<br>swp6<br> | server07<br>server08<br>fw1<br>fw2<br>border01<br>border01<br>spine01<br>spine02<br>spine03<br>spine04<br> 
 
 Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.
 
