@@ -24,6 +24,7 @@ server06 uplink - VLAN 30 - 10.1.30.106/24
 Hostname| VRF | VLAN | IP Adress
 ---- | ---- | ---- | ----
 leaf01<br> | RED<br> | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
+ | RED<br> | 20<br> | SVI - 10.1.20.2/24<br> VRR - 10.1.20.1/24
            |         | 
 - VRF RED
   - VLAN 10
