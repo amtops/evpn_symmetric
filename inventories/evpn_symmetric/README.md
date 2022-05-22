@@ -20,7 +20,7 @@ server03 uplink - VLAN 30 - 10.1.30.103/24
 server04 uplink - VLAN 10 - 10.1.10.104/24
 server05 uplink - VLAN 20 - 10.1.20.105/24
 server06 uplink - VLAN 30 - 10.1.30.106/24
-
+```
 Hostname| VRF | VLAN | IP Adress
 ---- | ---- | ---- | ----
 leaf01<br> | RED<br> | 10<br> | SVI - 10.1.10.2/24<br> VRR - 10.1.10.1/24
