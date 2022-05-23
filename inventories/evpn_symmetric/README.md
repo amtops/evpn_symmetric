@@ -53,8 +53,6 @@ To configure the topoloty to EVPN Symmetric demo,
 - Cumulus Linux Reference Topology has already been started and is running
 - From a shell session on the oob-mgmt-server inside of the simulation
 
-**Note: If you used the start-script.sh to start the simulation, the directory is already present on the oob-mgmt-server**
-
 1) Clone the repo
 ```
 ubuntu@oob-mgmt-server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules && cd cumulus_ansible_modules
