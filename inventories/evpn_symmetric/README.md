@@ -26,22 +26,22 @@ __Hostname__| __VRF__ | __VLAN__ | __IP Address__
 | server04 | RED  | 10 | 10.1.10.104/24
 | server05 | RED  | 20 | 10.1.20.105/24
 | server06 | BLUE | 30 | 10.1.300.106/24
-| leaf01   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.2/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.2/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.2/24<br>VRR - 10.1.30.1/24<br>
-| leaf02   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.3/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.3/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.3/24<br>VRR - 10.1.30.1/24<br>
-| leaf03   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.4/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.4/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.4/24<br>VRR - 10.1.30.1/24<br>
-| leaf04   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.5/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.5/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.5/24<br>VRR - 10.1.30.1/24<br>
+| leaf01   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.2/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.2/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.2/24</br>VRR - 10.1.30.1/24</br>
+| leaf02   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.3/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.3/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.3/24</br>VRR - 10.1.30.1/24</br>
+| leaf03   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.4/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.4/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.4/24</br>VRR - 10.1.30.1/24</br>
+| leaf04   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.5/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.5/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.5/24</br>VRR - 10.1.30.1/24</br>
 
 
 ### Devices Connectivity
 
 __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__
 ---- | ---- | ---- | ----
-| leaf01   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp1<br>swp1<br>swp1<br>swp1<br> | server01<br>server02<br>server03<br>leaf02<br>leaf02<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| leaf02   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp2<br>swp2<br>swp2<br>swp2<br> | server01<br>server02<br>server03<br>leaf01<br>leaf01<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| leaf03   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp3<br>swp3<br>swp3<br>swp3<br> | server04<br>server05<br>server06<br>leaf04<br>leaf04<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| leaf04   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp4<br>swp4<br>swp4<br>swp4<br> | server04<br>server05<br>server06<br>leaf03<br>leaf03<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| border01 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1<br>eth1<br>eth1<br>eth1<br>swp49<br>swp50<br>swp5<br>swp5<br>swp5<br>swp5<br> | server07<br>server08<br>fw1<br>fw2<br>border02<br>border02<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| border02 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2<br>eth2<br>eth2<br>eth2<br>swp49<br>swp50<br>swp6<br>swp6<br>swp6<br>swp6<br> | server07<br>server08<br>fw1<br>fw2<br>border01<br>border01<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+| leaf01   | swp1</br>swp2</br>swp3</br>swp49</br>swp50</br>swp51</br>swp52</br>swp53</br>swp54 | eth1(uplink)</br>eth1(uplink)</br>eth1(uplink)</br>swp49</br>swp50</br>swp1</br>swp1</br>swp1</br>swp1</br> | server01</br>server02</br>server03</br>leaf02</br>leaf02</br>spine01</br>spine02</br>spine03</br>spine04</br> 
+| leaf02   | swp1</br>swp2</br>swp3</br>swp49</br>swp50</br>swp51</br>swp52</br>swp53</br>swp54 | eth2(uplink)</br>eth2(uplink)</br>eth2(uplink)</br>swp49</br>swp50</br>swp2</br>swp2</br>swp2</br>swp2</br> | server01</br>server02</br>server03</br>leaf01</br>leaf01</br>spine01</br>spine02</br>spine03</br>spine04</br> 
+| leaf03   | swp1</br>swp2</br>swp3</br>swp49</br>swp50</br>swp51</br>swp52</br>swp53</br>swp54 | eth1(uplink)</br>eth1(uplink)</br>eth1(uplink)</br>swp49</br>swp50</br>swp3</br>swp3</br>swp3</br>swp3</br> | server04</br>server05</br>server06</br>leaf04</br>leaf04</br>spine01</br>spine02</br>spine03</br>spine04</br> 
+| leaf04   | swp1</br>swp2</br>swp3</br>swp49</br>swp50</br>swp51</br>swp52</br>swp53</br>swp54 | eth2(uplink)</br>eth2(uplink)</br>eth2(uplink)</br>swp49</br>swp50</br>swp4</br>swp4</br>swp4</br>swp4</br> | server04</br>server05</br>server06</br>leaf03</br>leaf03</br>spine01</br>spine02</br>spine03</br>spine04</br> 
+| border01 | swp1</br>swp2</br>swp3</br>swp4</br>swp49</br>swp50</br>swp51</br>swp52</br>swp53</br>swp54 | eth1</br>eth1</br>eth1</br>eth1</br>swp49</br>swp50</br>swp5</br>swp5</br>swp5</br>swp5</br> | server07</br>server08</br>fw1</br>fw2</br>border02</br>border02</br>spine01</br>spine02</br>spine03</br>spine04</br> 
+| border02 | swp1</br>swp2</br>swp3</br>swp4</br>swp49</br>swp50</br>swp51</br>swp52</br>swp53</br>swp54 | eth2</br>eth2</br>eth2</br>eth2</br>swp49</br>swp50</br>swp6</br>swp6</br>swp6</br>swp6</br> | server07</br>server08</br>fw1</br>fw2</br>border01</br>border01</br>spine01</br>spine02</br>spine03</br>spine04</br> 
 
 Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.
 
@@ -359,7 +359,7 @@ rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
 
 ### Switches Configuration
 
-Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it has limited `show` commands. So you can still use the old NCLU `show` commands to verify configuration and present states and information. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.<br>
+Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it has limited `show` commands. So you can still use the old NCLU `show` commands to verify configuration and present states and information. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.</br>
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands on `leaf01` for referance.  
 
 Login to `leaf01`:
