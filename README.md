@@ -9,11 +9,12 @@ This branch contains Ansible automation to configure different EVPN demo scenari
 [![Code of Conduct](https://img.shields.io/badge/Contributing-Code%20of%20Conduct-1EB5BD)](https://docs.cumulusnetworks.com/contributor-guide/#contributor-covenant-code-of-conduct)
 
 <img src="https://www.ansible.com/hubfs/2016_Images/Assets/Ansible-Mark-Large-RGB-BlackOutline.png" height="150" title="Ansible" align="right" /> 
-<img src="https://gitlab.com/cumulus-consulting/goldenturtle/cldemo2/-/raw/master/documentation/images/cumulus-logo.svg" height="150" title="NVIDIA" align="right" /> <br><br>
+<img src="https://gitlab.com/cumulus-consulting/goldenturtle/cldemo2/-/raw/master/documentation/images/cumulus-logo.svg" height="150" title="NVIDIA" align="right" />
 
 This repository creates the NVUE `startup.yaml` file, which is the startup-configuration file of the switch. Thus, creating several switch configuration files is not necessary anymore. 
 
-Note: You can still use the configuration files from the [cumulus_ansible_modules](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/tree/master) `master` branch. But, be aware that once you apply NVUE commands on the switch, NVUE takes over the configuration files, erases them, and applies a new configuration based on the `startup.yaml`. 
+You can still use the configuration files from the [cumulus_ansible_modules](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/tree/master) `master` branch.<br> 
+But, be aware that once you apply NVUE commands on the switch, NVUE takes over the configuration files, erases them, and applies a new configuration based on the `startup.yaml`. 
 
 ## Switch Configuration Modules
 
@@ -27,7 +28,7 @@ This EVPN demo repository uses the following configuration modules to configure 
     + [tacacs_client](roles/tacacs_client/README.md)
     + [backup](roles/backup/README.md)
 
-Note: When using the playbook to create these demo configurations, it uses the [tacacs_server](roles/tacacs_server/README.md) role to install TACACS+ Server on the Ansible server.
+Note: When creating these demo environments, the main playbook uses the [tacacs_server](roles/tacacs_server/README.md) role to install TACACS+ Server on the Ansible server.
 
 ## Server Configuration Modules
 
