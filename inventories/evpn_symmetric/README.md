@@ -26,7 +26,7 @@ __Hostname__| __VRF__ | __VLAN__ | __IP Address__
 | server04 | RED  | 10 | 10.1.10.104/24
 | server05 | RED  | 20 | 10.1.20.105/24
 | server06 | BLUE | 30 | 10.1.300.106/24
-| leaf01   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.2/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.2/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.2/24</br>VRR - 10.1.30.1/24</br>
+| leaf01   | RED\n\nRED\n\nBLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.2/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.2/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.2/24</br>VRR - 10.1.30.1/24</br>
 | leaf02   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.3/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.3/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.3/24</br>VRR - 10.1.30.1/24</br>
 | leaf03   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.4/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.4/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.4/24</br>VRR - 10.1.30.1/24</br>
 | leaf04   | RED</br></br>RED</br></br>BLUE | 10</br></br>20</br></br>30 | SVI - 10.1.10.5/24</br>VRR - 10.1.10.1/24</br>SVI - 10.1.20.5/24</br>VRR - 10.1.20.1/24</br>SVI - 10.1.30.5/24</br>VRR - 10.1.30.1/24</br>
