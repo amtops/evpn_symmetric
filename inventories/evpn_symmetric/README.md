@@ -18,30 +18,99 @@ This automation repo is used to demonstrate the following features:
 
 Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 via their default gateways (VRR) - 10.1.<VLAN>.1.
 
-__Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address (VRR)__ |
-| ---- | ---- | ---- | ---- | ---- |
-| server01 | RED  | 10 | 10.1.10.101/24 | |
-| server02 | RED  | 20 | 10.1.20.102/24 | |
-| server03 | BLUE | 30 | 10.1.30.103/24 | |
-| server04 | RED  | 10 | 10.1.10.104/24 ||
-| server05 | RED  | 20 | 10.1.20.105/24 ||
-| server06 | BLUE | 30 | 10.1.300.106/24 ||
-| leaf01   | <p>RED<br></p>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.2/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.2/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.2/24<br>VRR-10.1.30.1/24<br>
-| leaf02   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.3/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.3/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.3/24<br>VRR-10.1.30.1/24<br>
-| leaf03   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.4/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.4/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.4/24<br>VRR-10.1.30.1/24<br>
-| leaf04   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.5/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.5/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.5/24<br>VRR-10.1.30.1/24<br>
-
+__Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
+| --------- | ------------- | ------- | -------- | ---------------|
+| server01  | uplink        | RED     | 10       | 10.1.10.101/24 |
+| server02  | uplink        | RED     | 20       | 10.1.20.102/24 |
+| server03  | uplink        | BLUE    | 30       | 10.1.30.103/24 |
+| server04  | uplink        | RED     | 10       | 10.1.10.104/24 |
+| server05  | uplink        | RED     | 20       | 10.1.20.105/24 |
+| server06  | uplink        | BLUE    | 30       | 10.1.30.106/24 |
+| leaf01    | VLAN10        | RED     | 10       | 10.1.10.2/24   |
+|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
+|           | VLAN20        | RED     | 20       | 10.1.20.2/24   |
+|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
+|           | VLAN30        | BLUE    | 30       | 10.1.30.2/24   |
+|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
+| leaf02    | VLAN10        | RED     | 10       | 10.1.10.3/24   |
+|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
+|           | VLAN20        | RED     | 20       | 10.1.20.3/24   |
+|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
+|           | VLAN30        | BLUE    | 30       | 10.1.30.3/24   |
+|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
+| leaf03    | VLAN10        | RED     | 10       | 10.1.10.4/24   |
+|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
+|           | VLAN20        | RED     | 20       | 10.1.20.4/24   |
+|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
+|           | VLAN30        | BLUE    | 30       | 10.1.30.4/24   |
+|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
+| leaf04    | VLAN10        | RED     | 10       | 10.1.10.5/24   |
+|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
+|           | VLAN20        | RED     | 20       | 10.1.20.5/24   |
+|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
+|           | VLAN30        | BLUE    | 30       | 10.1.30.5/24   |
+|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
 
 ### Devices Connectivity
 
-__Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__
----- | ---- | ---- | ----
-| leaf01   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp1<br>swp1<br>swp1<br>swp1<br> | server01<br>server02<br>server03<br>leaf02<br>leaf02<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| leaf02   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp2<br>swp2<br>swp2<br>swp2<br> | server01<br>server02<br>server03<br>leaf01<br>leaf01<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| leaf03   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1(uplink)<br>eth1(uplink)<br>eth1(uplink)<br>swp49<br>swp50<br>swp3<br>swp3<br>swp3<br>swp3<br> | server04<br>server05<br>server06<br>leaf04<br>leaf04<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| leaf04   | swp1<br>swp2<br>swp3<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2(uplink)<br>eth2(uplink)<br>eth2(uplink)<br>swp49<br>swp50<br>swp4<br>swp4<br>swp4<br>swp4<br> | server04<br>server05<br>server06<br>leaf03<br>leaf03<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| border01 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth1<br>eth1<br>eth1<br>eth1<br>swp49<br>swp50<br>swp5<br>swp5<br>swp5<br>swp5<br> | server07<br>server08<br>fw1<br>fw2<br>border02<br>border02<br>spine01<br>spine02<br>spine03<br>spine04<br> 
-| border02 | swp1<br>swp2<br>swp3<br>swp4<br>swp49<br>swp50<br>swp51<br>swp52<br>swp53<br>swp54 | eth2<br>eth2<br>eth2<br>eth2<br>swp49<br>swp50<br>swp6<br>swp6<br>swp6<br>swp6<br> | server07<br>server08<br>fw1<br>fw2<br>border01<br>border01<br>spine01<br>spine02<br>spine03<br>spine04<br> 
+__Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
+----------- | -------------- | --------------- | ----------------- |
+| leaf01    | swp1           | eth1(uplink)    | server01          |
+|           | swp2           | eth1(uplink)    | server02          |
+|           | swp3           | eth1(uplink)    | server03          |
+|           | swp49          | swp49           | leaf02            |
+|           | swp50          | swp50           | leaf02            |
+|           | swp51          | swp1            | spine01           |
+|           | swp52          | swp1            | spine02           |
+|           | swp53          | swp1            | spine03           |
+|           | swp54          | swp1            | spine04           |
+| leaf02    | swp1           | eth2(uplink)    | server01          |
+|           | swp2           | eth2(uplink)    | server02          |
+|           | swp3           | eth2(uplink)    | server03          |
+|           | swp49          | swp49           | leaf01            |
+|           | swp50          | swp50           | leaf01            |
+|           | swp51          | swp2            | spine01           |
+|           | swp52          | swp2            | spine02           |
+|           | swp53          | swp2            | spine03           |
+|           | swp54          | swp2            | spine04           |
+| leaf03    | swp1           | eth1(uplink)    | server04          |
+|           | swp2           | eth1(uplink)    | server05          |
+|           | swp3           | eth1(uplink)    | server06          |
+|           | swp49          | swp49           | leaf04            |
+|           | swp50          | swp50           | leaf04            |
+|           | swp51          | swp3            | spine01           |
+|           | swp52          | swp3            | spine02           |
+|           | swp53          | swp3            | spine03           |
+|           | swp54          | swp3            | spine04           |
+| leaf04    | swp1           | eth2(uplink)    | server04          |
+|           | swp2           | eth2(uplink)    | server05          |
+|           | swp3           | eth2(uplink)    | server06          |
+|           | swp49          | swp49           | leaf03            |
+|           | swp50          | swp50           | leaf03            |
+|           | swp51          | swp4            | spine01           |
+|           | swp52          | swp4            | spine02           |
+|           | swp53          | swp4            | spine03           |
+|           | swp54          | swp4            | spine04           |
+| border01  | swp1           | eth1            | server07          |
+|           | swp2           | eth1            | server08          |
+|           | swp3           | eth1            | fw1               |
+|           | swp4           | eth1            | fw2               |
+|           | swp49          | swp49           | border02          |
+|           | swp50          | swp50           | border02          |
+|           | swp51          | swp5            | spine01           |
+|           | swp52          | swp5            | spine02           |
+|           | swp53          | swp5            | spine03           |
+|           | swp54          | swp5            | spine04           |
+| border02  | swp1           | eth2            | server07          |
+|           | swp2           | eth2            | server08          |
+|           | swp3           | eth2            | fw1               |
+|           | swp4           | eth2            | fw2               |
+|           | swp49          | swp49           | border01          |
+|           | swp50          | swp50           | border01          |
+|           | swp51          | swp6            | spine01           |
+|           | swp52          | swp6            | spine02           |
+|           | swp53          | swp6            | spine03           |
+|           | swp54          | swp6            | spine04           |
 
 Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.
 
