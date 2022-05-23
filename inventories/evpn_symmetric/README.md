@@ -64,7 +64,29 @@ Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 v
 <td>30</td>
 <td>10.1.300.106/24</td>
 </tr>
-<tr>
+  <tr>
+        <td rowspan="3">
+        leaf01
+        </td>       
+    </tr>
+    <tr>
+        <td rowspan="2" style="vertical-align : middle">
+        RED
+        </td>
+        <td rowspan="2" style="vertical-align : middle">
+        RED
+        </td>
+        <td>
+        BLUE
+        </td>      
+    </tr>
+    <tr>
+        <td>
+        SVI-10.1.10.2/24
+        </td>
+        VRR-10.1.10.1/24
+        </td>   
+    </tr>
 <tr>
 <td>leaf01</td>
 <td>RED<br><br>RED<br><br>BLUE</td>
