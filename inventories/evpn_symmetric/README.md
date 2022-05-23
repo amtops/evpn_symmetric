@@ -18,6 +18,94 @@ This automation repo is used to demonstrate the following features:
 
 Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 via their default gateways (VRR) - 10.1.<VLAN>.1.
 
+<table>
+<thead>
+<tr>
+<th style="vertical-align : middle"><strong>Hostname</strong></th>
+<th style="vertical-align : middle"><strong>VRF</strong></th>
+<th style="vertical-align : middle"><strong>VLAN</strong></th>
+<th style="vertical-align : middle"><strong>IP Address</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>server01</td>
+<td>RED</td>
+<td>10</td>
+<td>10.1.10.101/24</td>
+</tr>
+<tr>
+<td>server02</td>
+<td>RED</td>
+<td>20</td>
+<td>10.1.20.102/24</td>
+</tr>
+<tr>
+<td>server03</td>
+<td>BLUE</td>
+<td>30</td>
+<td>10.1.30.103/24</td>
+</tr>
+<tr>
+<td>server04</td>
+<td>RED</td>
+<td>10</td>
+<td>10.1.10.104/24</td>
+</tr>
+<tr>
+<td>server05</td>
+<td>RED</td>
+<td>20</td>
+<td>10.1.20.105/24</td>
+</tr>
+<tr>
+<td>server06</td>
+<td>BLUE</td>
+<td>30</td>
+<td>10.1.300.106/24</td>
+</tr>
+<tr>
+<tr>
+<td>leaf01</td>
+<td>RED<br><br>RED<br><br>BLUE</td>
+<td>10<br><br>20<br><br>30</td>
+<td>
+SVI-10.1.10.2/24<br> VRR-10.1.10.1/24<br> SVI-10.1.20.2/24<br> VRR-10.1.20.1/24SVI-10.1.30.2/24<br> VRR-10.1.30.1/24<br> In NVUE
+</td>
+</tr>
+<tr>
+<td>leaf02</td>
+<td>RED<br><br>RED<br><br>BLUE</td>
+<td>10<br><br>20<br><br>30</td>
+<td>SVI-10.1.10.3/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.3/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.3/24<br>VRR-10.1.30.1/24<br></td>
+</tr>
+<tr>
+<td>leaf03</td>
+<td>RED<br><br>RED<br><br>BLUE</td>
+<td>10<br><br>20<br><br>30</td>
+<td>SVI-10.1.10.4/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.4/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.4/24<br>VRR-10.1.30.1/24<br></td>
+</tr>
+<tr>
+<td>leaf04</td>
+<td>RED<br><br>RED<br><br>BLUE</td>
+<td>10<br><br>20<br><br>30</td>
+<td>SVI-10.1.10.5/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.5/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.5/24<br>VRR-10.1.30.1/24<br></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
 __Hostname__| __VRF__ | __VLAN__ | __IP Address__
 ---- | ---- | ---- | ----
 | server01 | RED  | 10 | 10.1.10.101/24
@@ -26,10 +114,10 @@ __Hostname__| __VRF__ | __VLAN__ | __IP Address__
 | server04 | RED  | 10 | 10.1.10.104/24
 | server05 | RED  | 20 | 10.1.20.105/24
 | server06 | BLUE | 30 | 10.1.300.106/24
-| leaf01   | RED<BR><BR>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.2/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.2/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.2/24<br>VRR - 10.1.30.1/24<br>
-| leaf02   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.3/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.3/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.3/24<br>VRR - 10.1.30.1/24<br>
-| leaf03   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.4/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.4/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.4/24<br>VRR - 10.1.30.1/24<br>
-| leaf04   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI - 10.1.10.5/24<br>VRR - 10.1.10.1/24<br>SVI - 10.1.20.5/24<br>VRR - 10.1.20.1/24<br>SVI - 10.1.30.5/24<br>VRR - 10.1.30.1/24<br>
+| leaf01   | RED<BR><BR>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.2/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.2/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.2/24<br>VRR-10.1.30.1/24<br>
+| leaf02   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.3/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.3/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.3/24<br>VRR-10.1.30.1/24<br>
+| leaf03   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.4/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.4/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.4/24<br>VRR-10.1.30.1/24<br>
+| leaf04   | RED<br><br>RED<br><br>BLUE | 10<br><br>20<br><br>30 | SVI-10.1.10.5/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.5/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.5/24<br>VRR-10.1.30.1/24<br>
 
 
 ### Devices Connectivity
