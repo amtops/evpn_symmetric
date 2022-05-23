@@ -70,26 +70,29 @@ Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 v
 <td>RED<br><br>RED<br><br>BLUE</td>
 <td>10<br><br>20<br><br>30</td>
 <td>
-SVI-10.1.10.2/24<br> VRR-10.1.10.1/24<br> SVI-10.1.20.2/24<br> VRR-10.1.20.1/24SVI-10.1.30.2/24<br> VRR-10.1.30.1/24<br> In NVUE
+SVI-10.1.10.2/24<br> VRR-10.1.10.1/24<br> SVI-10.1.20.2/24<br> VRR-10.1.20.1/24<br>SVI-10.1.30.2/24<br> VRR-10.1.30.1/24<br>
 </td>
 </tr>
 <tr>
 <td>leaf02</td>
 <td>RED<br><br>RED<br><br>BLUE</td>
 <td>10<br><br>20<br><br>30</td>
-<td>SVI-10.1.10.3/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.3/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.3/24<br>VRR-10.1.30.1/24<br></td>
+<td>SVI-10.1.10.3/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.3/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.3/24<br>VRR-10.1.30.1/24<br>
+</td>
 </tr>
 <tr>
 <td>leaf03</td>
 <td>RED<br><br>RED<br><br>BLUE</td>
 <td>10<br><br>20<br><br>30</td>
-<td>SVI-10.1.10.4/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.4/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.4/24<br>VRR-10.1.30.1/24<br></td>
+<td>SVI-10.1.10.4/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.4/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.4/24<br>VRR-10.1.30.1/24<br>
+</td>
 </tr>
 <tr>
 <td>leaf04</td>
 <td>RED<br><br>RED<br><br>BLUE</td>
 <td>10<br><br>20<br><br>30</td>
-<td>SVI-10.1.10.5/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.5/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.5/24<br>VRR-10.1.30.1/24<br></td>
+<td>SVI-10.1.10.5/24<br>VRR-10.1.10.1/24<br>SVI-10.1.20.5/24<br>VRR-10.1.20.1/24<br>SVI-10.1.30.5/24<br>VRR-10.1.30.1/24<br>
+</td>
 </tr>
 </tbody>
 </table>
