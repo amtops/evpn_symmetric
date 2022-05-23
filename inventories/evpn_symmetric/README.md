@@ -57,17 +57,18 @@ To configure the topoloty to EVPN Symmetric demo,
 
 1) Clone the repo
 ```
-git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules && cd cumulus_ansible_modules
+ubuntu@oob-mgmt-server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules && cd cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_nvue_demo` 
-```
-git checkout evpn_nvue_demo
+2) Navigate to the `evpn_nvue_demo` branch
+```bash
+ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules-nvue/
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ git checkout evpn_nvue_demo
 ```
 
 3) Test ansible
-```
-ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
 ```
 ```
 ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
@@ -214,8 +215,8 @@ server07 | SUCCESS => {
 ```
 
 3) Run the ansible playbook to deploy the demo to the fabric
-```
-ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
 ```
 
 ### Playbook Structure
@@ -235,7 +236,7 @@ Username: `ubuntu`
 Password: `nvidia` 
 
 Log into `server01`:
-```
+```bash
 ubuntu@oob-mgmt-server:~$ ssh server01
 ubuntu@server01's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
@@ -267,7 +268,7 @@ ubuntu@server01:~$
 ```
 
 Ping `server02` to validate L2 intra-VLAN connectivity in VRF `RED`:
-```
+```bash
 ubuntu@server01:~$ ping 10.1.10.104 -c 3
 PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
 64 bytes from 10.1.10.104: icmp_seq=1 ttl=64 time=1.69 ms
@@ -280,7 +281,7 @@ rtt min/avg/max/mdev = 1.470/1.635/1.742/0.123 ms
 ```
 
 Ping `server02` and `server05` to validate L3 inter-VLAN connectivity in VRF `RED`:
-```
+```bash
 ubuntu@server01:~$ for srv in {20.102,20.105} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.20.102 (10.1.20.102) 56(84) bytes of data.
 64 bytes from 10.1.20.102: icmp_seq=1 ttl=63 time=0.732 ms
@@ -301,7 +302,7 @@ rtt min/avg/max/mdev = 1.374/1.441/1.495/0.050 ms
 ```
 
 Ping `server03` and `server06` to validate L3 inter-VLAN connectivity is not allowed between VRF:
-```
+```bash
 ubuntu@server01:~$ for srv in {30.103,30.106} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
 From 10.1.10.2 icmp_seq=1 Destination Host Unreachable
@@ -317,7 +318,7 @@ PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
 3 packets transmitted, 0 received, 100% packet loss, time 2046ms
 ```
 Login to `server03` and ping `server06` to validate L2 intra-VLAN connectivity in VRF `RED`:
-```
+```bash
 ubuntu@oob-mgmt-server:~$ ssh server03
 ubuntu@server03's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
@@ -357,13 +358,14 @@ PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
 rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
 ```
+
 ### Switches Configuration
 
 Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it has limited `show` commands. So you can still use the old NCLU `show` commands to verify configuration and present states and information. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.<br>
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands on `leaf01` for referance.  
 
 Login to `leaf01`:
-```
+```bash
 ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
 #####################################################################################
 #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
@@ -380,7 +382,7 @@ Last login: Sun May 22 12:36:45 2022 from 192.168.200.1
 cumulus@leaf01:mgmt:~$
 ```
 Verify BGP peerings (IPv4 and EVPN AF):
-```
+```bash
 cumulus@leaf01:mgmt:~$ net show bgp summary
 show bgp ipv4 unicast summary
 =============================
@@ -423,7 +425,7 @@ spine04(swp54)        4      65100     17633     17602        0    0    0 14:29:
 Total number of neighbors 5
 ```
 Verify EVPN VNI entries:
-```
+```bash
 cumulus@leaf01:mgmt:~$ net show evpn vni
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
 10         L2   vxlan48               7        4        1               RED
@@ -432,7 +434,7 @@ VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant V
 4001       L3   vxlan48               1        1        n/a             RED
 4002       L3   vxlan48               1        1        n/a             BLUE
 ```
-```
+```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn vni
 Advertise Gateway Macip: Disabled
 Advertise SVI Macip: Disabled
@@ -450,7 +452,7 @@ Flags: * - Kernel
 ```
 
 Verify MAC entries are being learned on bridge `br_default`:
-```
+```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
       age    bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
 ----  -----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
@@ -488,7 +490,7 @@ cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
 ```
 
 Verify neighbor (ARP) entries are being learned (you can also use `arp -n` command as well):
-```
+```bash
 cumulus@leaf01:mgmt:~$ ip neigh show
 10.1.10.104 dev vlan10 lladdr 44:38:39:00:00:37 extern_learn  NOARP proto zebra
 10.0.1.34 dev vlan4024_l3 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
@@ -515,7 +517,7 @@ cumulus@leaf01:mgmt:~$ ip neigh show
 ```
 
 Verify routes are learned over L3VNI for inter-VLAN routed peers:
-```
+```bash
 cumulus@leaf01:mgmt:~$ net show route vrf RED
 show ip route vrf RED
 ======================
@@ -537,7 +539,7 @@ B>* 10.1.20.105/32 [20/0] via 10.0.1.34, vlan4024_l3 onlink, weight 1, 00:13:17
 ```
 
 Verify that MAC address of gateway is being populated into EVPN:
-```
+```bash
 cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route
 BGP table version is 58, local router ID is 10.10.10.1
 Status codes: s suppressed, d damped, h history, * valid, > best, i - internal
