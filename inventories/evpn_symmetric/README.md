@@ -1,22 +1,60 @@
-<!-- AIR:tour -->
 # EVPN Symmetric Inventory
 
 This repository holds all the configurations for a best-practice deployment of the [distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the [VXLAN Active-active Mode](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/VXLAN-Active-Active-Mode/) configuration.
 
-## Features
+## Features and Services
 
-This automation repo is used to demonstrate the following features:
- * [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/)
+This repo includes configuration of the following features and services:
+ * [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) L2 server redundancy 
+ * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundacy
  * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-50/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
  * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
  * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/) overlay encapsulation data plane
  * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
+ * [Distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing)
+ * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
+ * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
+ * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
+ * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
+ * [TACACS+ Client](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Authentication-Authorization-and-Accounting/TACACS/)
 
-## Demo Architecture
+## Demo Topology Devices
 
-### IPAM
+The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).\
+Leaf switches:
+ - leaf01
+ - leaf02
+ - leaf02
+ - leaf04
 
-Servers are configured for access VLAN. The servers use a route for 10.0.0.0/8 via their default gateways (VRR) - 10.1.<VLAN>.1.
+Border switches:
+ - border01
+ - border02
+
+Spine switches:
+ - spine01
+ - spine02
+ - spine03
+ - spine04
+
+Servers:
+ - server01
+ - server02
+ - server03
+ - server04
+ - server05
+ - server06
+ - server07
+ - server08
+
+Firewalls:
+ - fw1
+ - fw2
+
+***Note:***\ 
+***`server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
+
+## IPAM
 
 __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | --------- | ------------- | ------- | -------- | ---------------|
@@ -26,32 +64,44 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | server04  | uplink        | RED     | 10       | 10.1.10.104/24 |
 | server05  | uplink        | RED     | 20       | 10.1.20.105/24 |
 | server06  | uplink        | BLUE    | 30       | 10.1.30.106/24 |
-| leaf01    | VLAN10        | RED     | 10       | 10.1.10.2/24   |
-|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
-|           | VLAN20        | RED     | 20       | 10.1.20.2/24   |
-|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
-|           | VLAN30        | BLUE    | 30       | 10.1.30.2/24   |
-|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
-| leaf02    | VLAN10        | RED     | 10       | 10.1.10.3/24   |
-|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
-|           | VLAN20        | RED     | 20       | 10.1.20.3/24   |
-|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
-|           | VLAN30        | BLUE    | 30       | 10.1.30.3/24   |
-|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
-| leaf03    | VLAN10        | RED     | 10       | 10.1.10.4/24   |
-|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
-|           | VLAN20        | RED     | 20       | 10.1.20.4/24   |
-|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
-|           | VLAN30        | BLUE    | 30       | 10.1.30.4/24   |
-|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
-| leaf04    | VLAN10        | RED     | 10       | 10.1.10.5/24   |
-|           | VLAN10-VRR    | RED     | 10       | 10.1.10.1/24   |
-|           | VLAN20        | RED     | 20       | 10.1.20.5/24   |
-|           | VLAN20-VRR    | RED     | 20       | 10.1.20.1/24   |
-|           | VLAN30        | BLUE    | 30       | 10.1.30.5/24   |
-|           | VLAN30-VRR    | BLUE    | 30       | 10.1.30.1/24   |
+| leaf01    | vlan10        | RED     | 10       | 10.1.10.2/24   |
+|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
+|           | vlan20        | RED     | 20       | 10.1.20.2/24   |
+|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
+|           | vlan30        | BLUE    | 30       | 10.1.30.2/24   |
+|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
+|           | lo            |         |          | 10.10.10.1/32  |
+| leaf02    | vlan10        | RED     | 10       | 10.1.10.3/24   |
+|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
+|           | vlan20        | RED     | 20       | 10.1.20.3/24   |
+|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
+|           | vlan30        | BLUE    | 30       | 10.1.30.3/24   |
+|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
+|           | lo            |         |          | 10.10.10.2/32  |
+| leaf03    | vlan10        | RED     | 10       | 10.1.10.4/24   |
+|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
+|           | vlan20        | RED     | 20       | 10.1.20.4/24   |
+|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
+|           | vlan30        | BLUE    | 30       | 10.1.30.4/24   |
+|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
+|           | lo            |         |          | 10.10.10.3/32  |
+| leaf04    | vlan10        | RED     | 10       | 10.1.10.5/24   |
+|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
+|           | vlan20        | RED     | 20       | 10.1.20.5/24   |
+|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
+|           | vlan30        | BLUE    | 30       | 10.1.30.5/24   |
+|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
+|           | lo            |         |          | 10.10.10.4/32  |
+| border01  | lo            |         |          | 10.10.10.63/32 |
+| border02  | lo            |         |          | 10.10.10.64/32 |
+| spine01   | lo            |         |          | 10.10.10.101/32|
+| spine02   | lo            |         |          | 10.10.10.102/32|
+| spine03   | lo            |         |          | 10.10.10.103/32|
+| spine04   | lo            |         |          | 10.10.10.104/32|
 
-### Devices Connectivity
+***Servers are configured for access VLAN on the leaf switches. They also use a default route for 10.0.0.0/8 via the VRR interfaces - 10.1.<VLAN ID>.1.***
+
+## Devices Physical Connectivity
 
 __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 ----------- | -------------- | --------------- | ----------------- |
@@ -112,33 +162,30 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 |           | swp53          | swp6            | spine03           |
 |           | swp54          | swp6            | spine04           |
 
-Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.
-
 ## Automation
 
 ### Ansible
 
-To configure the topoloty to EVPN Symmetric demo, 
-- Cumulus Linux Reference Topology has already been started and is running
-- From a shell session on the oob-mgmt-server inside of the simulation
+To configure the topoloty to EVPN Symmetric inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
+Then follow the below steps from a shell session on the ansible server (`oob-mgmt-server` if in NVIDIA Air)
 
-1) Clone the repo
+1) Clone the `cumulus_ansible_modules` repo:
 ```
-ubuntu@oob-mgmt-server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules && cd cumulus_ansible_modules
+ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules && cd cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_nvue_demo` branch
+2) Navigate to the `evpn_nvue_demo` branch:
 ```bash
-ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules-nvue/
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ git checkout evpn_nvue_demo
+ubuntu@server:~$ cd cumulus_ansible_modules-nvue/
+ubuntu@server:~/cumulus_ansible_modules-nvue$ git checkout evpn_nvue_demo
 ```
 
-3) Test ansible
+3) Test ansible server and topology devices connectivity using ansible `ping` module:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
 ```
 ```
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -281,9 +328,9 @@ server07 | SUCCESS => {
 }
 ```
 
-3) Run the ansible playbook to deploy the demo to the fabric
+3) Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
+ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
 ```
 
 ### Playbook Structure
@@ -292,19 +339,30 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in `configs/`
 
-## Network Validation
+## Network Configuratrion and Connectivity Validation
 
-### Server to Server connectivity
-
-As `server01`, `server02`, `server04`, `server05` are in VRF `RED` and `server03`, `server06` are in VRF `BLUE`, they cannot communicate unless any kind of VRF leaking technology used (you can use the fw for that). Thus, the connectivity tests below are realted to the same VRF traffic only.
-
+Login to the servers and firewalls using `ubuntu` username - `ssh ubuntu@<hostname>`.\
 Default servers credentials are: 
-Username: `ubuntu`
-Password: `nvidia` 
+Username: ***ubuntu***
+Password: ***nvidia*** 
+```bash
+ubuntu@server:~$ ssh ubuntu@server01
+```
+Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`.\
+Default switches credentials are: 
+Username: ***cumulus***
+Password: ***CumulusLinux!*** 
+```bash
+ubuntu@server:~$ ssh cumulus@leaf01
+```
+
+## Server to Server Connectivity Validation
+
+As `server01`, `server02`, `server04`, `server05` are in VRF `RED` and `server03`, `server06` are in VRF `BLUE`, they cannot communicate unless some kind of VRF leaking technology used (you can use the fw for that). Thus, servers connectivity works only within the same VRF.
 
 Log into `server01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh server01
+ubuntu@server:~$ ssh ubuntu@server01
 ubuntu@server01's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
 
@@ -325,7 +383,6 @@ To see these additional updates run: apt list --upgradable
 New release '20.04.4 LTS' available.
 Run 'do-release-upgrade' to upgrade to it.
 
-
 *** System restart required ***
 #########################################################
 #      You are successfully logged in to: server01      #
@@ -334,7 +391,7 @@ Last login: Sun May 22 12:39:42 2022 from 192.168.200.1
 ubuntu@server01:~$
 ```
 
-Ping `server02` to validate L2 intra-VLAN connectivity in VRF `RED`:
+Check `server02` reachability to validate L2 intra-VLAN connectivity in VRF `RED`:
 ```bash
 ubuntu@server01:~$ ping 10.1.10.104 -c 3
 PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
@@ -347,7 +404,7 @@ PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
 rtt min/avg/max/mdev = 1.470/1.635/1.742/0.123 ms
 ```
 
-Ping `server02` and `server05` to validate L3 inter-VLAN connectivity in VRF `RED`:
+Check `server02` and `server05` reachability to validate L3 inter-VLAN connectivity in VRF `RED`:
 ```bash
 ubuntu@server01:~$ for srv in {20.102,20.105} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.20.102 (10.1.20.102) 56(84) bytes of data.
@@ -368,7 +425,7 @@ PING 10.1.20.105 (10.1.20.105) 56(84) bytes of data.
 rtt min/avg/max/mdev = 1.374/1.441/1.495/0.050 ms
 ```
 
-Ping `server03` and `server06` to validate L3 inter-VLAN connectivity is not allowed between VRF:
+Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connectivity is not allowed between VRF:
 ```bash
 ubuntu@server01:~$ for srv in {30.103,30.106} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
@@ -384,9 +441,10 @@ PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
 --- 10.1.30.106 ping statistics ---
 3 packets transmitted, 0 received, 100% packet loss, time 2046ms
 ```
-Login to `server03` and ping `server06` to validate L2 intra-VLAN connectivity in VRF `RED`:
+
+Login to `server03` and ping `server06` to validate L2 intra-VLAN connectivity in VRF `BLUE`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh server03
+ubuntu@server:~$ ssh ubuntu@server03
 ubuntu@server03's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
 
@@ -401,13 +459,11 @@ Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
   Memory usage: 44%               IP address for eth0:   192.168.200.12
   Swap usage:   0%                IP address for uplink: 10.1.30.103
 
-
 17 updates can be applied immediately.
 To see these additional updates run: apt list --upgradable
 
 New release '20.04.4 LTS' available.
 Run 'do-release-upgrade' to upgrade to it.
-
 
 *** System restart required ***
 #########################################################
@@ -425,15 +481,15 @@ PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
 rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
 ```
+### Switches Configuration Validation
 
-### Switches Configuration
+Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.\
 
-Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it has limited `show` commands. So you can still use the old NCLU `show` commands to verify configuration and present states and information. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.<br>
-In the verification steps below, we use the combination of NVUE, Linux and NCLU commands on `leaf01` for referance.  
+In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as referance.  
 
 Login to `leaf01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
+ubuntu@server:~$ ssh cumulus@leaf01
 #####################################################################################
 #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
@@ -448,6 +504,291 @@ Linux leaf01 4.19.0-cl-1-amd64 #1 SMP Debian 4.19.237-1+cl5.1.0u1 (2022-05-12) x
 Last login: Sun May 22 12:36:45 2022 from 192.168.200.1
 cumulus@leaf01:mgmt:~$
 ```
+
+Check switch `applied` configuration (running-config):
+```bash
+cumulus@leaf01:mgmt:~$ nv config show 
+- set:
+    bridge:
+      domain:
+        br_default:
+          type: vlan-aware
+          vlan:
+            '10':
+              vni:
+                '10': {}
+            '20':
+              vni:
+                '20': {}
+            '30':
+              vni:
+                '30': {}
+    evpn:
+      enable: on
+    mlag:
+      backup:
+        10.10.10.2: {}
+      enable: on
+      init-delay: 10
+      mac-address: 44:38:39:BE:EF:AA
+      peer-ip: linklocal
+      priority: 1000
+    nve:
+      vxlan:
+        arp-nd-suppress: on
+        enable: on
+        mlag:
+          shared-address: 10.0.1.12
+        source:
+          address: 10.10.10.1
+    router:
+      bgp:
+        enable: on
+      vrr:
+        enable: on
+    service:
+      dns:
+        mgmt:
+          server:
+            1.1.1.1: {}
+            8.8.8.8: {}
+      ntp:
+        mgmt:
+          server:
+            0.cumulusnetworks.pool.ntp.org:
+              iburst: on
+            1.cumulusnetworks.pool.ntp.org:
+              iburst: on
+            2.cumulusnetworks.pool.ntp.org:
+              iburst: on
+            3.cumulusnetworks.pool.ntp.org:
+              iburst: on
+      syslog:
+        mgmt:
+          server:
+            192.168.200.1: {}
+    system:
+      global:
+        anycast-mac: 44:38:39:BE:EF:12
+      hostname: leaf01
+      message:
+        post-login: |-
+          ##################################################################################### 
+          #                     You are successfully logged in to: leaf01                     # 
+          #####################################################################################
+        pre-login: |-
+          ##################################################################################### 
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            # 
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
+          #  For any questions or technical support, visit our community site at:             # 
+          #  https://www.nvidia.com/en-us/support                                             # 
+          #####################################################################################
+      timezone: Etc/UTC
+    vrf:
+      BLUE:
+        evpn:
+          enable: on
+          vni:
+            '4002': {}
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65101
+            enable: on
+            router-id: 10.10.10.1
+      RED:
+        evpn:
+          enable: on
+          vni:
+            '4001': {}
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65101
+            enable: on
+            router-id: 10.10.10.1
+      default:
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65101
+            enable: on
+            neighbor:
+              peerlink.4094:
+                peer-group: underlay
+                type: unnumbered
+              swp51:
+                peer-group: underlay
+                type: unnumbered
+              swp52:
+                peer-group: underlay
+                type: unnumbered
+              swp53:
+                peer-group: underlay
+                type: unnumbered
+              swp54:
+                peer-group: underlay
+                type: unnumbered
+            peer-group:
+              underlay:
+                address-family:
+                  l2vpn-evpn:
+                    enable: on
+                remote-as: external
+            router-id: 10.10.10.1
+      mgmt:
+        router:
+          static:
+            0.0.0.0/0:
+              address-family: ipv4-unicast
+              via:
+                192.168.200.1:
+                  type: ipv4-address
+    interface:
+      bond1-3:
+        bond:
+          lacp-bypass: on
+          mlag:
+            enable: on
+          mode: lacp
+        bridge:
+          domain:
+            br_default:
+              stp:
+                admin-edge: on
+                auto-edge: on
+                bpdu-guard: on
+        link:
+          mtu: 9000
+        type: bond
+      bond1:
+        bond:
+          member:
+            swp1: {}
+          mlag:
+            id: 1
+        bridge:
+          domain:
+            br_default:
+              access: 10
+      bond2:
+        bond:
+          member:
+            swp2: {}
+          mlag:
+            id: 2
+        bridge:
+          domain:
+            br_default:
+              access: 20
+      bond3:
+        bond:
+          member:
+            swp3: {}
+          mlag:
+            id: 3
+        bridge:
+          domain:
+            br_default:
+              access: 30
+      eth0:
+        ip:
+          address:
+            192.168.200.6/24: {}
+          vrf: mgmt
+        type: eth
+      lo:
+        ip:
+          address:
+            10.10.10.1/32: {}
+        type: loopback
+      peerlink:
+        bond:
+          member:
+            swp49: {}
+            swp50: {}
+        bridge:
+          domain:
+            br_default: {}
+        type: peerlink
+      peerlink.4094:
+        base-interface: peerlink
+        type: sub
+        vlan: 4094
+      swp51-54:
+        link:
+          state:
+            up: {}
+        type: swp
+      vlan10:
+        ip:
+          address:
+            10.1.10.2/24: {}
+          vrr:
+            address:
+              10.1.10.1/24: {}
+            mac-address: 00:00:00:00:00:10
+        vlan: 10
+      vlan10,20:
+        ip:
+          vrf: RED
+      vlan10,20,30:
+        ip:
+          vrr:
+            enable: on
+            state:
+              up: {}
+        type: svi
+      vlan20:
+        ip:
+          address:
+            10.1.20.2/24: {}
+          vrr:
+            address:
+              10.1.20.1/24: {}
+            mac-address: 00:00:00:00:00:20
+        vlan: 20
+      vlan30:
+        ip:
+          address:
+            10.1.30.2/24: {}
+          vrf: BLUE
+          vrr:
+            address:
+              10.1.30.1/24: {}
+            mac-address: 00:00:00:00:00:30
+        vlan: 30
+```
+
+Vrfify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
+```bash
+cumulus@leaf01:mgmt:~$ nv config diff applied startup 
+cumulus@leaf01:mgmt:~$ 
+```
+To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
+
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp summary
@@ -467,13 +808,8 @@ spine03(swp53)        4      65100     17636     17602        0    0    0 14:29:
 spine04(swp54)        4      65100     17633     17602        0    0    0 14:29:12            9       13
 
 Total number of neighbors 5
-
-
-show bgp ipv6 unicast summary
-=============================
-% No BGP neighbors found
-
-
+...
+...
 show bgp l2vpn evpn summary
 ===========================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
@@ -760,4 +1096,3 @@ Route Distinguisher: 10.10.10.4:6
                     RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
 ...
 ```
-<!-- AIR:tour -->
