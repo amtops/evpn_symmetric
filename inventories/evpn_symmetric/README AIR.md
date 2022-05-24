@@ -25,7 +25,9 @@ This demo includes the following features and services:
 
 <!-- AIR:page -->
 
-## Demo Topology Devices
+## Demo Topology Information 
+
+### Devices
 
 The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
@@ -46,7 +48,7 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 
 <!-- AIR:page -->
 
-## IPAM
+### IPAM
 
 __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | --------- | ------------- | ------- | -------- | ---------------|
@@ -97,7 +99,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 
 <!-- AIR:page -->
 
-## Devices Physical Connectivity
+### Physical Connectivity
 
 __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 ----------- | -------------- | --------------- | ----------------- |
@@ -160,7 +162,7 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 
 <!-- AIR:page -->
 
-## Demo Environment Usage
+## Demo Environment Access
 
 All environment devices access are done via the jump server - `oob-mgmt-server`.\
 Use the default access credentials to login the `oob-mgmt-server`:\
@@ -190,7 +192,9 @@ ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
 
 <!-- AIR:page -->
 
-## Server to Server Connectivity Validation
+## Connectivity and Configuration Validation 
+
+### Server to Server Connectivity
 
 As `server01`, `server02`, `server04`, `server05` are in VRF `RED` and `server03`, `server06` are in VRF `BLUE`, they cannot communicate unless some kind of VRF leaking technology used (you can use the fw for that). Thus, servers connectivity works only within the same VRF.
 
@@ -225,7 +229,7 @@ Last login: Sun May 22 12:39:42 2022 from 192.168.200.1
 ubuntu@server01:~$
 ```
 
-Check `server02` reachability to validate L2 intra-VLAN connectivity in VRF `RED`:
+Check `server04` reachability to validate L2 intra-VLAN connectivity in VRF `RED`:
 ```bash
 ubuntu@server01:~$ ping 10.1.10.104 -c 3
 PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
@@ -259,7 +263,7 @@ PING 10.1.20.105 (10.1.20.105) 56(84) bytes of data.
 rtt min/avg/max/mdev = 1.374/1.441/1.495/0.050 ms
 ```
 
-Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connectivity is not allowed between VRF:
+Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connectivity is not allowed between VRFs:
 ```bash
 ubuntu@server01:~$ for srv in {30.103,30.106} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
@@ -320,7 +324,7 @@ rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
 ```
 <!-- AIR:page -->
 
-### Switches Configuration Validation
+### Switches Configuration 
 
 Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.
 

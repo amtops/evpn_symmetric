@@ -19,7 +19,9 @@ This repo includes configuration of the following features and services:
  * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
  * [TACACS+ Client](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Authentication-Authorization-and-Accounting/TACACS/)
 
-## Demo Topology Devices
+## Demo Topology Information 
+
+### Devices
 
 The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
@@ -36,7 +38,7 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 
 ***Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
 
-## IPAM
+### IPAM
 
 __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | --------- | ------------- | ------- | -------- | ---------------|
@@ -83,7 +85,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 
 ***Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.***
 
-## Devices Physical Connectivity
+### Physical Connectivity
 
 __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 ----------- | -------------- | --------------- | ----------------- |
@@ -323,18 +325,20 @@ The playbooks have the following important structure:
 
 ## Network Configuratrion and Connectivity Validation
 
+### Device Access
+
 Login to the servers and firewalls using `ubuntu` username - `ssh ubuntu@<hostname>`.
 
-Default servers credentials are: 
-Username: ***ubuntu***
+Default servers credentials are:<br> 
+Username: ***ubuntu***<br>
 Password: ***nvidia*** 
 ```bash
 ubuntu@server:~$ ssh ubuntu@server01
 ```
 Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`.
 
-Default switches credentials are: 
-Username: ***cumulus***
+Default switches credentials are:<br> 
+Username: ***cumulus***<br>
 Password: ***CumulusLinux!*** 
 ```bash
 ubuntu@server:~$ ssh cumulus@leaf01
@@ -375,7 +379,7 @@ Last login: Sun May 22 12:39:42 2022 from 192.168.200.1
 ubuntu@server01:~$
 ```
 
-Check `server02` reachability to validate L2 intra-VLAN connectivity in VRF `RED`:
+Check `server04` reachability to validate L2 intra-VLAN connectivity in VRF `RED`:
 ```bash
 ubuntu@server01:~$ ping 10.1.10.104 -c 3
 PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
@@ -409,7 +413,7 @@ PING 10.1.20.105 (10.1.20.105) 56(84) bytes of data.
 rtt min/avg/max/mdev = 1.374/1.441/1.495/0.050 ms
 ```
 
-Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connectivity is not allowed between VRF:
+Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connectivity is not allowed between VRFs:
 ```bash
 ubuntu@server01:~$ for srv in {30.103,30.106} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
