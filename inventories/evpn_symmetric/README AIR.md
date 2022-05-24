@@ -164,27 +164,30 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 
 ## Demo Environment Access
 
-All environment devices access are done via the jump server - `oob-mgmt-server`.\
-Use the default access credentials to login the `oob-mgmt-server`:\
-Username: ***ubuntu***\
-Password: ***nvidia***
+All environment devices access are done via the jump server - `oob-mgmt-server`.
+
+Use the default access credentials to login the `oob-mgmt-server`:
+ - Username: ***ubuntu***
+ - Password: ***nvidia***
 
 ***Note: Once you first login, you must change the default password.***
 
-You can use the web intergrated console or create an SSH service to access the `oob-mgmt-server` using any SSH client.\ 
+You can use the web intergrated console or create an SSH service to access the `oob-mgmt-server` using any SSH client.  
 For more information and step-by-step instructions, check out NVIDIA Air [Quick Start](https://docs.nvidia.com/networking-ethernet-software/guides/nvidia-air/Quick-Start/) guide.
 
 Once you login the `oob-mgmt-server`, you can access any device in the topology using its hostname.
 
 Login to the servers and firewalls using just the hostname - `ssh <hostname>` (all have the same username - `ubuntu`, which is identical to the `oob-mgmt-server` username).
 
-Default servers credentials are:\ 
-Username: ***ubuntu***\
-Password: ***nvidia*** 
+Default servers credentials are:  
+ - Username: ***ubuntu***
+ - Password: ***nvidia*** 
+
 ```bash
 ubuntu@oob-mgmt-server:~$ ssh server01
 ```
 Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`. To ease the access, `cumulus` username was set to passwordless authentication. 
+
 ```bash
 ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
 ```
