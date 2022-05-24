@@ -105,7 +105,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | spine03   | lo            |         |          | 10.10.10.103/32|
 | spine04   | lo            |         |          | 10.10.10.104/32|
 
-***Servers are configured for access VLAN on the leaf switches. They also use a default route for 10.0.0.0/8 via the VRR interfaces - 10.1.<VLAN ID>.1.***
+***Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.***
 
 <!-- AIR:page -->
 
