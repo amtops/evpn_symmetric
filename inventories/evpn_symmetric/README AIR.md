@@ -26,35 +26,16 @@ This demo includes the following features and services:
 
 The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
-Leaf switches:
- - leaf01
- - leaf02
- - leaf02
- - leaf04
-
-Border switches:
- - border01
- - border02
-
-Spine switches:
- - spine01
- - spine02
- - spine03
- - spine04
-
-Servers:
- - server01
- - server02
- - server03
- - server04
- - server05
- - server06
- - server07
- - server08
-
-Firewalls:
- - fw1
- - fw2
+| __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
+| -------- | ---------- | --------- | ---------- | ------------ |
+| leaf01   | border01   | spine01   | server01   | fw1          |
+| leaf02   | border02   | spine02   | server02   | fw2          |
+| leaf02   |            | spine03   | server03   |              |
+| leaf04   |            | spine04   | server04   |              |
+|          |            |           | server05   |              |
+|          |            |           | server06   |              |
+|          |            |           | server07   |              |
+|          |            |           | server08   |              |
 
 ***Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
 
