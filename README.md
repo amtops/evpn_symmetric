@@ -51,8 +51,8 @@ Included in this repository are 4 different demos each with their own inventorie
 
 Run the `nvue.yaml` playbook with the `ansible-playbook` command and specify the desired inventory `hosts` file using the `-i` flag:
 ```bash
-ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules-nvue/
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts 
+ubuntu@server:~$ cd cumulus_ansible_modules-nvue/
+ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts 
 ```
 
 ## Requirements
@@ -78,7 +78,7 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbook
 
 * Ansible Version
   ```bash
-  ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible --version
+  ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible --version
   ansible 2.9.27
     config file = /home/ubuntu/cumulus_ansible_modules-nvue/ansible.cfg
     configured module search path = [u'/home/ubuntu/.ansible/plugins/modules', u'/usr/share/ansible/plugins/modules']
@@ -88,7 +88,7 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbook
   ```
 * Ubuntu Version
   ```bash
-  ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ cat /etc/lsb-release
+  ubuntu@server:~/cumulus_ansible_modules-nvue$ cat /etc/lsb-release
   DISTRIB_ID=Ubuntu
   DISTRIB_RELEASE=18.04
   DISTRIB_CODENAME=bionic
