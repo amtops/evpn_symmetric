@@ -21,6 +21,8 @@ This demo includes the following features and services:
  * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
  * [TACACS+ Client](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Authentication-Authorization-and-Accounting/TACACS/)
 
+
+
 <!-- AIR:page -->
 
 ## Demo Topology Devices
@@ -39,6 +41,8 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 |          |            |           | server08   |              |
 
 ***Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
+
+
 
 <!-- AIR:page -->
 
@@ -88,6 +92,8 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | spine04   | lo            |         |          | 10.10.10.104/32|
 
 ***Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.***
+
+
 
 <!-- AIR:page -->
 
@@ -156,22 +162,22 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 
 ## Demo Environment Usage
 
-All environment devices access are done via the jump server - `oob-mgmt-server`.
-
-Use the default access credentials to login the `oob-mgmt-server`:
-Username: ***ubuntu***
+All environment devices access are done via the jump server - `oob-mgmt-server`.\
+Use the default access credentials to login the `oob-mgmt-server`:\
+Username: ***ubuntu***\
 Password: ***nvidia***
-***Note:*** Once you first login, you must change the default password.
 
-You can use the web intergrated console or create an SSH service to access the `oob-mgmt-server` using any SSH client. 
+***Note: Once you first login, you must change the default password.***
+
+You can use the web intergrated console or create an SSH service to access the `oob-mgmt-server` using any SSH client.\ 
 For more information and step-by-step instructions, check out NVIDIA Air [Quick Start](https://docs.nvidia.com/networking-ethernet-software/guides/nvidia-air/Quick-Start/) guide.
 
 Once you login the `oob-mgmt-server`, you can access any device in the topology using its hostname.
 
 Login to the servers and firewalls using just the hostname - `ssh <hostname>` (all have the same username - `ubuntu`, which is identical to the `oob-mgmt-server` username).
 
-Default servers credentials are: 
-Username: ***ubuntu***
+Default servers credentials are:\ 
+Username: ***ubuntu***\
 Password: ***nvidia*** 
 ```bash
 ubuntu@oob-mgmt-server:~$ ssh server01
@@ -180,6 +186,8 @@ Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`. To ea
 ```bash
 ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
 ```
+
+
 <!-- AIR:page -->
 
 ## Server to Server Connectivity Validation
