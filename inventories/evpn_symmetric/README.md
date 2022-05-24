@@ -1,3 +1,4 @@
+
 # EVPN Symmetric Inventory
 
 This repository holds all the configurations for a best-practice deployment of the [distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the [VXLAN Active-active Mode](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/VXLAN-Active-Active-Mode/) configuration.

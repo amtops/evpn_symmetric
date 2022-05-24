@@ -1,7 +1,7 @@
 
 # Backup Role
 
-Backups switches startup-configuration - `startup.yaml` and servers networking configuration - `/etc/network/intefaces` files to the `config` folder under the demo invetory on the ansible server (oob-mgmt-server):
+Backups switches startup-configuration - `startup.yaml` and servers networking configuration - `/etc/network/intefaces` files to the `config` folder under the demo invetory on the ansible server (`oob-mgmt-server` in in AIR):
   - [EVPN Symetric](/inventories/evpn_symmetric/config)
   - [EVPN Centralized](/inventories/evpn_symmetric/config) 
   - [EVPN L2 Only](/inventories/evpn_symmetric/config) 

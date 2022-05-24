@@ -1,7 +1,7 @@
 
 # TACACS+ Server Role
 
-Configures TACACS+ Server on the ansible-server (`oob-mgmt-server` if in AIR) with the following parameters:
+Configures TACACS+ Server on the ansible-server (`oob-mgmt-server` if using in NVIDIA Air) with the following parameters:
 
 Variable | Choices | Type
 --- | --- | ---
