@@ -20,7 +20,8 @@ This repo includes configuration of the following features and services:
 
 ## Demo Topology Devices
 
-The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).\
+The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+
 Leaf switches:
  - leaf01
  - leaf02
@@ -51,8 +52,7 @@ Firewalls:
  - fw1
  - fw2
 
-***Note:***\ 
-***`server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
+***Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
 
 ## IPAM
 
@@ -341,14 +341,16 @@ The playbooks have the following important structure:
 
 ## Network Configuratrion and Connectivity Validation
 
-Login to the servers and firewalls using `ubuntu` username - `ssh ubuntu@<hostname>`.\
+Login to the servers and firewalls using `ubuntu` username - `ssh ubuntu@<hostname>`.
+
 Default servers credentials are: 
 Username: ***ubuntu***
 Password: ***nvidia*** 
 ```bash
 ubuntu@server:~$ ssh ubuntu@server01
 ```
-Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`.\
+Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`.
+
 Default switches credentials are: 
 Username: ***cumulus***
 Password: ***CumulusLinux!*** 
@@ -483,7 +485,7 @@ rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
 ```
 ### Switches Configuration Validation
 
-Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.\
+Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.
 
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as referance.  
 
