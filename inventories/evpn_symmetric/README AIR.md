@@ -628,7 +628,7 @@ cumulus@leaf01:mgmt:~$ nv config show
         vlan: 30
 ```
 
-Vrfify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
+Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
 ```bash
 cumulus@leaf01:mgmt:~$ nv config diff applied startup 
 cumulus@leaf01:mgmt:~$ 
@@ -972,21 +972,21 @@ In case you want to make configueration changes or re-apply all/partial original
 1. Login to the `oob-mgmt-server`
 2. Enter to the `cumulus_ansible_modules` folder:
 ```bash
-ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules-nvue/
+ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
 ```
 3. Make sure you are on the `evpn_nvue_demo` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ git status | grep evpn_demo_nvue
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue
 On branch evpn_demo_nvue
 Your branch is up to date with 'origin/evpn_demo_nvue'.
 ```
 *In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ git checkout evpn_nvue_demo
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_nvue_demo
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using ansible `ping` module:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -1130,7 +1130,7 @@ server07 | SUCCESS => {
 ```
 5. Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts
 ```
 
 ### Playbook Structure
@@ -1139,8 +1139,8 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in `configs/` folder of the invetory 
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ cd inventories/evpn_symmetric/configs
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
 ```
 
 <!-- AIR:tour -->
-?cache=2
+?cache=3
