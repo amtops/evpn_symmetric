@@ -36,7 +36,7 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-***Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
+***Note:*** *`server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.*
 
 ### IPAM
 
@@ -83,7 +83,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 | spine03   | lo            |         |          | 10.10.10.103/32|
 | spine04   | lo            |         |          | 10.10.10.104/32|
 
-***Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.***
+*Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.*
 
 ### Physical Connectivity
 
@@ -166,9 +166,6 @@ ubuntu@server:~/cumulus_ansible_modules-nvue$ git checkout evpn_nvue_demo
 
 3) Test ansible server and topology devices connectivity using ansible `ping` module:
 ```bash
-ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
-```
-```
 ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
@@ -321,7 +318,10 @@ ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.ym
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `configs/`
+* Backup configurations are stored in `configs/` folder of the invetory 
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ cd inventories/evpn_symmetric/configs
+```
 
 ## Network Configuratrion and Connectivity Validation
 

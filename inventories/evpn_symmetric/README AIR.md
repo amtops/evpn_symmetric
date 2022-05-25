@@ -42,7 +42,7 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-***Note: `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.***
+***Note:*** *`server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.*
 
 
 
@@ -170,7 +170,7 @@ Use the default access credentials to login the `oob-mgmt-server`:
  - Username: ***ubuntu***
  - Password: ***nvidia***
 
-***Note: Once you first login, you must change the default password.***
+***Note:*** *Once you first login, you must change the default password.*
 
 You can use the web intergrated console or create an SSH service to access the `oob-mgmt-server` using any SSH client.  
 For more information and step-by-step instructions, check out NVIDIA Air [Quick Start](https://docs.nvidia.com/networking-ethernet-software/guides/nvidia-air/Quick-Start/) guide.
@@ -942,4 +942,184 @@ Route Distinguisher: 10.10.10.4:6
                     RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
 ...
 ```
+
+<!-- AIR:page -->
+
+## Automation
+
+In case you want to make configueration changes or re-apply all/partial original demo configuration without rebuilding the simulation, you can use the `nvue.yaml` playbook (fully/specific roles) stored on the `oob-mgmt-server`. 
+
+1. Login to the `oob-mgmt-server`
+2. Enter to the `cumulus_ansible_modules` folder:
+```bash
+ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules-nvue/
+```
+3. Make sure you are on the `evpn_nvue_demo` branch:
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ git status | grep evpn_demo_nvue
+On branch evpn_demo_nvue
+Your branch is up to date with 'origin/evpn_demo_nvue'.
+```
+*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue` branch*
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ git checkout evpn_nvue_demo
+```
+4. Vreify `oob-mgmt-server` still can connect to all topology devices using ansible `ping` module:
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+fw1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine04 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine03 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+fw2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+border01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+border02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf04 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf03 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server03 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server04 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server05 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server06 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server08 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server07 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+```
+5. Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts
+```
+
+### Playbook Structure
+
+The playbooks have the following important structure:
+* Variables and inventories are stored in the same directory `inventories/`
+* Backup configurations are stored in `configs/` folder of the invetory 
+```bash
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules-nvue$ cd inventories/evpn_symmetric/configs
+```
+
 <!-- AIR:tour -->
