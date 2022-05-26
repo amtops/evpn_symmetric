@@ -158,7 +158,7 @@ Then follow the below steps from a shell session on the ansible server (`oob-mgm
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_nvue_demo` branch:
+2) Navigate to the `evpn_demo_nvue` branch:
 ```bash
 ubuntu@server:~$ cd cumulus_ansible_modules/
 ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue

@@ -974,7 +974,7 @@ In case you want to make configueration changes or re-apply all/partial original
 ```bash
 ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
 ```
-3. Make sure you are on the `evpn_nvue_demo` branch:
+3. Make sure you are on the `evpn_demo_nvue` branch:
 ```bash
 ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue
 On branch evpn_demo_nvue
@@ -1143,4 +1143,4 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/
 ```
 
 <!-- AIR:tour -->
-?cache=4
+?cache=5
