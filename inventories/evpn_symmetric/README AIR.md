@@ -982,7 +982,7 @@ Your branch is up to date with 'origin/evpn_demo_nvue'.
 ```
 *In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_nvue_demo
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using ansible `ping` module:
 ```bash
@@ -1143,4 +1143,4 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/
 ```
 
 <!-- AIR:tour -->
-?cache=3
+?cache=4
