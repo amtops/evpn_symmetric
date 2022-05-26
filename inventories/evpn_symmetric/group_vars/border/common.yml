@@ -10,6 +10,10 @@ eth0:
   ips:
     - "{{ eth0_ip }}"
 interfaces:
+  - {name: swp1}
+  - {name: swp2}
+  - {name: swp3}
+  - {name: swp4}
   - {name: swp51, options: "{{ leaf_spine_interface }}"}
   - {name: swp52, options: "{{ leaf_spine_interface }}"}
   - {name: swp53, options: "{{ leaf_spine_interface }}"}

@@ -55,6 +55,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 |           | vlan30        | BLUE    | 30       | 10.1.30.2/24   |
 |           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
 |           | lo            |         |          | 10.10.10.1/32  |
+|           | vxlan-anycast |         |          | 10.0.1.12/32   |
 | leaf02    | vlan10        | RED     | 10       | 10.1.10.3/24   |
 |           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
 |           | vlan20        | RED     | 20       | 10.1.20.3/24   |
@@ -62,6 +63,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 |           | vlan30        | BLUE    | 30       | 10.1.30.3/24   |
 |           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
 |           | lo            |         |          | 10.10.10.2/32  |
+|           | vxlan-anycast |         |          | 10.0.1.12/32   |
 | leaf03    | vlan10        | RED     | 10       | 10.1.10.4/24   |
 |           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
 |           | vlan20        | RED     | 20       | 10.1.20.4/24   |
@@ -69,6 +71,7 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 |           | vlan30        | BLUE    | 30       | 10.1.30.4/24   |
 |           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
 |           | lo            |         |          | 10.10.10.3/32  |
+|           | vxlan-anycast |         |          | 10.0.1.34/32   |
 | leaf04    | vlan10        | RED     | 10       | 10.1.10.5/24   |
 |           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
 |           | vlan20        | RED     | 20       | 10.1.20.5/24   |
@@ -76,8 +79,11 @@ __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
 |           | vlan30        | BLUE    | 30       | 10.1.30.5/24   |
 |           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
 |           | lo            |         |          | 10.10.10.4/32  |
+|           | vxlan-anycast |         |          | 10.0.1.34/32   |
 | border01  | lo            |         |          | 10.10.10.63/32 |
+|           | vxlan-anycast |         |          | 10.0.1.255/32  |
 | border02  | lo            |         |          | 10.10.10.64/32 |
+|           | vxlan-anycast |         |          | 10.0.1.255/32  |
 | spine01   | lo            |         |          | 10.10.10.101/32|
 | spine02   | lo            |         |          | 10.10.10.102/32|
 | spine03   | lo            |         |          | 10.10.10.103/32|
@@ -344,7 +350,9 @@ Password: ***CumulusLinux!***
 ubuntu@server:~$ ssh cumulus@leaf01
 ```
 
-## Server to Server Connectivity Validation
+## Connectivity and Configuration Validation 
+
+### Server to Server Connectivity
 
 As `server01`, `server02`, `server04`, `server05` are in VRF `RED` and `server03`, `server06` are in VRF `BLUE`, they cannot communicate unless some kind of VRF leaking technology used (you can use the fw for that). Thus, servers connectivity works only within the same VRF.
 
@@ -472,7 +480,7 @@ PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
 rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
 ```
-### Switches Configuration Validation
+### Switches Configuration 
 
 Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.
 
@@ -779,6 +787,81 @@ cumulus@leaf01:mgmt:~$ nv config diff applied startup
 cumulus@leaf01:mgmt:~$ 
 ```
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
+
+### Protocols State
+
+Verify MLAG state:
+```bash
+cumulus@leaf01:mgmt:~$ net show clag
+The peer is alive
+     Our Priority, ID, and Role: 1000 44:38:39:00:00:01 primary
+    Peer Priority, ID, and Role: 32768 44:38:39:00:00:02 secondary
+          Peer Interface and IP: peerlink.4094 fe80::4638:39ff:fe00:2 (linklocal)
+               VxLAN Anycast IP: 10.0.1.12
+                      Backup IP: 10.10.10.2 (active)
+                     System MAC: 44:38:39:be:ef:aa
+
+CLAG Interfaces
+Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Down Reason
+----------------   ----------------   -------   --------------------   -----------------
+           bond1   bond1              1         -                      -
+           bond2   bond2              2         -                      -
+           bond3   bond3              3         -                      -
+         vxlan48   vxlan48            -         -                      -
+```
+Verify that no configuration conflicts exist between the two MLAG peers:
+```bash
+cumulus@leaf01:mgmt:~$ nv show mlag consistency-checker global
+Parameter                LocalValue              PeerValue               Conflict  Summary
+-----------------------  ----------------------  ----------------------  --------  -------
++ anycast-ip             10.0.1.12               10.0.1.12               -
++ bridge-priority        32768                   32768                   -
++ bridge-stp             on                      on                      -
++ bridge-type            vlan-aware              vlan-aware              -
++ clag-pkg-version       1.6.0-cl5.1.0u18        1.6.0-cl5.1.0u18        -
++ clag-protocol-version  1.6.0                   1.6.0                   -
++ peer-ip                fe80::4638:39ff:fe00:2  fe80::4638:39ff:fe00:2  -
++ peerlink-master        br_default              NOT-SYNCED              -
++ peerlink-mtu           9216                    9216                    -
++ peerlink-native-vlan   1                       1                       -
++ peerlink-vlans         1, 10, 20, 30           1, 10, 20, 30           -
++ redirect2-enable       yes                     yes                     -
++ system-mac             44:38:39:be:ef:aa       44:38:39:be:ef:aa       -
+```
+```bash
+cumulus@leaf01:mgmt:~$ nv show interface --view=mlag-cc
+Interface  Conflict  LocalValue              Parameter         PeerValue
+---------  --------  ----------------------  ----------------  ----------------------
++ bond1    -         yes                     bridge-learning   yes
+  bond1    -         1                       clag-id           1
+  bond1    -         44:38:39:be:ef:aa       lacp-actor-mac    44:38:39:be:ef:aa
+  bond1    -         44:38:39:00:00:2d       lacp-partner-mac  44:38:39:00:00:2d
+  bond1    -         br_default              master            NOT-SYNCED
+  bond1    -         9000                    mtu               9000
+  bond1    -         10                      native-vlan       10
+  bond1    -         10                      vlan-id           10
++ bond2    -         yes                     bridge-learning   yes
+  bond2    -         2                       clag-id           2
+  bond2    -         44:38:39:be:ef:aa       lacp-actor-mac    44:38:39:be:ef:aa
+  bond2    -         44:38:39:00:00:2b       lacp-partner-mac  44:38:39:00:00:2b
+  bond2    -         br_default              master            NOT-SYNCED
+  bond2    -         9000                    mtu               9000
+  bond2    -         20                      native-vlan       20
+  bond2    -         20                      vlan-id           20
++ bond3    -         yes                     bridge-learning   yes
+  bond3    -         3                       clag-id           3
+  bond3    -         44:38:39:be:ef:aa       lacp-actor-mac    44:38:39:be:ef:aa
+  bond3    -         44:38:39:00:00:33       lacp-partner-mac  44:38:39:00:00:33
+  bond3    -         br_default              master            NOT-SYNCED
+  bond3    -         9000                    mtu               9000
+  bond3    -         30                      native-vlan       30
+  bond3    -         30                      vlan-id           30
++ vxlan48  -         br_default              master            NOT-SYNCED
+  vxlan48  -         10, 20, 30, 4024, 4036  vlan              10, 20, 30, 4024, 4036
+  vxlan48  -         10, 20, 30, 4001->4002  vni               10, 20, 30, 4001->4002
+  vxlan48  -         vxlan48                 vxlan-intf        vxlan48
+```
+On any MLAG configuration change, Cumulus Linux automatically validates the corresponding parameters on both MLAG peers and takes action based on the type of conflict it sees. For every conflict, the `/var/log/clagd.log` file records a log message. For more infomration about MLAG consistency-checker and other MLAG validations, check out the [MLAG Troubleshooting](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/#troubleshooting) section in Cumulus Linux documentation.
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
