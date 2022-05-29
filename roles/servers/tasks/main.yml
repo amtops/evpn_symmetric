@@ -34,7 +34,7 @@
     dest: /etc/network/interfaces
     mode: 0644
   notify: restart networking
-  when: (inventory_hostname not in groups["fw"]) or (inventory_hostname != 'server07') or (inventory_hostname != 'server08')
+  when: inventory_hostname not in groups["fw"] or inventory_hostname not in groups["unused_server"]
 
 - name: Push interfaces config to unused servers
   template:
@@ -42,4 +42,4 @@
     dest: /etc/network/interfaces
     mode: 0644
   notify: restart networking
-  when: (inventory_hostname in groups["fw"]) or (inventory_hostname == 'server07') or (inventory_hostname == 'server08')
+  when: inventory_hostname in groups["fw"] or inventory_hostname in groups["unused_server"]

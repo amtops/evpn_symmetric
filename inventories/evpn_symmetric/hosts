@@ -37,9 +37,10 @@ server03
 server04
 server05
 server06
+
+[unused_server]
 server07
 server08
-
 
 [pod1:children]
 fw
@@ -47,6 +48,7 @@ leaf
 spine
 border
 server
+unused_server
 
 [netq]
 netq-ts
