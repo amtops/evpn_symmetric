@@ -23,8 +23,8 @@
 - name: Update default creds in console banner
   replace:
     path: "{{ item }}"
-    regexp: 'Password: cumulus'
-    replace: "Password: CumulusLinux!"
+    regexp: 'Password: cumulus                                                        '
+    replace: "Password: CumulusLinux!                                                  "
   with_items:
     - /etc/issue 
 
