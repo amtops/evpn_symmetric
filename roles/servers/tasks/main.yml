@@ -39,3 +39,15 @@
     - inventory_hostname != 'server08'
     - inventory_hostname != 'fw1' 
     - inventory_hostname != 'fw2' 
+
+- name: Push interfaces config to unused servers
+  template:
+    src: interfaces_unused_srv.j2
+    dest: /etc/network/interfaces
+    mode: 0644
+  notify: restart networking
+  when: 
+    - inventory_hostname == 'server07'
+    - inventory_hostname == 'server08'
+    - inventory_hostname == 'fw1' 
+    - inventory_hostname == 'fw2' 
