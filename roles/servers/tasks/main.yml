@@ -41,8 +41,8 @@
     - inventory_hostname != 'fw2' 
 
 - name: Push interfaces config to unused servers
-  template:
-    src: interfaces_unused_srv.j2
+  copy:
+    src: interfaces_unused_srv
     dest: /etc/network/interfaces
     mode: 0644
   notify: restart networking
