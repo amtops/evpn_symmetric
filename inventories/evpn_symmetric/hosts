@@ -46,7 +46,6 @@ leaf
 spine
 border
 server
-unused_server
 
 [netq]
 netq-ts
