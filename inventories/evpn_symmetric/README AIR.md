@@ -50,56 +50,83 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 
 ### IPAM
 
-__Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__ |
-| --------- | ------------- | ------- | -------- | ---------------|
-| server01  | uplink        | RED     | 10       | 10.1.10.101/24 |
-| server02  | uplink        | RED     | 20       | 10.1.20.102/24 |
-| server03  | uplink        | BLUE    | 30       | 10.1.30.103/24 |
-| server04  | uplink        | RED     | 10       | 10.1.10.104/24 |
-| server05  | uplink        | RED     | 20       | 10.1.20.105/24 |
-| server06  | uplink        | BLUE    | 30       | 10.1.30.106/24 |
-| leaf01    | vlan10        | RED     | 10       | 10.1.10.2/24   |
-|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
-|           | vlan20        | RED     | 20       | 10.1.20.2/24   |
-|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
-|           | vlan30        | BLUE    | 30       | 10.1.30.2/24   |
-|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
-|           | lo            |         |          | 10.10.10.1/32  |
-|           | vxlan-anycast |         |          | 10.0.1.12/32   |
-| leaf02    | vlan10        | RED     | 10       | 10.1.10.3/24   |
-|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
-|           | vlan20        | RED     | 20       | 10.1.20.3/24   |
-|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
-|           | vlan30        | BLUE    | 30       | 10.1.30.3/24   |
-|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
-|           | lo            |         |          | 10.10.10.2/32  |
-|           | vxlan-anycast |         |          | 10.0.1.12/32   |
-| leaf03    | vlan10        | RED     | 10       | 10.1.10.4/24   |
-|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
-|           | vlan20        | RED     | 20       | 10.1.20.4/24   |
-|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
-|           | vlan30        | BLUE    | 30       | 10.1.30.4/24   |
-|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
-|           | lo            |         |          | 10.10.10.3/32  |
-|           | vxlan-anycast |         |          | 10.0.1.34/32   |
-| leaf04    | vlan10        | RED     | 10       | 10.1.10.5/24   |
-|           | vlan10-v0     | RED     | 10       | 10.1.10.1/24   |
-|           | vlan20        | RED     | 20       | 10.1.20.5/24   |
-|           | vlan20-v0     | RED     | 20       | 10.1.20.1/24   |
-|           | vlan30        | BLUE    | 30       | 10.1.30.5/24   |
-|           | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24   |
-|           | lo            |         |          | 10.10.10.4/32  |
-|           | vxlan-anycast |         |          | 10.0.1.34/32   |
-| border01  | lo            |         |          | 10.10.10.63/32 |
-|           | vxlan-anycast |         |          | 10.0.1.255/32  |
-| border02  | lo            |         |          | 10.10.10.64/32 |
-|           | vxlan-anycast |         |          | 10.0.1.255/32  |
-| spine01   | lo            |         |          | 10.10.10.101/32|
-| spine02   | lo            |         |          | 10.10.10.102/32|
-| spine03   | lo            |         |          | 10.10.10.103/32|
-| spine04   | lo            |         |          | 10.10.10.104/32|
+#### Hosts
 
-***Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.***
+| __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
+| ---------   | ------------- | ------- | -------- | ----------------- |
+| server01    | eth0          | mgmt.   |          | 192.168.200.10/24 |
+|             | uplink        | RED     | 10       | 10.1.10.101/24    |
+| server02    | eth0          | mgmt.   |          | 192.168.200.11/24 |
+|             | uplink        | RED     | 20       | 10.1.20.102/24    |
+| server03    | eth0          | mgmt.   |          | 192.168.200.12/24 |
+|             | uplink        | BLUE    | 30       | 10.1.30.103/24    |
+| server04    | eth0          | mgmt.   |          | 192.168.200.13/24 |
+|             | uplink        | RED     | 10       | 10.1.10.104/24    |
+| server05    | eth0          | mgmt.   |          | 192.168.200.14/24 |
+|             | uplink        | RED     | 20       | 10.1.20.105/24    |
+| server06    | eth0          | mgmt.   |          | 192.168.200.15/24 |
+|             | uplink        | BLUE    | 30       | 10.1.30.106/24    |
+| server07    | eth0          | mgmt.   |          | 192.168.200.18/24 |
+| server08    | eth0          | mgmt.   |          | 192.168.200.19/24 |
+| fw1         | eth0          | mgmt.   |          | 192.168.200.20/24 |
+| fw2         | eth0          | mgmt.   |          | 192.168.200.21/24 |
+
+#### Switches
+
+| __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
+| ---------   | ------------- | ------- | -------- | ----------------- |
+| leaf01      | eth0          | mgmt.   |          | 192.168.200.6/24  |
+|             | vlan10        | RED     | 10       | 10.1.10.2/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.2/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.2/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.1/32     |
+|             | vxlan-anycast |         |          | 10.0.1.12/32      |
+| leaf02      | eth0          | mgmt.   |          | 192.168.200.7/24  |
+|             | vlan10        | RED     | 10       | 10.1.10.3/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.3/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.3/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.2/32     |
+|             | vxlan-anycast |         |          | 10.0.1.12/32      |
+| leaf03      | eth0          | mgmt.   |          | 192.168.200.8/24  |
+|             | vlan10        | RED     | 10       | 10.1.10.4/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.4/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.4/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.3/32     |
+|             | vxlan-anycast |         |          | 10.0.1.34/32      |
+| leaf04      | eth0          | mgmt.   |          | 192.168.200.9/24  |
+|             | vlan10        | RED     | 10       | 10.1.10.5/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.5/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.5/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.4/32     |
+|             | vxlan-anycast |         |          | 10.0.1.34/32      |
+| border01    | eth0          | mgmt.   |          | 192.168.200.16/24 |
+|             | lo            | default |          | 10.10.10.63/32    |
+|             | vxlan-anycast |         |          | 10.0.1.255/32     |
+| border02    | eth0          | mgmt.   |          | 192.168.200.17/24 |
+|             | lo            | default |          | 10.10.10.64/32    |
+|             | vxlan-anycast |         |          | 10.0.1.255/32     |
+| spine01     | eth0          | mgmt.   |          | 192.168.200.2/24  |
+|             | lo            | default |          | 10.10.10.101/32   |
+| spine02     | eth0          | mgmt.   |          | 192.168.200.3/24  |
+|             | lo            | default |          | 10.10.10.102/32   |
+| spine03     | eth0          | mgmt.   |          | 192.168.200.4/24  |
+|             | lo            | default |          | 10.10.10.103/32   |
+| spine04     | eth0          | mgmt.   |          | 192.168.200.5/24  |
+|             | lo            | default |          | 10.10.10.104/32   |
+
+Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.
 
 
 
@@ -192,12 +219,16 @@ Default servers credentials are:
 ```bash
 ubuntu@oob-mgmt-server:~$ ssh server01
 ```
-Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`. To ease the access, `cumulus` username was set to passwordless authentication. 
+Login to the switches using `cumulus` username - `ssh cumulus@<hostname>`. To ease the access, `cumulus` username was set to passwordless authentication from `oob-mgmt-server`. 
 
 ```bash
 ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
 ```
+When logging in from other environment devices, use `ssh cumulus@<ip-address>`.
 
+Default switch credentials are:  
+ - Username: ***cumulus***
+ - Password: ***CumulusLinux!*** 
 
 <!-- AIR:page -->
 

@@ -12,10 +12,26 @@
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
 
+- name: Update console banner 
+  lineinfile:
+    path: "{{ item }}"
+    regexp: 'Note'
+    state: absent
+  with_items:
+    - /etc/issue 
+
+- name: Update default creds in console banner
+  replace:
+    path: "{{ item }}"
+    regexp: 'Password: cumulus'
+    replace: "Password: CumulusLinux!"
+  with_items:
+    - /etc/issue 
+
 - name: cleanup of pre and post login banners
   lineinfile:
     path: "{{ item }}"
-    regexp: '(NVUE|md5sum)'
+    regexp: '(NVUE|md5sum|Note)'
     line: '\1\2\3'
     state: absent
   with_items:
