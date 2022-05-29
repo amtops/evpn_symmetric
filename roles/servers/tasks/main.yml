@@ -35,10 +35,10 @@
     mode: 0644
   notify: restart networking
   when: 
-    - inventory_hostname != 'server07'
-    - inventory_hostname != 'server08'
-    - inventory_hostname != 'fw1' 
-    - inventory_hostname != 'fw2' 
+    - inventory_hostname != "server07"
+    - inventory_hostname != "server08"
+    - inventory_hostname != "fw1"
+    - inventory_hostname != "fw2" 
 
 - name: Push interfaces config to unused servers
   copy:
@@ -47,7 +47,7 @@
     mode: 0644
   notify: restart networking
   when: 
-    - inventory_hostname == 'server07'
-    - inventory_hostname == 'server08'
-    - inventory_hostname == 'fw1' 
-    - inventory_hostname == 'fw2' 
+    - inventory_hostname == "server07"
+    - inventory_hostname == "server08"
+    - inventory_hostname == "fw1" 
+    - inventory_hostname == "fw2" 
