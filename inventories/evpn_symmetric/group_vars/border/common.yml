@@ -28,7 +28,7 @@ interfaces:
 #        - 102
 #    options:
 #      mtu: 9000
-vnis:
+vnis_vrr:
   - "{{ vniRED }}"
   - "{{ vniBLUE }}"
 bridge:

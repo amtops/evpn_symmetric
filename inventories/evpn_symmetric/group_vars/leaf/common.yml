@@ -52,7 +52,7 @@ bonds:
         - bond-lacp-bypass-allow yes
         - mstpctl-bpduguard yes
         - mstpctl-portadminedge yes
-vnis:
+vnis_vrr:
   - "{{ vni10 }}"
   - "{{ vni20 }}"
   - "{{ vni30 }}"
