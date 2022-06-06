@@ -5,8 +5,8 @@ vrf_mgmt:
   extras:
     - "address 127.0.0.1/8"
     - "address ::1/128"
-vrf_default_FW:
-  name: default
-  routes:
-    - 10.1.10.0/24 10.1.101.1
-    - 10.1.20.0/24 10.1.102.1
+#vrf_default_FW:
+#  name: default
+#  routes:
+#    - 10.1.10.0/24 10.1.101.1
+#    - 10.1.20.0/24 10.1.102.1

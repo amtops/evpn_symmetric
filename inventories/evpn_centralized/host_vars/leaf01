@@ -1,6 +1,6 @@
 ---
 id: 1
 vxlan_anycast_id: 12
-eth0_id: 11
+eth0_id: 6
 sysmac: AA
 mlag_neighbor: leaf02

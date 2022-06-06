@@ -9,32 +9,39 @@ eth0:
   ips:
     - "{{ eth0_ip }}"
 interfaces:
+  - {name: swp1}
+  - {name: swp2}
+  - {name: swp3}
+  - {name: swp4}
   - {name: swp51, options: "{{ leaf_spine_interface }}"}
   - {name: swp52, options: "{{ leaf_spine_interface }}"}
   - {name: swp53, options: "{{ leaf_spine_interface }}"}
   - {name: swp54, options: "{{ leaf_spine_interface }}"}
-bonds:
-  - name: "bond1"
-    ports: ["swp3"]
-    clag_id: 1
-    bridge:
-      vids: [101, 102]
-    options:
-      mtu: 9000
+#bonds:
+#  - name: "bond1"
+#    ports: ["swp3"]
+#    clag_id: 1
+#    bridge:
+#      vids: [101, 102]
+#    options:
+#      mtu: 9000
 vnis:
   - "{{ vni10 }}"
   - "{{ vni20 }}"
+  - "{{ vni30 }}"
 bridge:
   ports:
     - "{{ vni10.name }}"
     - "{{ vni20.name }}"
+    - "{{ vni30.name }}"    
     - "peerlink"
-    - "bond1"
+#    - "bond1"
   vids:
     - 10
     - 20
-    - 101
-    - 102
+    - 30
+#    - 101
+#    - 102
 mlag:
   sysmac: "{{ mlag_sysmac_prefix }}:{{ sysmac }}"
   priority: "{{ mlag_priority }}"
@@ -44,8 +51,9 @@ mlag:
 vlans:
   - "{{ vlan10_border }}"
   - "{{ vlan20_border }}"
-  - "{{ vlan101 }}"
-  - "{{ vlan102 }}"
+  - "{{ vlan30_border }}"
+#  - "{{ vlan101 }}"
+#  - "{{ vlan102 }}"
 vrfs:
   - "{{ vrf_mgmt }}"
 bgp:
