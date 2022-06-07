@@ -1081,7 +1081,7 @@ Route Distinguisher: 10.10.10.4:6
 
 ### SNMP 
 
-Run `snmpwalk` over the switch to checkout the MIBs
+Run `snmpwalk` from the `oob-mgmt-server` over the switch to checkout the MIBs
 ```bash
 
 ```

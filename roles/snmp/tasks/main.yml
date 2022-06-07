@@ -3,7 +3,7 @@
   apt:
     name: snmp
     state: present
-    update_cache: true
+#    update_cache: true
 
 - name: Force all notified handlers to run at this point, not waiting for normal sync points
   meta: flush_handlers

@@ -2,7 +2,7 @@
   apt:
     name: tacplus-client
     state: present
-    update_cache: true
+#    update_cache: true
 
 # NVUE configuration snippet used for tacplus_servers file creation
 #- name: Configure Authentication and Authorization
