@@ -9,6 +9,15 @@
             '{{ vlan.id }}':
               vni:
                 '{{ vlan.id }}': {}
-{% endif -%} 
+{% endif -%}
 {% endfor -%}
-{% endif -%} 
+{% elif vlan10_border is defined and vlan20_border is defined and vlan30_border is defined %}
+          vlan:
+{% for vlan in vlans -%}
+{%- if not "hwaddress" in vlan %}
+            '{{ vlan.id }}':
+              vni:
+                '{{ vlan.id }}': {}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
