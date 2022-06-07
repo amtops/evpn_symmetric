@@ -1079,6 +1079,14 @@ Route Distinguisher: 10.10.10.4:6
 
 <!-- AIR:page -->
 
+### SNMP 
+
+Run `snmpwalk` over the switch to checkout the MIBs
+```bash
+
+```
+
+
 ## Automation
 
 In case you want to make configueration changes or re-apply all/partial original demo configuration without rebuilding the simulation, you can use the `nvue.yaml` playbook (fully/specific roles) stored on the `oob-mgmt-server`. 
