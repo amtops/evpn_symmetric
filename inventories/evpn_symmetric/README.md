@@ -1527,11 +1527,16 @@ For Syslog server configuration, you can check out the [RSyslog official documen
 
 ## NetQ
 
-You can use [NetQ](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/) to monitor and validate your environment on the physical layer, devices inventory, services, underlay and overlay networks and much more. 
+[NetQ](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/) allows you to perform [monitor](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Monitor-Operations/Monitor-Virtual-Network-Overlays/) and [validation](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Validate-Operations/) operations on your environment. You can monitor the physical layer, devices inventory, underlay and overlay networks, validate services and protocols, and much more. 
+
+In addition, you can leverage NetQ to [vefiry network connectivity](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) using the powerfull [NetQ Trace](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) feature. 
 
 Both [NetQ CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/NetQ-Command-Line-Overview/) and [NetQ UI](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/NetQ-User-Interface-Overview/Access-the-UI/) are avaliable in this Air demo environment. So you can access the UI from the Air sidebar or use the NetQ CLI commands directly from the switches/servers. 
 
-Below are a couple of NetQ CLI examples for the network services and protocols [NetQ Validations](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Validate-Operations/) (e.g. EVPN, BGP, MLAG, NTP, etc.) and a network connectivity checks using the powerfull [NetQ Trace](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) feature. 
+Below are a few of NetQ CLI examples:
+* Network services and protocols validation (e.g. EVPN, BGP, MLAG, NTP, etc.) 
+* Network connectivity check using NetQ trace 
+* Overlay network monitoring   
 
 For more information, features and usage, check out the [NetQ documenations](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/).
 
@@ -1578,7 +1583,7 @@ Conflicted Bonds Test    : passed
 ProtoDown Bonds Test     : passed
 SVI Test                 : passed
 ```
-All avaliable NetQ validations:
+All avaliable validations:
 ```bash
 cumulus@leaf01:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
@@ -1702,4 +1707,37 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
     4   leaf03          swp51                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-``` 
+```
+
+Overlay network monitoring:
+```bash
+cumulus@leaf01:mgmt:~$ netq show vxlan
+
+Matching vxlan records:
+Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
+----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
+border01          4001       EVPN         10.0.1.255       4024                                       Tue Jun  7 12:34:19 2022
+border01          4002       EVPN         10.0.1.255       4036                                       Tue Jun  7 12:34:19 2022
+border02          4001       EVPN         10.0.1.255       4024                                       Tue Jun  7 12:34:18 2022
+border02          4002       EVPN         10.0.1.255       4036                                       Tue Jun  7 10:20:27 2022
+leaf01            4001       EVPN         10.0.1.12        4024                                       Tue Jun  7 10:44:45 2022
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
+leaf01            4002       EVPN         10.0.1.12        4036                                       Tue Jun  7 10:44:45 2022
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
+leaf02            4001       EVPN         10.0.1.12        4024                                       Tue Jun  7 10:32:50 2022
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
+leaf02            4002       EVPN         10.0.1.12        4036                                       Tue Jun  7 10:20:27 2022
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
+leaf03            4001       EVPN         10.0.1.34        4024                                       Tue Jun  7 12:53:04 2022
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
+leaf03            4002       EVPN         10.0.1.34        4036                                       Tue Jun  7 10:20:27 2022
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
+leaf04            4001       EVPN         10.0.1.34        4024                                       Tue Jun  7 13:28:03 2022
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
+leaf04            4002       EVPN         10.0.1.34        4036                                       Tue Jun  7 10:20:27 2022
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
+```
