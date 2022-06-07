@@ -1,7 +1,7 @@
 
 # EVPN Symmetric Inventory
 
-This repository holds all the configurations for a best-practice deployment of the [distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the [VXLAN Active-active Mode](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/VXLAN-Active-Active-Mode/) configuration.
+This repository holds the best-practice configuration for deployment of the [distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the [VXLAN Active-active Mode](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/VXLAN-Active-Active-Mode/) configuration using the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and  [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/).
 
 ## Features and Services
 
@@ -36,7 +36,7 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-***Note:*** *`server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.*
+**Note:** `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.
 
 ### IPAM
 
@@ -353,7 +353,7 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in `configs/` folder of the invetory 
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
+ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
 ```
 
 ## Network Configuratrion and Connectivity Validation
@@ -560,7 +560,7 @@ cumulus@leaf01:mgmt:~$
 
 Check switch `applied` configuration (running-config):
 ```bash
-cumulus@leaf01:mgmt:~$ nv config show 
+cumulus@leaf01:mgmt:~$ nv config show
 - set:
     bridge:
       domain:
@@ -621,6 +621,31 @@ cumulus@leaf01:mgmt:~$ nv config show
           server:
             192.168.200.1: {}
     system:
+      config:
+        snippet:
+          snmp-config:
+            content: |
+              agentAddress 192.168.200.6@mgmt
+              agentAddress udp6:[::1]:161
+              rocommunity public
+              # Cumulus specific
+              view   systemonly  included   .1.3.6.1.4.1.40310.1
+              view   systemonly  included   .1.3.6.1.4.1.40310.2
+              # Memory utilization
+              view   systemonly  included   .1.3.6.1.4.1.2021.4
+              # CPU utilization
+              view   systemonly  included   .1.3.6.1.4.1.2021.11
+            file: /etc/snmp/snmpd.conf
+            services:
+              snmp:
+                action: restart
+                service: snmpd
+          tacacs-config:
+            content: |-
+              secret=tacacskey
+              server=192.168.200.1
+              vrf=mgmt
+            file: /etc/tacplus_servers
       global:
         anycast-mac: 44:38:39:BE:EF:12
       hostname: leaf01
@@ -790,7 +815,7 @@ cumulus@leaf01:mgmt:~$ nv config show
         base-interface: peerlink
         type: sub
         vlan: 4094
-      swp51-54:
+      swp1,51-54:
         link:
           state:
             up: {}
@@ -834,6 +859,149 @@ cumulus@leaf01:mgmt:~$ nv config show
             mac-address: 00:00:00:00:00:30
         vlan: 30
 ```
+You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
+```bash
+cumulus@leaf01:mgmt:~$ nv config show -o commands
+nv set bridge domain br_default type vlan-aware
+nv set bridge domain br_default vlan 10 vni 10
+nv set bridge domain br_default vlan 20 vni 20
+nv set bridge domain br_default vlan 30 vni 30
+nv set evpn enable on
+nv set mlag backup 10.10.10.2
+nv set mlag enable on
+nv set mlag init-delay 10
+nv set mlag mac-address 44:38:39:BE:EF:AA
+nv set mlag peer-ip linklocal
+nv set mlag priority 1000
+nv set nve vxlan arp-nd-suppress on
+nv set nve vxlan enable on
+nv set nve vxlan mlag shared-address 10.0.1.12
+nv set nve vxlan source address 10.10.10.1
+nv set router bgp enable on
+nv set router vrr enable on
+nv set service dns mgmt server 1.1.1.1
+nv set service dns mgmt server 8.8.8.8
+nv set service ntp mgmt server 0.cumulusnetworks.pool.ntp.org iburst on
+nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
+nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
+nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
+nv set service syslog mgmt server 192.168.200.1
+nv set system config snippet snmp-config content 'agentAddress 192.168.200.6@mgmt
+agentAddress udp6:[::1]:161
+rocommunity public
+# Cumulus specific
+view   systemonly  included   .1.3.6.1.4.1.40310.1
+view   systemonly  included   .1.3.6.1.4.1.40310.2
+# Memory utilization
+view   systemonly  included   .1.3.6.1.4.1.2021.4
+# CPU utilization
+view   systemonly  included   .1.3.6.1.4.1.2021.11
+'
+nv set system config snippet snmp-config file /etc/snmp/snmpd.conf
+nv set system config snippet snmp-config services snmp action restart
+nv set system config snippet snmp-config services snmp service snmpd
+nv set system config snippet tacacs-config content 'secret=tacacskey
+server=192.168.200.1
+vrf=mgmt'
+nv set system config snippet tacacs-config file /etc/tacplus_servers
+nv set system global anycast-mac 44:38:39:BE:EF:12
+nv set system hostname leaf01
+nv set system message post-login '##################################################################################### 
+#                     You are successfully logged in to: leaf01                     # 
+#####################################################################################'
+nv set system message pre-login '##################################################################################### 
+#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            # 
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
+#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     # 
+#  For any questions or technical support, visit our community site at:             # 
+#  https://www.nvidia.com/en-us/support                                             # 
+#####################################################################################'
+nv set system timezone Etc/UTC
+nv set vrf BLUE evpn enable on
+nv set vrf BLUE evpn vni 4002
+nv set vrf BLUE router bgp address-family ipv4-unicast enable on
+nv set vrf BLUE router bgp address-family ipv4-unicast redistribute connected enable on
+nv set vrf BLUE router bgp address-family l2vpn-evpn enable on
+nv set vrf BLUE router bgp autonomous-system 65101
+nv set vrf BLUE router bgp enable on
+nv set vrf BLUE router bgp router-id 10.10.10.1
+nv set vrf RED evpn enable on
+nv set vrf RED evpn vni 4001
+nv set vrf RED router bgp address-family ipv4-unicast enable on
+nv set vrf RED router bgp address-family ipv4-unicast redistribute connected enable on
+nv set vrf RED router bgp address-family l2vpn-evpn enable on
+nv set vrf RED router bgp autonomous-system 65101
+nv set vrf RED router bgp enable on
+nv set vrf RED router bgp router-id 10.10.10.1
+nv set vrf default router bgp address-family ipv4-unicast enable on
+nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on
+nv set vrf default router bgp address-family l2vpn-evpn enable on
+nv set vrf default router bgp autonomous-system 65101
+nv set vrf default router bgp enable on
+nv set vrf default router bgp neighbor peerlink.4094 peer-group underlay
+nv set vrf default router bgp neighbor peerlink.4094 type unnumbered
+nv set vrf default router bgp neighbor swp51 peer-group underlay
+nv set vrf default router bgp neighbor swp51 type unnumbered
+nv set vrf default router bgp neighbor swp52 peer-group underlay
+nv set vrf default router bgp neighbor swp52 type unnumbered
+nv set vrf default router bgp neighbor swp53 peer-group underlay
+nv set vrf default router bgp neighbor swp53 type unnumbered
+nv set vrf default router bgp neighbor swp54 peer-group underlay
+nv set vrf default router bgp neighbor swp54 type unnumbered
+nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
+nv set vrf default router bgp peer-group underlay remote-as external
+nv set vrf default router bgp router-id 10.10.10.1
+nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast
+nv set vrf mgmt router static 0.0.0.0/0 via 192.168.200.1 type ipv4-address
+nv set interface bond1-3 bond lacp-bypass on
+nv set interface bond1-3 bond mlag enable on
+nv set interface bond1-3 bond mode lacp
+nv set interface bond1-3 bridge domain br_default stp admin-edge on
+nv set interface bond1-3 bridge domain br_default stp auto-edge on
+nv set interface bond1-3 bridge domain br_default stp bpdu-guard on
+nv set interface bond1-3 link mtu 9000
+nv set interface bond1-3 type bond
+nv set interface bond1 bond member swp1
+nv set interface bond1 bond mlag id 1
+nv set interface bond1 bridge domain br_default access 10
+nv set interface bond2 bond member swp2
+nv set interface bond2 bond mlag id 2
+nv set interface bond2 bridge domain br_default access 20
+nv set interface bond3 bond member swp3
+nv set interface bond3 bond mlag id 3
+nv set interface bond3 bridge domain br_default access 30
+nv set interface eth0 ip address 192.168.200.6/24
+nv set interface eth0 ip vrf mgmt
+nv set interface eth0 type eth
+nv set interface lo ip address 10.10.10.1/32
+nv set interface lo type loopback
+nv set interface peerlink bond member swp49
+nv set interface peerlink bond member swp50
+nv set interface peerlink bridge domain br_default
+nv set interface peerlink type peerlink
+nv set interface peerlink.4094 base-interface peerlink
+nv set interface peerlink.4094 type sub
+nv set interface peerlink.4094 vlan 4094
+nv set interface swp1,51-54 link state up
+nv set interface swp1,51-54 type swp
+nv set interface vlan10 ip address 10.1.10.2/24
+nv set interface vlan10 ip vrr address 10.1.10.1/24
+nv set interface vlan10 ip vrr mac-address 00:00:00:00:00:10
+nv set interface vlan10 vlan 10
+nv set interface vlan10,20 ip vrf RED
+nv set interface vlan10,20,30 ip vrr enable on
+nv set interface vlan10,20,30 ip vrr state up
+nv set interface vlan10,20,30 type svi
+nv set interface vlan20 ip address 10.1.20.2/24
+nv set interface vlan20 ip vrr address 10.1.20.1/24
+nv set interface vlan20 ip vrr mac-address 00:00:00:00:00:20
+nv set interface vlan20 vlan 20
+nv set interface vlan30 ip address 10.1.30.2/24
+nv set interface vlan30 ip vrf BLUE
+nv set interface vlan30 ip vrr address 10.1.30.1/24
+nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
+nv set interface vlan30 vlan 30
+```
 
 Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
 ```bash
@@ -842,9 +1010,61 @@ cumulus@leaf01:mgmt:~$
 ```
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
+**Note:** NVUE is a declerative CLI which allows you to handle switch configuration as a regular Git repository. It uses Git based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
+
 ### Protocols State
 
-Verify MLAG state:
+Verify bridge `br_default` is configured correctly:
+```bash
+cumulus@leaf01:mgmt:~$ nv show bridge domain br_default 
+                 operational  applied     description
+---------------  -----------  ----------  ----------------------------------------------------------------------
+encap            802.1Q       802.1Q      Interfaces added to this domain will, by default, use this encapsul...
+mac-address                   auto        Override global mac address
+type             vlan-aware   vlan-aware  Type of bridge domain.
+untagged                      1           Interfaces added to this domain will, by default, be trunk interfac...
+vlan-vni-offset               0           A VNI offset while (automatically) mapping VLANs to VNIs
+multicast
+  snooping
+    enable       off          off         Turn the feature 'on' or 'off'.  The default is 'off'.
+    querier
+      enable     off                      Turn the feature 'on' or 'off'.  The default is 'off'.
+stp
+  priority       32768        32768       stp priority. The priority value must be a number between 4096 and...
+  state          up           up          The state of STP on the bridge
+[vlan]           10           10          Set of vlans in the bridge domain.  Only applicable when the domain...
+[vlan]           20           20
+[vlan]           30           30
+[vlan]           4024
+[vlan]           4036
+[mdb]                                     Set of mdb entries in the bridge domain
+[router-port]    1                        Set of multicast router ports
+```
+Verify MLAG operational state:
+```bash
+cumulus@leaf01:mgmt:~$ nv show mlag 
+                operational             applied            description
+--------------  ----------------------  -----------------  ------------------------------------------------------
+enable                                  on                 Turn the feature 'on' or 'off'.  The default is 'off'.
+debug                                   off                Enable MLAG debugging
+init-delay                              10                 The delay, in seconds, before bonds are brought up.
+mac-address     44:38:39:be:ef:aa       44:38:39:BE:EF:AA  Override anycast-mac and anycast-id
+peer-ip         fe80::4638:39ff:fe00:2  linklocal          Peer Ip Address
+priority        1000                    1000               Mlag Priority
+[backup]        10.10.10.2              10.10.10.2         Set of MLAG backups
+anycast-ip      10.0.1.12                                  Vxlan Anycast Ip address
+backup-active   True                                       Mlag Backup Status
+backup-reason                                              Mlag Backup Reason
+local-id        44:38:39:00:00:01                          Mlag Local Unique Id
+local-role      primary                                    Mlag Local Role
+peer-alive      True                                       Mlag Peer Alive Status
+peer-id         44:38:39:00:00:02                          Mlag Peer Unique Id
+peer-interface  peerlink.4094                              Mlag Peerlink Interface
+peer-priority   32768                                      Mlag Peer Priority
+peer-role       secondary                                  Mlag Peer Role
+```
+
+Verify MLAG interfaces state:
 ```bash
 cumulus@leaf01:mgmt:~$ net show clag
 The peer is alive
@@ -916,6 +1136,25 @@ Interface  Conflict  LocalValue              Parameter         PeerValue
   vxlan48  -         vxlan48                 vxlan-intf        vxlan48
 ```
 On any MLAG configuration change, Cumulus Linux automatically validates the corresponding parameters on both MLAG peers and takes action based on the type of conflict it sees. For every conflict, the `/var/log/clagd.log` file records a log message. For more infomration about MLAG consistency-checker and other MLAG validations, check out the [MLAG Troubleshooting](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/#troubleshooting) section in Cumulus Linux documentation.
+
+Verify NVE interface (VTEP) state and configuration:
+```bash
+cumulus@leaf01:mgmt:~$ nv show nve vxlan 
+                          operational  applied     description
+------------------------  -----------  ----------  ----------------------------------------------------------------------
+enable                    on           on          Turn the feature 'on' or 'off'.  The default is 'off'.
+arp-nd-suppress           on           on          Controls dynamic MAC learning over VXLAN tunnels based on received...
+mac-learning              off          off         Controls dynamic MAC learning over VXLAN tunnels based on received...
+mtu                       9216         9216        interface mtu
+port                      4789         4789        UDP port for VXLAN frames
+flooding
+  enable                  on           on          Turn the feature 'on' or 'off'.  The default is 'off'.
+  [head-end-replication]  evpn         evpn        BUM traffic is replicated and individual copies sent to remote dest...
+mlag
+  shared-address          10.0.1.12    10.0.1.12   shared anycast address for MLAG peers
+source
+  address                 10.10.10.1   10.10.10.1  IP addresses of this node's VTEP or 'auto'.  If 'auto', use the pri...
+```
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
@@ -1244,3 +1483,44 @@ Route Distinguisher: 10.10.10.4:6
                     RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
 ...
 ```
+
+### SNMP 
+
+Run `snmpget` from the `ansible-server` for the the switch `hostname` and `version` MIBs:
+```bash
+ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"
+```
+You can examine all MIBs by running `snmpwalk` command:
+```bash
+ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"
+iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
+iso.3.6.1.2.1.1.3.0 = Timeticks: (524215) 1:27:22.15
+iso.3.6.1.2.1.1.4.0 = STRING: "root"
+iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
+iso.3.6.1.2.1.1.6.0 = STRING: "Unknown"
+iso.3.6.1.2.1.1.7.0 = INTEGER: 72
+iso.3.6.1.2.1.1.8.0 = Timeticks: (0) 0:00:00.00
+...
+```
+Check out all Cumulus supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
+
+You can use MIB names instead of OIDs, which greatly improves the readability of the snmpd.conf file. You enable this by installing the `snmp-mibs-downloader`, which downloads SNMP MIBs to the switch before enabling traps. Check out the [MIB to OID Translation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP-Traps/#enable-mib-to-oid-translation) tool for more information.
+
+### Syslog
+
+Check that the switches send syslog messages to the syslog server (ansible-server):
+```bash
+ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
+Jun  7 07:50:00 server dhcpd[1899]: DHCPOFFER on 192.168.200.6 to 44:38:39:00:00:70 via eth1
+Jun  7 07:50:00 server dhcpd[1899]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 44:38:39:00:00:70 via eth1
+Jun  7 07:50:00 server dhcpd[1899]: DHCPACK on 192.168.200.6 to 44:38:39:00:00:70 via eth1
+Jun  7 08:47:34 server tac_plus[31103]: connect from 192.168.200.6 [192.168.200.6]
+Jun  7 08:47:34 server tac_plus[31106]: connect from 192.168.200.6 [192.168.200.6]
+...
+```
+Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documenation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more infomration.
+For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
