@@ -7,6 +7,6 @@
            content: |
              secret={{ tacacs.secret }}
 {% for tac_server in tacacs.server_ips %}
-server={{ tac_server }}
+             server={{ tac_server }}
 {% endfor %}
              vrf={{ tacacs.vrf|default("mgmt") }}
