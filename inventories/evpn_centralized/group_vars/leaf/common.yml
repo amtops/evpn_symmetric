@@ -8,6 +8,9 @@ loopback:
 eth0:
   ips:
     - "{{ eth0_ip }}"
+netq_agent_leaf:
+  latency: 632
+  buffer_occ: 13
 interfaces:
   - name: swp51
     options: "{{ leaf_spine_interface }}"
