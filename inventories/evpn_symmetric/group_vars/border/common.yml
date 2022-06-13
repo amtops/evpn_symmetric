@@ -9,6 +9,9 @@ loopback:
 eth0:
   ips:
     - "{{ eth0_ip }}"
+netq-agent_border:
+  latency: 609
+  buffer_occ: 43
 interfaces:
   - {name: swp1}
   - {name: swp2}
