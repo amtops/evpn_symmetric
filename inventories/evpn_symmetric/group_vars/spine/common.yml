@@ -5,7 +5,7 @@ loopback:
 eth0:
   ips:
     - "{{ eth0_ip }}"
-netq-agent_spine:
+netq_agent_spine:
   latency: 950
   buffer_occ: 100
 interfaces:

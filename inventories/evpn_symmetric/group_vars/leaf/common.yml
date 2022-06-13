@@ -9,7 +9,7 @@ loopback:
 eth0:
   ips:
     - "{{ eth0_ip }}"
-netq-agent_leaf:
+netq_agent_leaf:
   latency: 632
   buffer_occ: 13
 interfaces:
