@@ -1550,7 +1550,7 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```
-**Note:** Some checks (e.g. Link MTU Consistency) could fail between the border leaves and the unconfigured servers/fws. 
+**Note:** Some checks (e.g. Link MTU Consistency, Autoneg) could fail between devices like the border leaves and the unconfigured servers/fws. 
 ```bash
 cumulus@leaf01:mgmt:~$ netq check mtu
 mtu check result summary:
