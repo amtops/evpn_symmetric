@@ -2,23 +2,11 @@
 - name: Package installs
   apt:
     pkg:
-#      - ntp
       - lldpd
       - ifupdown2
       - chrony
       - iperf
     state: present
-
-#- name: Set time zone
-#  timezone:
-#    name: "{{ ntp.timezone }}"
-
-#- name: Configure NTP service configuration
-#  template:
-#    src: ntp.j2
-#    dest: /etc/ntp.conf
-#    mode: 0644
-#  notify: restart ntp
 
 - name: Force all notified handlers to run at this point, not waiting for normal sync points
   meta: flush_handlers

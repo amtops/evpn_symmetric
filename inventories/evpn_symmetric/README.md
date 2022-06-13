@@ -1718,6 +1718,45 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```
+**Note:** Some checks (e.g. Link MTU Consistency) could fail between the border leaves and the unconfigured servers/fws. 
+```bash
+cumulus@leaf01:mgmt:~$ netq check mtu
+mtu check result summary:
+
+Total nodes         : 21
+Checked nodes       : 21
+Failed nodes        : 6
+Rotten nodes        : 0
+Warning nodes       : 0
+Skipped Nodes       : 0
+
+Additional summary:
+Checked Links       : 273
+Failed Links        : 12
+Warn Links          : 0
+
+
+Link MTU Consistency Test   : 0 warnings, 12 errors
+VLAN interface Test         : passed
+Bridge interface Test       : passed
+
+
+Link MTU Consistency Test details:
+Hostname          Interface                 MTU    Peer              Peer Interface            Peer MTU Reason
+----------------- ------------------------- ------ ----------------- ------------------------- -------- ---------------------------------------------
+border01          swp1                      9216   server07          eth1                      1500     MTU Mismatch
+border01          swp2                      9216   server08          eth1                      1500     MTU Mismatch
+border01          swp3                      9216   fw1               eth1                      1500     MTU Mismatch
+border01          swp4                      9216   fw2               eth1                      1500     MTU Mismatch
+border02          swp1                      9216   server07          eth2                      1500     MTU Mismatch
+border02          swp2                      9216   server08          eth2                      1500     MTU Mismatch
+fw1               eth1                      1500   border01          swp3                      9216     MTU Mismatch
+fw2               eth1                      1500   border01          swp4                      9216     MTU Mismatch
+server07          eth1                      1500   border01          swp1                      9216     MTU Mismatch
+server07          eth2                      1500   border02          swp1                      9216     MTU Mismatch
+server08          eth1                      1500   border01          swp2                      9216     MTU Mismatch
+server08          eth2                      1500   border02          swp2                      9216     MTU Mismatch
+```
 
 Overlay network monitoring:
 ```bash
