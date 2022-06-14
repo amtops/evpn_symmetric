@@ -54,17 +54,17 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 | __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
 | ---------   | ------------- | ------- | -------- | ----------------- |
 | server01    | eth0          | mgmt.   |          | 192.168.200.10/24 |
-|             | uplink        | RED     | 10       | 10.1.10.101/24    |
+|             | uplink        | default | 10       | 10.1.10.101/24    |
 | server02    | eth0          | mgmt.   |          | 192.168.200.11/24 |
-|             | uplink        | RED     | 20       | 10.1.20.102/24    |
+|             | uplink        | default | 20       | 10.1.20.102/24    |
 | server03    | eth0          | mgmt.   |          | 192.168.200.12/24 |
-|             | uplink        | BLUE    | 30       | 10.1.30.103/24    |
+|             | uplink        | default | 30       | 10.1.30.103/24    |
 | server04    | eth0          | mgmt.   |          | 192.168.200.13/24 |
-|             | uplink        | RED     | 10       | 10.1.10.104/24    |
+|             | uplink        | default | 10       | 10.1.10.104/24    |
 | server05    | eth0          | mgmt.   |          | 192.168.200.14/24 |
-|             | uplink        | RED     | 20       | 10.1.20.105/24    |
+|             | uplink        | default | 20       | 10.1.20.105/24    |
 | server06    | eth0          | mgmt.   |          | 192.168.200.15/24 |
-|             | uplink        | BLUE    | 30       | 10.1.30.106/24    |
+|             | uplink        | default | 30       | 10.1.30.106/24    |
 | server07    | eth0          | mgmt.   |          | 192.168.200.18/24 |
 | server08    | eth0          | mgmt.   |          | 192.168.200.19/24 |
 | fw1         | eth0          | mgmt.   |          | 192.168.200.20/24 |
@@ -75,45 +75,33 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 | __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
 | ---------   | ------------- | ------- | -------- | ----------------- |
 | leaf01      | eth0          | mgmt.   |          | 192.168.200.6/24  |
-|             | vlan10        | RED     | 10       | 10.1.10.2/24      |
-|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
-|             | vlan20        | RED     | 20       | 10.1.20.2/24      |
-|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
-|             | vlan30        | BLUE    | 30       | 10.1.30.2/24      |
-|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
 |             | lo            | default |          | 10.10.10.1/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf02      | eth0          | mgmt.   |          | 192.168.200.7/24  |
-|             | vlan10        | RED     | 10       | 10.1.10.3/24      |
-|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
-|             | vlan20        | RED     | 20       | 10.1.20.3/24      |
-|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
-|             | vlan30        | BLUE    | 30       | 10.1.30.3/24      |
-|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
 |             | lo            | default |          | 10.10.10.2/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf03      | eth0          | mgmt.   |          | 192.168.200.8/24  |
-|             | vlan10        | RED     | 10       | 10.1.10.4/24      |
-|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
-|             | vlan20        | RED     | 20       | 10.1.20.4/24      |
-|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
-|             | vlan30        | BLUE    | 30       | 10.1.30.4/24      |
-|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
 |             | lo            | default |          | 10.10.10.3/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | leaf04      | eth0          | mgmt.   |          | 192.168.200.9/24  |
-|             | vlan10        | RED     | 10       | 10.1.10.5/24      |
-|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
-|             | vlan20        | RED     | 20       | 10.1.20.5/24      |
-|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
-|             | vlan30        | BLUE    | 30       | 10.1.30.5/24      |
-|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
 |             | lo            | default |          | 10.10.10.4/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | border01    | eth0          | mgmt.   |          | 192.168.200.16/24 |
+|             | vlan10        | default | 10       | 10.1.10.3/24      |
+|             | vlan10-v0     | default | 10       | 10.1.10.1/24      |
+|             | vlan20        | default | 20       | 10.1.20.3/24      |
+|             | vlan20-v0     | default | 20       | 10.1.20.1/24      |
+|             | vlan30        | default | 30       | 10.1.30.3/24      |
+|             | vlan30-v0     | default | 30       | 10.1.30.1/24      |
 |             | lo            | default |          | 10.10.10.63/32    |
 |             | vxlan-anycast |         |          | 10.0.1.255/32     |
 | border02    | eth0          | mgmt.   |          | 192.168.200.17/24 |
+|             | vlan10        | default | 10       | 10.1.10.2/24      |
+|             | vlan10-v0     | default | 10       | 10.1.10.1/24      |
+|             | vlan20        | default | 20       | 10.1.20.2/24      |
+|             | vlan20-v0     | default | 20       | 10.1.20.1/24      |
+|             | vlan30        | default | 30       | 10.1.30.2/24      |
+|             | vlan30-v0     | default | 30       | 10.1.30.1/24      |
 |             | lo            | default |          | 10.10.10.64/32    |
 |             | vxlan-anycast |         |          | 10.0.1.255/32     |
 | spine01     | eth0          | mgmt.   |          | 192.168.200.2/24  |
@@ -450,7 +438,7 @@ Last login: Sun May 22 12:39:42 2022 from 192.168.200.1
 ubuntu@server01:~$
 ```
 
-Check `server04` reachability to validate L2 intra-VLAN connectivity in VRF `RED`:
+Check `server04` reachability to validate L2 intra-VLAN connectivity:
 ```bash
 ubuntu@server01:~$ ping 10.1.10.104 -c 3
 PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
@@ -463,95 +451,51 @@ PING 10.1.10.104 (10.1.10.104) 56(84) bytes of data.
 rtt min/avg/max/mdev = 1.470/1.635/1.742/0.123 ms
 ```
 
-Check `server02` and `server05` reachability to validate L3 inter-VLAN connectivity in VRF `RED`:
+Check `server02`, `server03`, `server05` and `server06` reachability to validate L3 inter-VLAN connectivity via the default gateways:
 ```bash
-ubuntu@server01:~$ for srv in {20.102,20.105} ; do ping 10.1.${srv} -c 3; done
+ubuntu@server01:~$  for srv in {20.102,30.103,20.105,30.106} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.20.102 (10.1.20.102) 56(84) bytes of data.
-64 bytes from 10.1.20.102: icmp_seq=1 ttl=63 time=0.732 ms
-64 bytes from 10.1.20.102: icmp_seq=2 ttl=63 time=0.696 ms
-64 bytes from 10.1.20.102: icmp_seq=3 ttl=63 time=0.741 ms
+64 bytes from 10.1.20.102: icmp_seq=1 ttl=63 time=4.67 ms
+64 bytes from 10.1.20.102: icmp_seq=2 ttl=63 time=2.41 ms
+64 bytes from 10.1.20.102: icmp_seq=3 ttl=63 time=2.72 ms
 
 --- 10.1.20.102 ping statistics ---
-3 packets transmitted, 3 received, 0% packet loss, time 2025ms
-rtt min/avg/max/mdev = 0.696/0.723/0.741/0.019 ms
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 2.416/3.272/4.675/1.000 ms
+PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
+64 bytes from 10.1.30.103: icmp_seq=1 ttl=63 time=3.08 ms
+64 bytes from 10.1.30.103: icmp_seq=2 ttl=63 time=2.11 ms
+64 bytes from 10.1.30.103: icmp_seq=3 ttl=63 time=2.21 ms
+
+--- 10.1.30.103 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 2.117/2.471/3.080/0.435 ms
 PING 10.1.20.105 (10.1.20.105) 56(84) bytes of data.
-64 bytes from 10.1.20.105: icmp_seq=1 ttl=62 time=1.45 ms
-64 bytes from 10.1.20.105: icmp_seq=2 ttl=62 time=1.49 ms
-64 bytes from 10.1.20.105: icmp_seq=3 ttl=62 time=1.37 ms
+64 bytes from 10.1.20.105: icmp_seq=1 ttl=63 time=3.58 ms
+64 bytes from 10.1.20.105: icmp_seq=2 ttl=63 time=2.37 ms
+64 bytes from 10.1.20.105: icmp_seq=3 ttl=63 time=1.98 ms
 
 --- 10.1.20.105 ping statistics ---
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-rtt min/avg/max/mdev = 1.374/1.441/1.495/0.050 ms
-```
-
-Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connectivity is not allowed between VRFs:
-```bash
-ubuntu@server01:~$ for srv in {30.103,30.106} ; do ping 10.1.${srv} -c 3; done
-PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
-From 10.1.10.2 icmp_seq=1 Destination Host Unreachable
-From 10.1.10.2 icmp_seq=2 Destination Host Unreachable
-From 10.1.10.2 icmp_seq=3 Destination Host Unreachable
-
---- 10.1.30.103 ping statistics ---
-3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2047ms
-
+rtt min/avg/max/mdev = 1.985/2.650/3.587/0.682 ms
 PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
-From 10.1.10.2 icmp_seq=1 Destination Host Unreachable
-From 10.1.10.2 icmp_seq=2 Destination Host Unreachable
-From 10.1.10.2 icmp_seq=3 Destination Host Unreachable
-
---- 10.1.30.106 ping statistics ---
-3 packets transmitted, 0 received, 100% packet loss, time 2046ms
-```
-
-Login to `server03` and ping `server06` to validate L2 intra-VLAN connectivity in VRF `BLUE`:
-```bash
-ubuntu@server:~$ ssh ubuntu@server03
-ubuntu@server03's password:
-Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
-
- * Documentation:  https://help.ubuntu.com
- * Management:     https://landscape.canonical.com
- * Support:        https://ubuntu.com/advantage
-
-  System information as of Sun May 22 13:37:11 UTC 2022
-
-  System load:  0.08              Processes:             94
-  Usage of /:   24.4% of 9.29GB   Users logged in:       0
-  Memory usage: 44%               IP address for eth0:   192.168.200.12
-  Swap usage:   0%                IP address for uplink: 10.1.30.103
-
-17 updates can be applied immediately.
-To see these additional updates run: apt list --upgradable
-
-New release '20.04.4 LTS' available.
-Run 'do-release-upgrade' to upgrade to it.
-
-*** System restart required ***
-#########################################################
-#      You are successfully logged in to: server03      #
-#########################################################
-Last login: Sun May 22 13:37:08 2022 from 192.168.200.1
-
-ubuntu@server03:~$ ping 10.1.30.106 -c 3
-PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
-64 bytes from 10.1.30.106: icmp_seq=1 ttl=64 time=1.56 ms
-64 bytes from 10.1.30.106: icmp_seq=2 ttl=64 time=1.52 ms
-64 bytes from 10.1.30.106: icmp_seq=3 ttl=64 time=1.26 ms
+64 bytes from 10.1.30.106: icmp_seq=1 ttl=63 time=3.52 ms
+64 bytes from 10.1.30.106: icmp_seq=2 ttl=63 time=1.75 ms
+64 bytes from 10.1.30.106: icmp_seq=3 ttl=63 time=2.62 ms
 
 --- 10.1.30.106 ping statistics ---
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-rtt min/avg/max/mdev = 1.269/1.454/1.568/0.135 ms
+rtt min/avg/max/mdev = 1.759/2.636/3.523/0.722 ms
 ```
 ### Switches Configuration 
 
 Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.
 
-In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as referance.  
+In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` and `border01` as referance (regular leaf switches don't have SVI as the border leaves). 
 
 Login to `leaf01`:
 ```bash
-ubuntu@server:~$ ssh cumulus@leaf01
+ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
 #####################################################################################
 #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
@@ -606,8 +550,6 @@ cumulus@leaf01:mgmt:~$ nv config show
     router:
       bgp:
         enable: on
-      vrr:
-        enable: on
     service:
       dns:
         mgmt:
@@ -634,7 +576,7 @@ cumulus@leaf01:mgmt:~$ nv config show
         snippet:
           snmp-config:
             content: |
-              agentAddress 192.168.200.6@mgmt
+              agentAddress 192.168.200.6/24@mgmt
               agentAddress udp6:[::1]:161
               rocommunity public
               # Cumulus specific
@@ -655,60 +597,22 @@ cumulus@leaf01:mgmt:~$ nv config show
               server=192.168.200.1
               vrf=mgmt
             file: /etc/tacplus_servers
-      global:
-        anycast-mac: 44:38:39:BE:EF:12
       hostname: leaf01
       message:
         post-login: |-
-          ##################################################################################### 
-          #                     You are successfully logged in to: leaf01                     # 
+          #####################################################################################
+          #                     You are successfully logged in to: leaf01                     #
           #####################################################################################
         pre-login: |-
-          ##################################################################################### 
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            # 
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
-          #  For any questions or technical support, visit our community site at:             # 
-          #  https://www.nvidia.com/en-us/support                                             # 
+          #####################################################################################
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+          #  For any questions or technical support, visit our community site at:             #
+          #  https://www.nvidia.com/en-us/support                                             #
           #####################################################################################
       timezone: Etc/UTC
     vrf:
-      BLUE:
-        evpn:
-          enable: on
-          vni:
-            '4002': {}
-        router:
-          bgp:
-            address-family:
-              ipv4-unicast:
-                enable: on
-                redistribute:
-                  connected:
-                    enable: on
-              l2vpn-evpn:
-                enable: on
-            autonomous-system: 65101
-            enable: on
-            router-id: 10.10.10.1
-      RED:
-        evpn:
-          enable: on
-          vni:
-            '4001': {}
-        router:
-          bgp:
-            address-family:
-              ipv4-unicast:
-                enable: on
-                redistribute:
-                  connected:
-                    enable: on
-              l2vpn-evpn:
-                enable: on
-            autonomous-system: 65101
-            enable: on
-            router-id: 10.10.10.1
       default:
         router:
           bgp:
@@ -745,14 +649,6 @@ cumulus@leaf01:mgmt:~$ nv config show
                     enable: on
                 remote-as: external
             router-id: 10.10.10.1
-      mgmt:
-        router:
-          static:
-            0.0.0.0/0:
-              address-family: ipv4-unicast
-              via:
-                192.168.200.1:
-                  type: ipv4-address
     interface:
       bond1-3:
         bond:
@@ -824,49 +720,11 @@ cumulus@leaf01:mgmt:~$ nv config show
         base-interface: peerlink
         type: sub
         vlan: 4094
-      swp1,51-54:
+      swp51-54:
         link:
           state:
             up: {}
         type: swp
-      vlan10:
-        ip:
-          address:
-            10.1.10.2/24: {}
-          vrr:
-            address:
-              10.1.10.1/24: {}
-            mac-address: 00:00:00:00:00:10
-        vlan: 10
-      vlan10,20:
-        ip:
-          vrf: RED
-      vlan10,20,30:
-        ip:
-          vrr:
-            enable: on
-            state:
-              up: {}
-        type: svi
-      vlan20:
-        ip:
-          address:
-            10.1.20.2/24: {}
-          vrr:
-            address:
-              10.1.20.1/24: {}
-            mac-address: 00:00:00:00:00:20
-        vlan: 20
-      vlan30:
-        ip:
-          address:
-            10.1.30.2/24: {}
-          vrf: BLUE
-          vrr:
-            address:
-              10.1.30.1/24: {}
-            mac-address: 00:00:00:00:00:30
-        vlan: 30
 ```
 You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
 ```bash
@@ -887,7 +745,6 @@ nv set nve vxlan enable on
 nv set nve vxlan mlag shared-address 10.0.1.12
 nv set nve vxlan source address 10.10.10.1
 nv set router bgp enable on
-nv set router vrr enable on
 nv set service dns mgmt server 1.1.1.1
 nv set service dns mgmt server 8.8.8.8
 nv set service ntp mgmt server 0.cumulusnetworks.pool.ntp.org iburst on
@@ -895,7 +752,7 @@ nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
 nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
 nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
 nv set service syslog mgmt server 192.168.200.1
-nv set system config snippet snmp-config content 'agentAddress 192.168.200.6@mgmt
+nv set system config snippet snmp-config content 'agentAddress 192.168.200.6/24@mgmt
 agentAddress udp6:[::1]:161
 rocommunity public
 # Cumulus specific
@@ -913,35 +770,18 @@ nv set system config snippet tacacs-config content 'secret=tacacskey
 server=192.168.200.1
 vrf=mgmt'
 nv set system config snippet tacacs-config file /etc/tacplus_servers
-nv set system global anycast-mac 44:38:39:BE:EF:12
 nv set system hostname leaf01
-nv set system message post-login '##################################################################################### 
-#                     You are successfully logged in to: leaf01                     # 
+nv set system message post-login '#####################################################################################
+#                     You are successfully logged in to: leaf01                     #
 #####################################################################################'
-nv set system message pre-login '##################################################################################### 
-#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            # 
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     # 
-#  For any questions or technical support, visit our community site at:             # 
-#  https://www.nvidia.com/en-us/support                                             # 
+nv set system message pre-login '#####################################################################################
+#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     #
+#  For any questions or technical support, visit our community site at:             #
+#  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################'
 nv set system timezone Etc/UTC
-nv set vrf BLUE evpn enable on
-nv set vrf BLUE evpn vni 4002
-nv set vrf BLUE router bgp address-family ipv4-unicast enable on
-nv set vrf BLUE router bgp address-family ipv4-unicast redistribute connected enable on
-nv set vrf BLUE router bgp address-family l2vpn-evpn enable on
-nv set vrf BLUE router bgp autonomous-system 65101
-nv set vrf BLUE router bgp enable on
-nv set vrf BLUE router bgp router-id 10.10.10.1
-nv set vrf RED evpn enable on
-nv set vrf RED evpn vni 4001
-nv set vrf RED router bgp address-family ipv4-unicast enable on
-nv set vrf RED router bgp address-family ipv4-unicast redistribute connected enable on
-nv set vrf RED router bgp address-family l2vpn-evpn enable on
-nv set vrf RED router bgp autonomous-system 65101
-nv set vrf RED router bgp enable on
-nv set vrf RED router bgp router-id 10.10.10.1
 nv set vrf default router bgp address-family ipv4-unicast enable on
 nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on
 nv set vrf default router bgp address-family l2vpn-evpn enable on
@@ -960,8 +800,6 @@ nv set vrf default router bgp neighbor swp54 type unnumbered
 nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
 nv set vrf default router bgp peer-group underlay remote-as external
 nv set vrf default router bgp router-id 10.10.10.1
-nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast
-nv set vrf mgmt router static 0.0.0.0/0 via 192.168.200.1 type ipv4-address
 nv set interface bond1-3 bond lacp-bypass on
 nv set interface bond1-3 bond mlag enable on
 nv set interface bond1-3 bond mode lacp
@@ -991,31 +829,347 @@ nv set interface peerlink type peerlink
 nv set interface peerlink.4094 base-interface peerlink
 nv set interface peerlink.4094 type sub
 nv set interface peerlink.4094 vlan 4094
-nv set interface swp1,51-54 link state up
-nv set interface swp1,51-54 type swp
-nv set interface vlan10 ip address 10.1.10.2/24
-nv set interface vlan10 ip vrr address 10.1.10.1/24
-nv set interface vlan10 ip vrr mac-address 00:00:00:00:00:10
-nv set interface vlan10 vlan 10
-nv set interface vlan10,20 ip vrf RED
-nv set interface vlan10,20,30 ip vrr enable on
-nv set interface vlan10,20,30 ip vrr state up
-nv set interface vlan10,20,30 type svi
-nv set interface vlan20 ip address 10.1.20.2/24
-nv set interface vlan20 ip vrr address 10.1.20.1/24
-nv set interface vlan20 ip vrr mac-address 00:00:00:00:00:20
-nv set interface vlan20 vlan 20
-nv set interface vlan30 ip address 10.1.30.2/24
-nv set interface vlan30 ip vrf BLUE
-nv set interface vlan30 ip vrr address 10.1.30.1/24
-nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
-nv set interface vlan30 vlan 30
+nv set interface swp51-54 link state up
+nv set interface swp51-54 type swp
 ```
-
 Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
 ```bash
 cumulus@leaf01:mgmt:~$ nv config diff applied startup 
 cumulus@leaf01:mgmt:~$ 
+```
+
+Login to `border01`:
+```bash
+ubuntu@oob-mgmt-server:~$ ssh cumulus@border01
+#######################################################################################
+#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                              #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
+#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       #
+#  For any questions or technical support, visit our community site at:               #
+#  https://www.nvidia.com/en-us/support                                               #
+#######################################################################################
+Linux border01 4.19.0-cl-1-amd64 #1 SMP Debian 4.19.237-1+cl5.1.0u1 (2022-05-12) x86_64
+#######################################################################################
+#                     You are successfully logged in to: border01                     #
+#######################################################################################
+Last login: Tue Jun 14 09:47:32 2022 from 192.168.200.1
+cumulus@border01:mgmt:~$
+```
+
+Check switch `applied` configuration (running-config):
+```bash
+cumulus@border01:mgmt:~$ nv config show
+- set:
+    bridge:
+      domain:
+        br_default:
+          type: vlan-aware
+          vlan:
+            '10':
+              vni:
+                '10': {}
+            '20':
+              vni:
+                '20': {}
+            '30':
+              vni:
+                '30': {}
+    evpn:
+      enable: on
+    mlag:
+      backup:
+        10.10.10.64: {}
+      enable: on
+      init-delay: 10
+      mac-address: 44:38:39:BE:EF:FF
+      peer-ip: linklocal
+      priority: 1000
+    nve:
+      vxlan:
+        arp-nd-suppress: on
+        enable: on
+        mlag:
+          shared-address: 10.0.1.255
+        source:
+          address: 10.10.10.63
+    router:
+      bgp:
+        enable: on
+      vrr:
+        enable: on
+    service:
+      dns:
+        mgmt:
+          server:
+            1.1.1.1: {}
+            8.8.8.8: {}
+      ntp:
+        mgmt:
+          server:
+            0.cumulusnetworks.pool.ntp.org:
+              iburst: on
+            1.cumulusnetworks.pool.ntp.org:
+              iburst: on
+            2.cumulusnetworks.pool.ntp.org:
+              iburst: on
+            3.cumulusnetworks.pool.ntp.org:
+              iburst: on
+      syslog:
+        mgmt:
+          server:
+            192.168.200.1: {}
+    system:
+      config:
+        snippet:
+          snmp-config:
+            content: |
+              agentAddress 192.168.200.16/24@mgmt
+              agentAddress udp6:[::1]:161
+              rocommunity public
+              # Cumulus specific
+              view   systemonly  included   .1.3.6.1.4.1.40310.1
+              view   systemonly  included   .1.3.6.1.4.1.40310.2
+              # Memory utilization
+              view   systemonly  included   .1.3.6.1.4.1.2021.4
+              # CPU utilization
+              view   systemonly  included   .1.3.6.1.4.1.2021.11
+            file: /etc/snmp/snmpd.conf
+            services:
+              snmp:
+                action: restart
+                service: snmpd
+          tacacs-config:
+            content: |-
+              secret=tacacskey
+              server=192.168.200.1
+              vrf=mgmt
+            file: /etc/tacplus_servers
+      hostname: border01
+      message:
+        post-login: |-
+          #######################################################################################
+          #                     You are successfully logged in to: border01                     #
+          #######################################################################################
+        pre-login: |-
+          #######################################################################################
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                              #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       #
+          #  For any questions or technical support, visit our community site at:               #
+          #  https://www.nvidia.com/en-us/support                                               #
+          #######################################################################################
+      timezone: Etc/UTC
+    vrf:
+      default:
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65163
+            enable: on
+            neighbor:
+              peerlink.4094:
+                peer-group: underlay
+                type: unnumbered
+              swp51:
+                peer-group: underlay
+                type: unnumbered
+              swp52:
+                peer-group: underlay
+                type: unnumbered
+              swp53:
+                peer-group: underlay
+                type: unnumbered
+              swp54:
+                peer-group: underlay
+                type: unnumbered
+            peer-group:
+              underlay:
+                address-family:
+                  l2vpn-evpn:
+                    enable: on
+                remote-as: external
+            router-id: 10.10.10.63
+    interface:
+      eth0:
+        ip:
+          address:
+            192.168.200.16/24: {}
+          vrf: mgmt
+        type: eth
+      lo:
+        ip:
+          address:
+            10.10.10.63/32: {}
+        type: loopback
+      peerlink:
+        bond:
+          member:
+            swp49: {}
+            swp50: {}
+        bridge:
+          domain:
+            br_default: {}
+        type: peerlink
+      peerlink.4094:
+        base-interface: peerlink
+        type: sub
+        vlan: 4094
+      swp1-4,51-54:
+        link:
+          state:
+            up: {}
+        type: swp
+      vlan10:
+        ip:
+          address:
+            10.1.10.3/24: {}
+          vrr:
+            address:
+              10.1.10.1/24: {}
+            mac-address: 00:00:00:00:00:10
+        vlan: 10
+      vlan10,20,30:
+        ip:
+          vrr:
+            enable: on
+            state:
+              up: {}
+        type: svi
+      vlan20:
+        ip:
+          address:
+            10.1.20.3/24: {}
+          vrr:
+            address:
+              10.1.20.1/24: {}
+            mac-address: 00:00:00:00:00:20
+        vlan: 20
+      vlan30:
+        ip:
+          address:
+            10.1.30.3/24: {}
+          vrr:
+            address:
+              10.1.30.1/24: {}
+            mac-address: 00:00:00:00:00:30
+        vlan: 30
+```
+You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
+```bash
+cumulus@border01:mgmt:~$ nv config show -o commands
+nv set bridge domain br_default type vlan-aware
+nv set bridge domain br_default vlan 10 vni 10
+nv set bridge domain br_default vlan 20 vni 20
+nv set bridge domain br_default vlan 30 vni 30
+nv set evpn enable on
+nv set mlag backup 10.10.10.64
+nv set mlag enable on
+nv set mlag init-delay 10
+nv set mlag mac-address 44:38:39:BE:EF:FF
+nv set mlag peer-ip linklocal
+nv set mlag priority 1000
+nv set nve vxlan arp-nd-suppress on
+nv set nve vxlan enable on
+nv set nve vxlan mlag shared-address 10.0.1.255
+nv set nve vxlan source address 10.10.10.63
+nv set router bgp enable on
+nv set router vrr enable on
+nv set service dns mgmt server 1.1.1.1
+nv set service dns mgmt server 8.8.8.8
+nv set service ntp mgmt server 0.cumulusnetworks.pool.ntp.org iburst on
+nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
+nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
+nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
+nv set service syslog mgmt server 192.168.200.1
+nv set system config snippet snmp-config content 'agentAddress 192.168.200.16/24@mgmt
+agentAddress udp6:[::1]:161
+rocommunity public
+# Cumulus specific
+view   systemonly  included   .1.3.6.1.4.1.40310.1
+view   systemonly  included   .1.3.6.1.4.1.40310.2
+# Memory utilization
+view   systemonly  included   .1.3.6.1.4.1.2021.4
+# CPU utilization
+view   systemonly  included   .1.3.6.1.4.1.2021.11
+'
+nv set system config snippet snmp-config file /etc/snmp/snmpd.conf
+nv set system config snippet snmp-config services snmp action restart
+nv set system config snippet snmp-config services snmp service snmpd
+nv set system config snippet tacacs-config content 'secret=tacacskey
+server=192.168.200.1
+vrf=mgmt'
+nv set system config snippet tacacs-config file /etc/tacplus_servers
+nv set system hostname border01
+nv set system message post-login '#######################################################################################
+#                     You are successfully logged in to: border01                     #
+#######################################################################################'
+nv set system message pre-login '#######################################################################################
+#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                              #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
+#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.       #
+#  For any questions or technical support, visit our community site at:               #
+#  https://www.nvidia.com/en-us/support                                               #
+#######################################################################################'
+nv set system timezone Etc/UTC
+nv set vrf default router bgp address-family ipv4-unicast enable on
+nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on
+nv set vrf default router bgp address-family l2vpn-evpn enable on
+nv set vrf default router bgp autonomous-system 65163
+nv set vrf default router bgp enable on
+nv set vrf default router bgp neighbor peerlink.4094 peer-group underlay
+nv set vrf default router bgp neighbor peerlink.4094 type unnumbered
+nv set vrf default router bgp neighbor swp51 peer-group underlay
+nv set vrf default router bgp neighbor swp51 type unnumbered
+nv set vrf default router bgp neighbor swp52 peer-group underlay
+nv set vrf default router bgp neighbor swp52 type unnumbered
+nv set vrf default router bgp neighbor swp53 peer-group underlay
+nv set vrf default router bgp neighbor swp53 type unnumbered
+nv set vrf default router bgp neighbor swp54 peer-group underlay
+nv set vrf default router bgp neighbor swp54 type unnumbered
+nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
+nv set vrf default router bgp peer-group underlay remote-as external
+nv set vrf default router bgp router-id 10.10.10.63
+nv set interface eth0 ip address 192.168.200.16/24
+nv set interface eth0 ip vrf mgmt
+nv set interface eth0 type eth
+nv set interface lo ip address 10.10.10.63/32
+nv set interface lo type loopback
+nv set interface peerlink bond member swp49
+nv set interface peerlink bond member swp50
+nv set interface peerlink bridge domain br_default
+nv set interface peerlink type peerlink
+nv set interface peerlink.4094 base-interface peerlink
+nv set interface peerlink.4094 type sub
+nv set interface peerlink.4094 vlan 4094
+nv set interface swp1-4,51-54 link state up
+nv set interface swp1-4,51-54 type swp
+nv set interface vlan10 ip address 10.1.10.3/24
+nv set interface vlan10 ip vrr address 10.1.10.1/24
+nv set interface vlan10 ip vrr mac-address 00:00:00:00:00:10
+nv set interface vlan10 vlan 10
+nv set interface vlan10,20,30 ip vrr enable on
+nv set interface vlan10,20,30 ip vrr state up
+nv set interface vlan10,20,30 type svi
+nv set interface vlan20 ip address 10.1.20.3/24
+nv set interface vlan20 ip vrr address 10.1.20.1/24
+nv set interface vlan20 ip vrr mac-address 00:00:00:00:00:20
+nv set interface vlan20 vlan 20
+nv set interface vlan30 ip address 10.1.30.3/24
+nv set interface vlan30 ip vrr address 10.1.30.1/24
+nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
+nv set interface vlan30 vlan 30
+```
+Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
+```bash
+cumulus@border01:mgmt:~$ nv config diff applied startup
+cumulus@border01:mgmt:~$ 
 ```
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 

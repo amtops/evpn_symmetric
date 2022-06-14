@@ -1,5 +1,13 @@
     evpn:
-        enable: on
+      enable: on
+{% for address_family in bgp.address_family|default() %}
+{% if address_family.name == "l2vpn_evpn" %}
+{% if address_family.advertise_default_gw|default(False) %}
+      route-advertise:
+        default-gateway: on
+{% endif %}
+{% endif %}
+{% endfor %}
     router:
       bgp:
         enable: on
