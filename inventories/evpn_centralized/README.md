@@ -491,7 +491,9 @@ rtt min/avg/max/mdev = 1.759/2.636/3.523/0.722 ms
 
 Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.
 
-In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` and `border01` as referance (regular leaf switches don't have SVI as the border leaves). 
+In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01`. As the border leaves are the default gateway VTEPs, they will host the SVI (and VRR) as subnets gateway which are advertised using the `nv set evpn route-advertise default-gateway on` command. 
+
+**Note:** Only the unique configuration related to the border leaf will be shown on `border01` as referance.
 
 Login to `leaf01`:
 ```bash
@@ -726,6 +728,53 @@ cumulus@leaf01:mgmt:~$ nv config show
             up: {}
         type: swp
 ```
+Border leaf extra configuration:
+```bash
+cumulus@border01:mgmt:~$ nv config show
+- set:
+...
+...
+    evpn:
+      enable: on
+      route-advertise:
+        default-gateway: on
+...
+...
+      vlan10:
+        ip:
+          address:
+            10.1.10.3/24: {}
+          vrr:
+            address:
+              10.1.10.1/24: {}
+            mac-address: 00:00:00:00:00:10
+        vlan: 10
+      vlan10,20,30:
+        ip:
+          vrr:
+            enable: on
+            state:
+              up: {}
+        type: svi
+      vlan20:
+        ip:
+          address:
+            10.1.20.3/24: {}
+          vrr:
+            address:
+              10.1.20.1/24: {}
+            mac-address: 00:00:00:00:00:20
+        vlan: 20
+      vlan30:
+        ip:
+          address:
+            10.1.30.3/24: {}
+          vrr:
+            address:
+              10.1.30.1/24: {}
+            mac-address: 00:00:00:00:00:30
+        vlan: 30
+```
 You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show -o commands
@@ -832,324 +881,14 @@ nv set interface peerlink.4094 vlan 4094
 nv set interface swp51-54 link state up
 nv set interface swp51-54 type swp
 ```
-Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
-```bash
-cumulus@leaf01:mgmt:~$ nv config diff applied startup 
-cumulus@leaf01:mgmt:~$ 
-```
 
-Login to `border01`:
-```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@border01
-#######################################################################################
-#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                              #
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
-#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       #
-#  For any questions or technical support, visit our community site at:               #
-#  https://www.nvidia.com/en-us/support                                               #
-#######################################################################################
-Linux border01 4.19.0-cl-1-amd64 #1 SMP Debian 4.19.237-1+cl5.1.0u1 (2022-05-12) x86_64
-#######################################################################################
-#                     You are successfully logged in to: border01                     #
-#######################################################################################
-Last login: Tue Jun 14 09:47:32 2022 from 192.168.200.1
-cumulus@border01:mgmt:~$
-```
-
-Check switch `applied` configuration (running-config):
-```bash
-cumulus@border01:mgmt:~$ nv config show
-- set:
-    bridge:
-      domain:
-        br_default:
-          type: vlan-aware
-          vlan:
-            '10':
-              vni:
-                '10': {}
-            '20':
-              vni:
-                '20': {}
-            '30':
-              vni:
-                '30': {}
-    evpn:
-      enable: on
-    mlag:
-      backup:
-        10.10.10.64: {}
-      enable: on
-      init-delay: 10
-      mac-address: 44:38:39:BE:EF:FF
-      peer-ip: linklocal
-      priority: 1000
-    nve:
-      vxlan:
-        arp-nd-suppress: on
-        enable: on
-        mlag:
-          shared-address: 10.0.1.255
-        source:
-          address: 10.10.10.63
-    router:
-      bgp:
-        enable: on
-      vrr:
-        enable: on
-    service:
-      dns:
-        mgmt:
-          server:
-            1.1.1.1: {}
-            8.8.8.8: {}
-      ntp:
-        mgmt:
-          server:
-            0.cumulusnetworks.pool.ntp.org:
-              iburst: on
-            1.cumulusnetworks.pool.ntp.org:
-              iburst: on
-            2.cumulusnetworks.pool.ntp.org:
-              iburst: on
-            3.cumulusnetworks.pool.ntp.org:
-              iburst: on
-      syslog:
-        mgmt:
-          server:
-            192.168.200.1: {}
-    system:
-      config:
-        snippet:
-          snmp-config:
-            content: |
-              agentAddress 192.168.200.16/24@mgmt
-              agentAddress udp6:[::1]:161
-              rocommunity public
-              # Cumulus specific
-              view   systemonly  included   .1.3.6.1.4.1.40310.1
-              view   systemonly  included   .1.3.6.1.4.1.40310.2
-              # Memory utilization
-              view   systemonly  included   .1.3.6.1.4.1.2021.4
-              # CPU utilization
-              view   systemonly  included   .1.3.6.1.4.1.2021.11
-            file: /etc/snmp/snmpd.conf
-            services:
-              snmp:
-                action: restart
-                service: snmpd
-          tacacs-config:
-            content: |-
-              secret=tacacskey
-              server=192.168.200.1
-              vrf=mgmt
-            file: /etc/tacplus_servers
-      hostname: border01
-      message:
-        post-login: |-
-          #######################################################################################
-          #                     You are successfully logged in to: border01                     #
-          #######################################################################################
-        pre-login: |-
-          #######################################################################################
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                              #
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
-          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       #
-          #  For any questions or technical support, visit our community site at:               #
-          #  https://www.nvidia.com/en-us/support                                               #
-          #######################################################################################
-      timezone: Etc/UTC
-    vrf:
-      default:
-        router:
-          bgp:
-            address-family:
-              ipv4-unicast:
-                enable: on
-                redistribute:
-                  connected:
-                    enable: on
-              l2vpn-evpn:
-                enable: on
-            autonomous-system: 65163
-            enable: on
-            neighbor:
-              peerlink.4094:
-                peer-group: underlay
-                type: unnumbered
-              swp51:
-                peer-group: underlay
-                type: unnumbered
-              swp52:
-                peer-group: underlay
-                type: unnumbered
-              swp53:
-                peer-group: underlay
-                type: unnumbered
-              swp54:
-                peer-group: underlay
-                type: unnumbered
-            peer-group:
-              underlay:
-                address-family:
-                  l2vpn-evpn:
-                    enable: on
-                remote-as: external
-            router-id: 10.10.10.63
-    interface:
-      eth0:
-        ip:
-          address:
-            192.168.200.16/24: {}
-          vrf: mgmt
-        type: eth
-      lo:
-        ip:
-          address:
-            10.10.10.63/32: {}
-        type: loopback
-      peerlink:
-        bond:
-          member:
-            swp49: {}
-            swp50: {}
-        bridge:
-          domain:
-            br_default: {}
-        type: peerlink
-      peerlink.4094:
-        base-interface: peerlink
-        type: sub
-        vlan: 4094
-      swp1-4,51-54:
-        link:
-          state:
-            up: {}
-        type: swp
-      vlan10:
-        ip:
-          address:
-            10.1.10.3/24: {}
-          vrr:
-            address:
-              10.1.10.1/24: {}
-            mac-address: 00:00:00:00:00:10
-        vlan: 10
-      vlan10,20,30:
-        ip:
-          vrr:
-            enable: on
-            state:
-              up: {}
-        type: svi
-      vlan20:
-        ip:
-          address:
-            10.1.20.3/24: {}
-          vrr:
-            address:
-              10.1.20.1/24: {}
-            mac-address: 00:00:00:00:00:20
-        vlan: 20
-      vlan30:
-        ip:
-          address:
-            10.1.30.3/24: {}
-          vrr:
-            address:
-              10.1.30.1/24: {}
-            mac-address: 00:00:00:00:00:30
-        vlan: 30
-```
-You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
 ```bash
 cumulus@border01:mgmt:~$ nv config show -o commands
-nv set bridge domain br_default type vlan-aware
-nv set bridge domain br_default vlan 10 vni 10
-nv set bridge domain br_default vlan 20 vni 20
-nv set bridge domain br_default vlan 30 vni 30
-nv set evpn enable on
-nv set mlag backup 10.10.10.64
-nv set mlag enable on
-nv set mlag init-delay 10
-nv set mlag mac-address 44:38:39:BE:EF:FF
-nv set mlag peer-ip linklocal
-nv set mlag priority 1000
-nv set nve vxlan arp-nd-suppress on
-nv set nve vxlan enable on
-nv set nve vxlan mlag shared-address 10.0.1.255
-nv set nve vxlan source address 10.10.10.63
-nv set router bgp enable on
-nv set router vrr enable on
-nv set service dns mgmt server 1.1.1.1
-nv set service dns mgmt server 8.8.8.8
-nv set service ntp mgmt server 0.cumulusnetworks.pool.ntp.org iburst on
-nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
-nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
-nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
-nv set service syslog mgmt server 192.168.200.1
-nv set system config snippet snmp-config content 'agentAddress 192.168.200.16/24@mgmt
-agentAddress udp6:[::1]:161
-rocommunity public
-# Cumulus specific
-view   systemonly  included   .1.3.6.1.4.1.40310.1
-view   systemonly  included   .1.3.6.1.4.1.40310.2
-# Memory utilization
-view   systemonly  included   .1.3.6.1.4.1.2021.4
-# CPU utilization
-view   systemonly  included   .1.3.6.1.4.1.2021.11
-'
-nv set system config snippet snmp-config file /etc/snmp/snmpd.conf
-nv set system config snippet snmp-config services snmp action restart
-nv set system config snippet snmp-config services snmp service snmpd
-nv set system config snippet tacacs-config content 'secret=tacacskey
-server=192.168.200.1
-vrf=mgmt'
-nv set system config snippet tacacs-config file /etc/tacplus_servers
-nv set system hostname border01
-nv set system message post-login '#######################################################################################
-#                     You are successfully logged in to: border01                     #
-#######################################################################################'
-nv set system message pre-login '#######################################################################################
-#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                              #
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
-#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.       #
-#  For any questions or technical support, visit our community site at:               #
-#  https://www.nvidia.com/en-us/support                                               #
-#######################################################################################'
-nv set system timezone Etc/UTC
-nv set vrf default router bgp address-family ipv4-unicast enable on
-nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on
-nv set vrf default router bgp address-family l2vpn-evpn enable on
-nv set vrf default router bgp autonomous-system 65163
-nv set vrf default router bgp enable on
-nv set vrf default router bgp neighbor peerlink.4094 peer-group underlay
-nv set vrf default router bgp neighbor peerlink.4094 type unnumbered
-nv set vrf default router bgp neighbor swp51 peer-group underlay
-nv set vrf default router bgp neighbor swp51 type unnumbered
-nv set vrf default router bgp neighbor swp52 peer-group underlay
-nv set vrf default router bgp neighbor swp52 type unnumbered
-nv set vrf default router bgp neighbor swp53 peer-group underlay
-nv set vrf default router bgp neighbor swp53 type unnumbered
-nv set vrf default router bgp neighbor swp54 peer-group underlay
-nv set vrf default router bgp neighbor swp54 type unnumbered
-nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
-nv set vrf default router bgp peer-group underlay remote-as external
-nv set vrf default router bgp router-id 10.10.10.63
-nv set interface eth0 ip address 192.168.200.16/24
-nv set interface eth0 ip vrf mgmt
-nv set interface eth0 type eth
-nv set interface lo ip address 10.10.10.63/32
-nv set interface lo type loopback
-nv set interface peerlink bond member swp49
-nv set interface peerlink bond member swp50
-nv set interface peerlink bridge domain br_default
-nv set interface peerlink type peerlink
-nv set interface peerlink.4094 base-interface peerlink
-nv set interface peerlink.4094 type sub
-nv set interface peerlink.4094 vlan 4094
-nv set interface swp1-4,51-54 link state up
-nv set interface swp1-4,51-54 type swp
+...
+...
+nv set evpn route-advertise default-gateway on
+...
+...
 nv set interface vlan10 ip address 10.1.10.3/24
 nv set interface vlan10 ip vrr address 10.1.10.1/24
 nv set interface vlan10 ip vrr mac-address 00:00:00:00:00:10
@@ -1168,9 +907,10 @@ nv set interface vlan30 vlan 30
 ```
 Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
 ```bash
-cumulus@border01:mgmt:~$ nv config diff applied startup
-cumulus@border01:mgmt:~$ 
+cumulus@leaf01:mgmt:~$ nv config diff applied startup 
+cumulus@leaf01:mgmt:~$ 
 ```
+
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
 **Note:** NVUE is a declerative CLI which allows you to handle switch configuration as a regular Git repository. It uses Git based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
@@ -1179,7 +919,7 @@ To view the startup-configuration, you can print the `startup.yaml` file by `cat
 
 Verify bridge `br_default` is configured correctly:
 ```bash
-cumulus@leaf01:mgmt:~$ nv show bridge domain br_default 
+cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
                  operational  applied     description
 ---------------  -----------  ----------  ----------------------------------------------------------------------
 encap            802.1Q       802.1Q      Interfaces added to this domain will, by default, use this encapsul...
@@ -1198,14 +938,23 @@ stp
 [vlan]           10           10          Set of vlans in the bridge domain.  Only applicable when the domain...
 [vlan]           20           20
 [vlan]           30           30
-[vlan]           4024
-[vlan]           4036
 [mdb]                                     Set of mdb entries in the bridge domain
+[router-port]                             Set of multicast router ports
+```
+
+```bash
+cumulus@border01:mgmt:~$ nv show bridge domain br_default
+                 operational  applied     description
+---------------  -----------  ----------  ----------------------------------------------------------------------
+encap            802.1Q       802.1Q      Interfaces added to this domain will, by default, use this encapsul...
+mac-address                   auto        Override global mac address
+...
+...
 [router-port]    1                        Set of multicast router ports
 ```
 Verify MLAG operational state:
 ```bash
-cumulus@leaf01:mgmt:~$ nv show mlag 
+cumulus@leaf01:mgmt:~$ nv show mlag
                 operational             applied            description
 --------------  ----------------------  -----------------  ------------------------------------------------------
 enable                                  on                 Turn the feature 'on' or 'off'.  The default is 'off'.
@@ -1223,16 +972,16 @@ local-role      primary                                    Mlag Local Role
 peer-alive      True                                       Mlag Peer Alive Status
 peer-id         44:38:39:00:00:02                          Mlag Peer Unique Id
 peer-interface  peerlink.4094                              Mlag Peerlink Interface
-peer-priority   32768                                      Mlag Peer Priority
+peer-priority   1000                                       Mlag Peer Priority
 peer-role       secondary                                  Mlag Peer Role
 ```
-
+```
 Verify MLAG interfaces state:
 ```bash
 cumulus@leaf01:mgmt:~$ net show clag
 The peer is alive
      Our Priority, ID, and Role: 1000 44:38:39:00:00:01 primary
-    Peer Priority, ID, and Role: 32768 44:38:39:00:00:02 secondary
+    Peer Priority, ID, and Role: 1000 44:38:39:00:00:02 secondary
           Peer Interface and IP: peerlink.4094 fe80::4638:39ff:fe00:2 (linklocal)
                VxLAN Anycast IP: 10.0.1.12
                       Backup IP: 10.10.10.2 (active)
@@ -1246,6 +995,17 @@ Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Dow
            bond3   bond3              3         -                      -
          vxlan48   vxlan48            -         -                      -
 ```
+
+```bash
+cumulus@border01:mgmt:~$ net show clag
+...
+...
+CLAG Interfaces
+Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Down Reason
+----------------   ----------------   -------   --------------------   -----------------
+         vxlan48   vxlan48            -         -                      -
+```
+
 Verify that no configuration conflicts exist between the two MLAG peers:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show mlag consistency-checker global
@@ -1267,42 +1027,52 @@ Parameter                LocalValue              PeerValue               Conflic
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show interface --view=mlag-cc
-Interface  Conflict  LocalValue              Parameter         PeerValue
----------  --------  ----------------------  ----------------  ----------------------
-+ bond1    -         yes                     bridge-learning   yes
-  bond1    -         1                       clag-id           1
-  bond1    -         44:38:39:be:ef:aa       lacp-actor-mac    44:38:39:be:ef:aa
-  bond1    -         44:38:39:00:00:2d       lacp-partner-mac  44:38:39:00:00:2d
-  bond1    -         br_default              master            NOT-SYNCED
-  bond1    -         9000                    mtu               9000
-  bond1    -         10                      native-vlan       10
-  bond1    -         10                      vlan-id           10
-+ bond2    -         yes                     bridge-learning   yes
-  bond2    -         2                       clag-id           2
-  bond2    -         44:38:39:be:ef:aa       lacp-actor-mac    44:38:39:be:ef:aa
-  bond2    -         44:38:39:00:00:2b       lacp-partner-mac  44:38:39:00:00:2b
-  bond2    -         br_default              master            NOT-SYNCED
-  bond2    -         9000                    mtu               9000
-  bond2    -         20                      native-vlan       20
-  bond2    -         20                      vlan-id           20
-+ bond3    -         yes                     bridge-learning   yes
-  bond3    -         3                       clag-id           3
-  bond3    -         44:38:39:be:ef:aa       lacp-actor-mac    44:38:39:be:ef:aa
-  bond3    -         44:38:39:00:00:33       lacp-partner-mac  44:38:39:00:00:33
-  bond3    -         br_default              master            NOT-SYNCED
-  bond3    -         9000                    mtu               9000
-  bond3    -         30                      native-vlan       30
-  bond3    -         30                      vlan-id           30
-+ vxlan48  -         br_default              master            NOT-SYNCED
-  vxlan48  -         10, 20, 30, 4024, 4036  vlan              10, 20, 30, 4024, 4036
-  vxlan48  -         10, 20, 30, 4001->4002  vni               10, 20, 30, 4001->4002
-  vxlan48  -         vxlan48                 vxlan-intf        vxlan48
+Interface  Conflict  LocalValue         Parameter         PeerValue
+---------  --------  -----------------  ----------------  -----------------
++ bond1    -         yes                bridge-learning   yes
+  bond1    -         1                  clag-id           1
+  bond1    -         44:38:39:be:ef:aa  lacp-actor-mac    44:38:39:be:ef:aa
+  bond1    -         44:38:39:00:00:2d  lacp-partner-mac  44:38:39:00:00:2d
+  bond1    -         br_default         master            NOT-SYNCED
+  bond1    -         9000               mtu               9000
+  bond1    -         10                 native-vlan       10
+  bond1    -         10                 vlan-id           10
++ bond2    -         yes                bridge-learning   yes
+  bond2    -         2                  clag-id           2
+  bond2    -         44:38:39:be:ef:aa  lacp-actor-mac    44:38:39:be:ef:aa
+  bond2    -         44:38:39:00:00:2b  lacp-partner-mac  44:38:39:00:00:2b
+  bond2    -         br_default         master            NOT-SYNCED
+  bond2    -         9000               mtu               9000
+  bond2    -         20                 native-vlan       20
+  bond2    -         20                 vlan-id           20
++ bond3    -         yes                bridge-learning   yes
+  bond3    -         3                  clag-id           3
+  bond3    -         44:38:39:be:ef:aa  lacp-actor-mac    44:38:39:be:ef:aa
+  bond3    -         44:38:39:00:00:33  lacp-partner-mac  44:38:39:00:00:33
+  bond3    -         br_default         master            NOT-SYNCED
+  bond3    -         9000               mtu               9000
+  bond3    -         30                 native-vlan       30
+  bond3    -         30                 vlan-id           30
++ vxlan48  -         br_default         master            NOT-SYNCED
+  vxlan48  -         10, 20, 30         vlan              10, 20, 30
+  vxlan48  -         10, 20, 30         vni               10, 20, 30
+  vxlan48  -         vxlan48            vxlan-intf        vxlan48
+```
+
+```bash
+cumulus@border01:mgmt:~$ nv show interface --view=mlag-cc
+Interface  Conflict  LocalValue  Parameter   PeerValue
+---------  --------  ----------  ----------  ----------
++ vxlan48  -         br_default  master      NOT-SYNCED
+  vxlan48  -         10, 20, 30  vlan        10, 20, 30
+  vxlan48  -         10, 20, 30  vni         10, 20, 30
+  vxlan48  -         vxlan48     vxlan-intf  vxlan48
 ```
 On any MLAG configuration change, Cumulus Linux automatically validates the corresponding parameters on both MLAG peers and takes action based on the type of conflict it sees. For every conflict, the `/var/log/clagd.log` file records a log message. For more infomration about MLAG consistency-checker and other MLAG validations, check out the [MLAG Troubleshooting](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/#troubleshooting) section in Cumulus Linux documentation.
 
 Verify NVE interface (VTEP) state and configuration:
 ```bash
-cumulus@leaf01:mgmt:~$ nv show nve vxlan 
+cumulus@leaf01:mgmt:~$ nv show nve vxlan
                           operational  applied     description
 ------------------------  -----------  ----------  ----------------------------------------------------------------------
 enable                    on           on          Turn the feature 'on' or 'off'.  The default is 'off'.
@@ -1325,47 +1095,51 @@ cumulus@leaf01:mgmt:~$ net show bgp summary
 show bgp ipv4 unicast summary
 =============================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 21
-RIB entries 25, using 5000 bytes of memory
+BGP table version 18
+RIB entries 31, using 6200 bytes of memory
 Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       391       398        0    0    0 00:00:15           12       13
-spine01(swp51)        4      65100       416       412        0    0    0 00:00:15            9       13
-spine02(swp52)        4      65100       443       410        0    0    0 00:00:15            9       13
-spine03(swp53)        4      65100       444       410        0    0    0 00:00:14            9       13
-spine04(swp54)        4      65100       446       417        0    0    0 00:00:13            9       13
+leaf02(peerlink.4094) 4      65102      6055      6049        0    0    0 04:57:55           15       16
+spine01(swp51)        4      65100      6056      6055        0    0    0 04:57:59           11       16
+spine02(swp52)        4      65100      6056      6055        0    0    0 04:57:59           11       16
+spine03(swp53)        4      65100      6056      6054        0    0    0 04:57:58           11       16
+spine04(swp54)        4      65100      6056      6055        0    0    0 04:57:59           11       16
 
 Total number of neighbors 5
-...
-...
+
+
+show bgp ipv6 unicast summary
+=============================
+% No BGP neighbors found
+
+
 show bgp l2vpn evpn summary
 ===========================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
 BGP table version 0
-RIB entries 23, using 4600 bytes of memory
+RIB entries 35, using 7000 bytes of memory
 Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       391       398        0    0    0 00:00:15           42       64
-spine01(swp51)        4      65100       416       412        0    0    0 00:00:15           42       64
-spine02(swp52)        4      65100       443       410        0    0    0 00:00:15           42       64
-spine03(swp53)        4      65100       444       410        0    0    0 00:00:14           42       64
-spine04(swp54)        4      65100       446       417        0    0    0 00:00:13           42       64
+leaf02(peerlink.4094) 4      65102      6055      6049        0    0    0 04:57:55           60       72
+spine01(swp51)        4      65100      6056      6055        0    0    0 04:57:59           60       72
+spine02(swp52)        4      65100      6056      6055        0    0    0 04:57:59           60       72
+spine03(swp53)        4      65100      6056      6054        0    0    0 04:57:58           60       72
+spine04(swp54)        4      65100      6056      6055        0    0    0 04:57:59           60       72
 
 Total number of neighbors 5
 ```
+
 Verify EVPN VNI entries:
 ```bash
 cumulus@leaf01:mgmt:~$ net show evpn vni
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               8        4        1               RED
-30         L2   vxlan48               8        4        1               BLUE
-20         L2   vxlan48               9        4        1               RED
-4001       L3   vxlan48               1        1        n/a             RED
-4002       L3   vxlan48               1        1        n/a             BLUE
+10         L2   vxlan48               9        6        2               default
+30         L2   vxlan48               9        6        2               default
+20         L2   vxlan48               9        6        2               default
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn vni
@@ -1374,114 +1148,190 @@ Advertise SVI Macip: Disabled
 Advertise All VNI flag: Enabled
 BUM flooding: Head-end replication
 Number of L2 VNIs: 3
-Number of L3 VNIs: 2
+Number of L3 VNIs: 0
 Flags: * - Kernel
-  VNI        Type RD                    Import RT                 Export RT                 Tenant VRF
-* 20         L2   10.10.10.1:4          65101:20                  65101:20                 RED
-* 30         L2   10.10.10.1:5          65101:30                  65101:30                 BLUE
-* 10         L2   10.10.10.1:6          65101:10                  65101:10                 RED
-* 4001       L3   10.10.10.1:2          65101:4001                65101:4001               RED
-* 4002       L3   10.10.10.1:3          65101:4002                65101:4002               BLUE
+  VNI        Type RD                    Import RT                 Export RT                 Tenant VRF               
+* 20         L2   10.10.10.1:2          65101:20                  65101:20                 default                   
+* 30         L2   10.10.10.1:3          65101:30                  65101:30                 default                   
+* 10         L2   10.10.10.1:4          65101:10                  65101:10                 default
+```
+```bash
+cumulus@border01:mgmt:~$ net show bgp evpn vni
+Advertise Gateway Macip: Enabled
+...
+...
 ```
 
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
-      age  bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
-----  ---  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
-+ 0   117  br_default                 bond1       466          44:38:39:00:00:2d           10
-+ 1   11   br_default                 bond1       699          46:38:39:00:00:2f           10
-+ 10  11   br_default                 bond3       700          46:38:39:00:00:31           30
-+ 11  101  br_default                 bond3       722          46:38:39:00:00:33           30
-+ 12  923  br_default     permanent   bond3       923          44:38:39:00:00:32
-+ 13  240  br_default                 vxlan48     240          46:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
-+ 14  240  br_default                 vxlan48     240          46:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
-+ 15  240  br_default                 vxlan48     240          44:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
-+ 16  240  br_default                 vxlan48     240          44:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
-+ 17  240  br_default                 vxlan48     240          46:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
-+ 18  240  br_default                 vxlan48     240          46:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
-+ 19  240  br_default                 vxlan48     240          44:38:39:be:ef:34           4036  None  remote-dst: 10.0.1.34
-+ 2   101  br_default                 bond1       721          46:38:39:00:00:2d           10
-+ 20  240  br_default                 vxlan48     240          44:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
-+ 21  240  br_default                 vxlan48     240          44:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
-+ 22  240  br_default                 vxlan48     240          46:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
-+ 23  240  br_default                 vxlan48     240          46:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
-+ 24  240  br_default                 vxlan48     240          44:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
-+ 25  240  br_default                 vxlan48     240          44:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
-+ 26  923  br_default     permanent   vxlan48     923          9a:d5:f5:b2:6b:1d                 None
-+ 27  240                 permanent   vxlan48     240          00:00:00:00:00:00  30             None  remote-dst: 10.0.1.34
-+ 28  915  br_default     static      peerlink    16           44:38:39:00:00:0a           30
-+ 29  923  br_default     permanent   peerlink    923          44:38:39:00:00:01
-+ 3   923  br_default     permanent   bond1       923          44:38:39:00:00:30
-+ 30                      permanent   br_default               00:00:00:00:00:10
-+ 31                      permanent   br_default               00:00:00:00:00:20
-+ 32                      permanent   br_default               44:38:39:be:ef:12
-+ 33                      permanent   br_default               00:00:00:00:00:30
-+ 34  921  br_default     permanent   br_default  921          44:38:39:00:00:0a           4036
-+ 4   11   br_default                 bond2       698          46:38:39:00:00:29           20
-+ 5   101  br_default                 bond2       720          46:38:39:00:00:2b           20
-+ 6   91   br_default                 bond2       723          44:38:39:00:00:2b           20
-+ 7   723  br_default                 bond2       723          44:38:39:00:00:29           20
-+ 8   923  br_default     permanent   bond2       923          44:38:39:00:00:2a
-+ 9   5    br_default                 bond3       404          44:38:39:00:00:33           30
+      age    bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
+----  -----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ----------------------
++ 0   18239  br_default     permanent   peerlink    18239        44:38:39:00:00:01
++ 1   6      br_default                 bond3       18101        46:38:39:00:00:33           30
++ 10  7759   br_default     static      vxlan48     376          00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
++ 11  7759   br_default     static      vxlan48     376          00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
++ 12  18100  br_default                 vxlan48     18100        46:38:39:00:00:37           10    None  remote-dst:  10.0.1.34
++ 13  18100  br_default                 vxlan48     18100        46:38:39:00:00:3b           20    None  remote-dst:  10.0.1.34
++ 14  18100  br_default                 vxlan48     18100        46:38:39:00:00:3f           30    None  remote-dst:  10.0.1.34
++ 15  18107  br_default                 vxlan48     18107        46:38:39:00:00:39           20    None  remote-dst:  10.0.1.34
++ 16  18107  br_default                 vxlan48     18107        46:38:39:00:00:35           10    None  remote-dst:  10.0.1.34
++ 17  18107  br_default                 vxlan48     18107        46:38:39:00:00:3d           30    None  remote-dst:  10.0.1.34
++ 18  18114  br_default                 vxlan48     18114        44:38:39:00:00:3b           20    None  remote-dst:  10.0.1.34
++ 19  18114  br_default                 vxlan48     18114        44:38:39:00:00:37           10    None  remote-dst:  10.0.1.34
++ 2   14     br_default                 bond3       18108        46:38:39:00:00:31           30
++ 20  18114  br_default                 vxlan48     18114        44:38:39:00:00:3f           30    None  remote-dst:  10.0.1.34
++ 21  18220  br_default                 vxlan48     111          44:38:39:00:00:8f           10    None  remote-dst: 10.0.1.255
++ 22  18223  br_default     static      vxlan48     18223        44:38:39:00:00:91           10    None  remote-dst: 10.0.1.255
++ 23  18239  br_default     permanent   vxlan48     18239        3e:23:2f:85:0a:76                 None
++ 24  18228                 permanent   vxlan48     3168         00:00:00:00:00:00  10             None  remote-dst: 10.0.1.255
+  24                                                                                                     remote-dst:  10.0.1.34
++ 25  6      br_default                 bond1       18101        46:38:39:00:00:2d           10
++ 26  14     br_default                 bond1       18108        46:38:39:00:00:2f           10
++ 27  111    br_default                 bond1       114          44:38:39:00:00:2d           10
++ 28  18239  br_default     permanent   bond1       18239        44:38:39:00:00:30
++ 29  18238  br_default     permanent   br_default  18238        44:38:39:00:00:7a
++ 3   128    br_default                 bond3       131          44:38:39:00:00:33           30
++ 4   18239  br_default     permanent   bond3       18239        44:38:39:00:00:32
++ 5   6      br_default                 bond2       18101        46:38:39:00:00:2b           20
++ 6   14     br_default                 bond2       18108        46:38:39:00:00:29           20
++ 7   6      br_default                 bond2       164          44:38:39:00:00:2b           20
++ 8   18239  br_default     permanent   bond2       18239        44:38:39:00:00:2a
++ 9   7759   br_default     static      vxlan48     379          00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
+
+```
+```bash
+
+cumulus@border01:mgmt:~$ nv show bridge domain br_default mac-table
+      age    bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
+----  -----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
++ 0   18254  br_default     static      peerlink    45           44:38:39:00:00:91           30
++ 1   18268  br_default     permanent   peerlink    18268        44:38:39:00:00:5d
++ 10  18138  br_default                 vxlan48     18138        46:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
++ 11  18139  br_default                 vxlan48     18139        46:38:39:00:00:29           20    None  remote-dst: 10.0.1.12
++ 12  18139  br_default                 vxlan48     18139        46:38:39:00:00:31           30    None  remote-dst: 10.0.1.12
++ 13  18139  br_default                 vxlan48     18139        46:38:39:00:00:2f           10    None  remote-dst: 10.0.1.12
++ 14  18145  br_default                 vxlan48     18145        44:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
++ 15  18145  br_default                 vxlan48     18145        44:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
++ 16  18145  br_default                 vxlan48     18145        44:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
++ 17  18145  br_default                 vxlan48     18145        44:38:39:00:00:2b           20    None  remote-dst: 10.0.1.12
++ 18  18145  br_default                 vxlan48     18145        44:38:39:00:00:2d           10    None  remote-dst: 10.0.1.12
++ 19  18145  br_default                 vxlan48     18145        44:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
++ 2   18131  br_default                 vxlan48     18131        46:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
++ 20  18268  br_default     permanent   vxlan48     18268        aa:86:3d:6f:3b:5b                 None
++ 21  18259                 permanent   vxlan48     61           00:00:00:00:00:00  20             None  remote-dst: 10.0.1.12
+  21                                                                                                     remote-dst: 10.0.1.34
++ 22                        permanent   br_default               00:00:00:00:00:10
++ 23                        permanent   br_default               00:00:00:00:00:20
++ 24                        permanent   br_default               00:00:00:00:00:30
++ 25  18268  br_default     permanent   br_default  18268        44:38:39:00:00:8f           30
++ 3   18131  br_default                 vxlan48     18131        46:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
++ 4   18131  br_default                 vxlan48     18131        46:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
++ 5   18132  br_default                 vxlan48     18132        46:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
++ 6   18132  br_default                 vxlan48     18132        46:38:39:00:00:2d           10    None  remote-dst: 10.0.1.12
++ 7   18132  br_default                 vxlan48     18132        46:38:39:00:00:2b           20    None  remote-dst: 10.0.1.12
++ 8   18138  br_default                 vxlan48     18138        46:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
++ 9   18138  br_default                 vxlan48     18138        46:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
 ```
 
 Verify neighbor (ARP) entries are being learned (you can also use `arp -n` command as well):
 ```bash
 cumulus@leaf01:mgmt:~$ ip neigh show
-192.168.200.1 dev eth0 lladdr 44:38:39:00:00:66 REACHABLE
-10.1.20.102 dev vlan20 lladdr 44:38:39:00:00:2b REACHABLE
-10.1.30.3 dev vlan30 lladdr 44:38:39:00:00:0a PERMANENT
-10.1.10.101 dev vlan10 lladdr 44:38:39:00:00:2d REACHABLE
-10.1.10.3 dev vlan10 lladdr 44:38:39:00:00:0a PERMANENT
-192.168.200.22 dev eth0 lladdr 44:38:39:00:00:65 STALE
-10.1.30.106 dev vlan30 lladdr 44:38:39:00:00:3f extern_learn  NOARP proto zebra
-10.1.10.101 dev vlan10-v0 lladdr 44:38:39:00:00:2d STALE
-10.1.20.3 dev vlan20 lladdr 44:38:39:00:00:0a PERMANENT
+169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:02 PERMANENT proto zebra
 192.168.200.250 dev eth0 lladdr 44:38:39:00:00:90 REACHABLE
 169.254.0.1 dev swp53 lladdr 44:38:39:00:00:0e PERMANENT proto zebra
-169.254.0.1 dev swp54 lladdr 44:38:39:00:00:10 PERMANENT proto zebra
 169.254.0.1 dev swp52 lladdr 44:38:39:00:00:0c PERMANENT proto zebra
-10.1.20.102 dev vlan20-v0 lladdr 44:38:39:00:00:2b STALE
+192.168.200.1 dev eth0 lladdr 44:38:39:00:00:66 REACHABLE
 169.254.0.1 dev swp51 lladdr 44:38:39:00:00:0a PERMANENT proto zebra
-10.1.30.103 dev vlan30 lladdr 44:38:39:00:00:33 REACHABLE
-10.0.1.34 dev vlan4036_l3 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
-10.0.1.34 dev vlan4024_l3 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
-10.1.20.105 dev vlan20 lladdr 44:38:39:00:00:3b extern_learn  NOARP proto zebra
-10.1.10.104 dev vlan10 lladdr 44:38:39:00:00:37 extern_learn  NOARP proto zebra
+169.254.0.1 dev swp54 lladdr 44:38:39:00:00:10 PERMANENT proto zebra
+...
+```
+```bash
+cumulus@border01:mgmt:~$ ip neigh show
+169.254.0.1 dev swp54 lladdr 44:38:39:00:00:48 PERMANENT proto zebra
+169.254.0.1 dev swp53 lladdr 44:38:39:00:00:45 PERMANENT proto zebra
+10.1.20.105 dev vlan20-v0 lladdr 44:38:39:00:00:3b STALE
+10.1.20.105 dev vlan20 lladdr 44:38:39:00:00:3b REACHABLE
+169.254.0.1 dev swp51 lladdr 44:38:39:00:00:42 PERMANENT proto zebra
+192.168.200.250 dev eth0 lladdr 44:38:39:00:00:90 REACHABLE
+10.1.20.102 dev vlan20 lladdr 44:38:39:00:00:2b REACHABLE
+10.1.20.102 dev vlan20-v0 lladdr 44:38:39:00:00:2b STALE
+10.1.10.2 dev vlan10 lladdr 44:38:39:00:00:91 PERMANENT
+10.1.10.101 dev vlan10-v0 lladdr 44:38:39:00:00:2d STALE
+192.168.200.1 dev eth0 lladdr 44:38:39:00:00:66 REACHABLE
 10.1.30.103 dev vlan30-v0 lladdr 44:38:39:00:00:33 STALE
-169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:02 PERMANENT proto zebra
-10.0.1.34 dev vxlan48 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
+10.1.20.2 dev vlan20 lladdr 44:38:39:00:00:91 PERMANENT
+10.1.10.101 dev vlan10 lladdr 44:38:39:00:00:2d REACHABLE
+10.1.30.103 dev vlan30 lladdr 44:38:39:00:00:33 REACHABLE
+169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:5e PERMANENT proto zebra
+10.1.30.106 dev vlan30-v0 lladdr 44:38:39:00:00:3f STALE
+10.1.30.106 dev vlan30 lladdr 44:38:39:00:00:3f REACHABLE
+10.1.30.2 dev vlan30 lladdr 44:38:39:00:00:91 PERMANENT
+169.254.0.1 dev swp52 lladdr 44:38:39:00:00:44 PERMANENT proto zebra
 ...
 ```
 
-Verify routes are learned over L3VNI for inter-VLAN routed peers:
+Verify routes are learned over the default VRF for inter-VLAN routed peers:
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf RED
-show ip route vrf RED
-======================
+cumulus@leaf01:mgmt:~$ net show route vrf default
+show ip route vrf default
+==========================
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, v - VNC, V - VNC-Direct, A - Babel, D - SHARP,
        F - PBR, f - OpenFabric, Z - FRR,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
-
-VRF RED:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:17:28
-C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:17:15
-C>* 10.1.10.0/24 is directly connected, vlan10, 00:17:15
-B>* 10.1.10.104/32 [20/0] via 10.0.1.34, vlan4024_l3 onlink, weight 1, 00:06:05
-C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:17:15
-C>* 10.1.20.0/24 is directly connected, vlan20, 00:17:15
-B>* 10.1.20.105/32 [20/0] via 10.0.1.34, vlan4024_l3 onlink, weight 1, 00:06:05
+C>* 10.0.1.12/32 is directly connected, lo, 05:05:25
+B>* 10.0.1.34/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:24
+  *                     via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:24
+  *                     via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:24
+  *                     via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:24
+B>* 10.0.1.255/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:24
+  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:24
+  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:24
+  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:24
+B>* 10.1.10.0/24 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:30
+B>* 10.1.20.0/24 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:30
+B>* 10.1.30.0/24 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:30
+  *                     via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:30
+C>* 10.10.10.1/32 is directly connected, lo, 05:05:37
+B>* 10.10.10.2/32 [20/0] via fe80::4638:39ff:fe00:2, peerlink.4094, weight 1, 05:05:27
+B>* 10.10.10.3/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:31
+  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:31
+  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:31
+  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:31
+B>* 10.10.10.4/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:31
+  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:31
+  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:31
+  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:31
+B>* 10.10.10.63/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:30
+  *                       via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:30
+  *                       via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:30
+  *                       via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:30
+B>* 10.10.10.64/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:30
+  *                       via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:30
+  *                       via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:30
+  *                       via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:30
+B>* 10.10.10.101/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 05:05:32
+B>* 10.10.10.102/32 [20/0] via fe80::4638:39ff:fe00:c, swp52, weight 1, 05:05:32
+B>* 10.10.10.103/32 [20/0] via fe80::4638:39ff:fe00:e, swp53, weight 1, 05:05:31
+B>* 10.10.10.104/32 [20/0] via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:32
 ...
 ```
 
 Verify that MAC address of gateway is being populated into EVPN:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route
-BGP table version is 58, local router ID is 10.10.10.1
+BGP table version is 4, local router ID is 10.10.10.1
 Status codes: s suppressed, d damped, h history, * valid, > best, i - internal
 Origin codes: i - IGP, e - EGP, ? - incomplete
 EVPN type-1 prefix: [1]:[ESI]:[EthTag]:[IPlen]:[VTEP-IP]:[Frag-id]
@@ -1492,159 +1342,1272 @@ EVPN type-5 prefix: [5]:[EthTag]:[IPlen]:[IP]
 
    Network          Next Hop            Metric LocPrf Weight Path
                     Extended Community
+Route Distinguisher: 10.10.10.1:2
+Route Distinguisher: 10.10.10.1:2
+*> [2]:[0]:[48]:[44:38:39:00:00:2b] RD 10.10.10.1:2
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:20
+*> [2]:[0]:[48]:[46:38:39:00:00:29] RD 10.10.10.1:2
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:20
+*> [2]:[0]:[48]:[46:38:39:00:00:2b] RD 10.10.10.1:2
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:20
+*> [3]:[0]:[32]:[10.0.1.12] RD 10.10.10.1:2
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:20
+Route Distinguisher: 10.10.10.1:3
+*> [2]:[0]:[48]:[44:38:39:00:00:33] RD 10.10.10.1:3
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:30
+*> [2]:[0]:[48]:[46:38:39:00:00:31] RD 10.10.10.1:3
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:30
+*> [2]:[0]:[48]:[46:38:39:00:00:33] RD 10.10.10.1:3
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:30
+*> [3]:[0]:[32]:[10.0.1.12] RD 10.10.10.1:3
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:30
 Route Distinguisher: 10.10.10.1:4
-...
-*> [2]:[0]:[48]:[44:38:39:00:00:2b]:[32]:[10.1.20.102] RD 10.10.10.1:4
+*> [2]:[0]:[48]:[44:38:39:00:00:2d] RD 10.10.10.1:4
                     10.0.1.12 (leaf01)
                                                        32768 i
-                    ET:8 RT:65101:20 RT:65101:4001 Rmac:44:38:39:be:ef:12
-...
-Route Distinguisher: 10.10.10.1:5
-...
-*> [2]:[0]:[48]:[44:38:39:00:00:33]:[32]:[10.1.30.103] RD 10.10.10.1:5
+                    ET:8 RT:65101:10
+*> [2]:[0]:[48]:[46:38:39:00:00:2d] RD 10.10.10.1:4
                     10.0.1.12 (leaf01)
                                                        32768 i
-                    ET:8 RT:65101:30 RT:65101:4002 Rmac:44:38:39:be:ef:12
-...
+                    ET:8 RT:65101:10
+*> [2]:[0]:[48]:[46:38:39:00:00:2f] RD 10.10.10.1:4
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:10
+*> [3]:[0]:[32]:[10.0.1.12] RD 10.10.10.1:4
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:10
+Route Distinguisher: 10.10.10.3:2
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:20 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:20 ET:8
+*> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+Route Distinguisher: 10.10.10.3:3
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:30 ET:8
+*> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
 Route Distinguisher: 10.10.10.3:4
-...
-                    RT:65103:20 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.3:4
-                    10.0.1.34 (spine04)
-                                                           0 65100 65103 i
-                    RT:65103:20 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.3:4
-                    10.0.1.34 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:20 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.3:4
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:20 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*> [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.3:4
-                    10.0.1.34 (spine01)
-                                                           0 65100 65103 i
-                    RT:65103:20 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
-                    RT:65103:20 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-...
-Route Distinguisher: 10.10.10.3:5
-...
-                    RT:65103:30 RT:65103:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.3:5
-                    10.0.1.34 (spine04)
-                                                           0 65100 65103 i
-                    RT:65103:30 RT:65103:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.3:5
-                    10.0.1.34 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:30 RT:65103:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.3:5
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:30 RT:65103:4002 ET:8 Rmac:44:38:39:be:ef:34
-*> [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.3:5
+                    RT:65103:10 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (spine01)
                                                            0 65100 65103 i
-                    RT:65103:30 RT:65103:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.3:5
-                    10.0.1.34 (leaf02)
-...
-Route Distinguisher: 10.10.10.3:6
-...
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.3:6
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (spine04)
                                                            0 65100 65103 i
-                    RT:65103:10 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.3:6
-                    10.0.1.34 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:10 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.3:6
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (spine02)
                                                            0 65100 65103 i
-                    RT:65103:10 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*> [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.3:6
-                    10.0.1.34 (spine01)
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (spine03)
                                                            0 65100 65103 i
-                    RT:65103:10 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.3:6
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
-                    RT:65103:10 RT:65103:4001 ET:8 Rmac:44:38:39:be:ef:34
-...
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65103 i
+                    RT:65103:10 ET:8
+*> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
+                    10.0.1.34 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+Route Distinguisher: 10.10.10.4:2
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:20 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:20 ET:8
+*> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+Route Distinguisher: 10.10.10.4:3
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:30 ET:8
+*> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
 Route Distinguisher: 10.10.10.4:4
-...
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.4:4
-                    10.0.1.34 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:20 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.4:4
-                    10.0.1.34 (spine03)
-                                                           0 65100 65104 i
-                    RT:65104:20 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.4:4
-                    10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:20 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*> [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.4:4
-                    10.0.1.34 (spine01)
-                                                           0 65100 65104 i
-                    RT:65104:20 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3b]:[32]:[10.1.20.105] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
-                    RT:65104:20 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-...
-Route Distinguisher: 10.10.10.4:5
-...
-                    RT:65104:30 RT:65104:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.4:5
-                    10.0.1.34 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:30 RT:65104:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.4:5
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (spine03)
                                                            0 65100 65104 i
-                    RT:65104:30 RT:65104:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.4:5
-                    10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:30 RT:65104:4002 ET:8 Rmac:44:38:39:be:ef:34
-*> [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.4:5
-                    10.0.1.34 (spine01)
-                                                           0 65100 65104 i
-                    RT:65104:30 RT:65104:4002 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:3f]:[32]:[10.1.30.106] RD 10.10.10.4:5
-                    10.0.1.34 (leaf02)
-                                                           0 65102 65100 65104 i
-                    RT:65104:30 RT:65104:4002 ET:8 Rmac:44:38:39:be:ef:34
-...
-Route Distinguisher: 10.10.10.4:6
-...
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.4:6
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (spine04)
                                                            0 65100 65104 i
-                    RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.4:6
-                    10.0.1.34 (spine03)
-                                                           0 65100 65104 i
-                    RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.4:6
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (spine02)
                                                            0 65100 65104 i
-                    RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*> [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.4:6
+                    RT:65104:10 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (spine01)
                                                            0 65100 65104 i
-                    RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-*  [2]:[0]:[48]:[44:38:39:00:00:37]:[32]:[10.1.10.104] RD 10.10.10.4:6
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
-                    RT:65104:10 RT:65104:4001 ET:8 Rmac:44:38:39:be:ef:34
-...
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*> [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:10 ET:8
+*> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+Route Distinguisher: 10.10.10.63:2
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*> [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*> [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 MM:0, sticky MAC
+*> [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 MM:0, sticky MAC
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8
+Route Distinguisher: 10.10.10.63:3
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*> [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*> [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 MM:0, sticky MAC
+*> [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 MM:0, sticky MAC
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8
+Route Distinguisher: 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*> [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 MM:0, sticky MAC
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 MM:0, sticky MAC
+*> [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 MM:0, sticky MAC
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8
+Route Distinguisher: 10.10.10.64:2
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*> [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*> [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+Route Distinguisher: 10.10.10.64:3
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*> [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*> [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+Route Distinguisher: 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*> [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*> [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+
+Displayed 72 prefixes (312 paths)
 ```
 
 ### SNMP 
@@ -1767,7 +2730,7 @@ cumulus@leaf01:mgmt:~$ netq check
 Network connectivity check:
 ```bash
 cumulus@leaf01:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
-Number of Paths: 16
+Number of Paths: 8
 Number of Paths with Errors: 0
 Number of Paths with Warnings: 0
 Path MTU: 9000
@@ -1775,106 +2738,58 @@ Path MTU: 9000
 Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf         InVRF           OutRtrIf        OutVRF          OutTunnel             OutPort         OutVlan
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 1   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp54
+    2   leaf02          swp1            10                                                                                           vni: 20               swp54
     3   spine04         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp54                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 2   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp54
-    3   spine04         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
+    2   leaf02          swp1            10                                                                                           vni: 20               swp53
+    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
+    4   leaf03          swp53                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 3   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp53
-    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    2   leaf02          swp1            10                                                                                           vni: 20               swp52
+    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
+    4   leaf03          swp52                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 4   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp53
-    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-5   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp52
-    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-6   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp52
-    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-7   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp51
+    2   leaf02          swp1            10                                                                                           vni: 20               swp51
     3   spine01         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp51                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-8   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp51
-    3   spine01         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-9   1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp54
+5   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp54
     3   spine04         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp54                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-10  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp54
-    3   spine04         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-11  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp53
+6   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp53
     3   spine03         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp53                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-12  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp53
-    3   spine03         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-13  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp52
+7   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp52
     3   spine02         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp52                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-14  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp52
-    3   spine02         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-15  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp51
+8   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp51
     3   spine01         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-16  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp51
-    3   spine01         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp51                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```
 **Note:** Some checks (e.g. Link MTU Consistency, Autoneg) could fail between devices like the border leaves and the unconfigured servers/fws. 
 ```bash
 cumulus@leaf01:mgmt:~$ netq check mtu
-mtu check result summary:
+mmtu check result summary:
 
 Total nodes         : 21
 Checked nodes       : 21
@@ -1884,12 +2799,12 @@ Warning nodes       : 0
 Skipped Nodes       : 0
 
 Additional summary:
-Checked Links       : 273
-Failed Links        : 12
+Checked Links       : 219
+Failed Links        : 16
 Warn Links          : 0
 
 
-Link MTU Consistency Test   : 0 warnings, 12 errors
+Link MTU Consistency Test   : 0 warnings, 16 errors
 VLAN interface Test         : passed
 Bridge interface Test       : passed
 
@@ -1903,8 +2818,12 @@ border01          swp3                      9216   fw1               eth1       
 border01          swp4                      9216   fw2               eth1                      1500     MTU Mismatch
 border02          swp1                      9216   server07          eth2                      1500     MTU Mismatch
 border02          swp2                      9216   server08          eth2                      1500     MTU Mismatch
+border02          swp3                      9216   fw1               eth2                      1500     MTU Mismatch
+border02          swp4                      9216   fw2               eth2                      1500     MTU Mismatch
 fw1               eth1                      1500   border01          swp3                      9216     MTU Mismatch
+fw1               eth2                      1500   border02          swp3                      9216     MTU Mismatch
 fw2               eth1                      1500   border01          swp4                      9216     MTU Mismatch
+fw2               eth2                      1500   border02          swp4                      9216     MTU Mismatch
 server07          eth1                      1500   border01          swp1                      9216     MTU Mismatch
 server07          eth2                      1500   border02          swp1                      9216     MTU Mismatch
 server08          eth1                      1500   border01          swp2                      9216     MTU Mismatch
@@ -1918,28 +2837,40 @@ cumulus@leaf01:mgmt:~$ netq show vxlan
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
 ----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
-border01          4001       EVPN         10.0.1.255       4024                                       Tue Jun  7 12:34:19 2022
-border01          4002       EVPN         10.0.1.255       4036                                       Tue Jun  7 12:34:19 2022
-border02          4001       EVPN         10.0.1.255       4024                                       Tue Jun  7 12:34:18 2022
-border02          4002       EVPN         10.0.1.255       4036                                       Tue Jun  7 10:20:27 2022
-leaf01            4001       EVPN         10.0.1.12        4024                                       Tue Jun  7 10:44:45 2022
-leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
-leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
-leaf01            4002       EVPN         10.0.1.12        4036                                       Tue Jun  7 10:44:45 2022
-leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
-leaf02            4001       EVPN         10.0.1.12        4024                                       Tue Jun  7 10:32:50 2022
-leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
-leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
-leaf02            4002       EVPN         10.0.1.12        4036                                       Tue Jun  7 10:20:27 2022
-leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
-leaf03            4001       EVPN         10.0.1.34        4024                                       Tue Jun  7 12:53:04 2022
-leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
-leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
-leaf03            4002       EVPN         10.0.1.34        4036                                       Tue Jun  7 10:20:27 2022
-leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
-leaf04            4001       EVPN         10.0.1.34        4024                                       Tue Jun  7 13:28:03 2022
-leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
-leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
-leaf04            4002       EVPN         10.0.1.34        4036                                       Tue Jun  7 10:20:27 2022
-leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
+border01          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+border01          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+border01          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+border02          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+border02          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+border02          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
+                                                                  10.0.1.255(border01, border02)
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
+                                                                  10.0.1.255(border01, border02)
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
+                                                                  10.0.1.255(border01, border02)
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
+                                                                  10.0.1.255(border01, border02)
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
+                                                                  10.0.1.255(border01, border02)
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
+                                                                  10.0.1.255(border01, border02)
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
+                                                                  10.0.1.12(leaf02, leaf01)
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
+                                                                  10.0.1.12(leaf02, leaf01)
 ```
