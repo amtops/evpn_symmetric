@@ -546,7 +546,8 @@ Run 'do-release-upgrade' to upgrade to it.
 #      You are successfully logged in to: server03      #
 #########################################################
 Last login: Sun May 22 13:37:08 2022 from 192.168.200.1
-
+```
+```bash
 ubuntu@server03:~$ ping 10.1.30.106 -c 3
 PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
 64 bytes from 10.1.30.106: icmp_seq=1 ttl=64 time=1.56 ms
@@ -674,16 +675,16 @@ cumulus@leaf01:mgmt:~$ nv config show
       hostname: leaf01
       message:
         post-login: |-
-          ##################################################################################### 
-          #                     You are successfully logged in to: leaf01                     # 
+          #####################################################################################
+          #                     You are successfully logged in to: leaf01                     #
           #####################################################################################
         pre-login: |-
-          ##################################################################################### 
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            # 
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
-          #  For any questions or technical support, visit our community site at:             # 
-          #  https://www.nvidia.com/en-us/support                                             # 
+          #####################################################################################
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+          #  For any questions or technical support, visit our community site at:             #
+          #  https://www.nvidia.com/en-us/support                                             #
           #####################################################################################
       timezone: Etc/UTC
     vrf:
@@ -838,7 +839,7 @@ cumulus@leaf01:mgmt:~$ nv config show
         base-interface: peerlink
         type: sub
         vlan: 4094
-      swp1,51-54:
+      swp51-54:
         link:
           state:
             up: {}
@@ -1026,11 +1027,6 @@ nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
 nv set interface vlan30 vlan 30
 ```
 
-Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
-```bash
-cumulus@leaf01:mgmt:~$ nv config diff applied startup 
-cumulus@leaf01:mgmt:~$ 
-```
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
 **Note:** NVUE is a declerative CLI which allows you to handle switch configuration as a regular Git repository. It uses Git based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
@@ -1741,15 +1737,15 @@ Checked nodes       : 21
 Failed nodes        : 6
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
 Checked Links       : 273
-Failed Links        : 12
+Failed Links        : 16
 Warn Links          : 0
 
 
-Link MTU Consistency Test   : 0 warnings, 12 errors
+Link MTU Consistency Test   : 0 warnings, 16 errors
 VLAN interface Test         : passed
 Bridge interface Test       : passed
 
@@ -1763,8 +1759,12 @@ border01          swp3                      9216   fw1               eth1       
 border01          swp4                      9216   fw2               eth1                      1500     MTU Mismatch
 border02          swp1                      9216   server07          eth2                      1500     MTU Mismatch
 border02          swp2                      9216   server08          eth2                      1500     MTU Mismatch
+border02          swp3                      9216   fw1               eth2                      1500     MTU Mismatch
+border02          swp4                      9216   fw2               eth2                      1500     MTU Mismatch
 fw1               eth1                      1500   border01          swp3                      9216     MTU Mismatch
+fw1               eth2                      1500   border02          swp3                      9216     MTU Mismatch
 fw2               eth1                      1500   border01          swp4                      9216     MTU Mismatch
+fw2               eth2                      1500   border02          swp4                      9216     MTU Mismatch
 server07          eth1                      1500   border01          swp1                      9216     MTU Mismatch
 server07          eth2                      1500   border02          swp1                      9216     MTU Mismatch
 server08          eth1                      1500   border01          swp2                      9216     MTU Mismatch

@@ -273,13 +273,34 @@ rtt min/avg/max/mdev = 1.470/1.635/1.742/0.123 ms
 Check `server02`, `server03`, `server05` and `server06` reachability to validate that L3 inter-VLAN connectivity is not avaliable:
 ```bash
 ubuntu@server01:~$  for srv in {20.102,30.103,20.105,30.106} ; do ping 10.1.${srv} -c 3; done
+PING 10.1.20.102 (10.1.20.102) 56(84) bytes of data.
+From 10.1.10.101 icmp_seq=1 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=2 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=3 Destination Host Unreachable
 
+--- 10.1.20.102 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2026ms
+PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
+From 10.1.10.101 icmp_seq=1 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=2 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=3 Destination Host Unreachable
 
+--- 10.1.30.103 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2046ms
+PING 10.1.20.105 (10.1.20.105) 56(84) bytes of data.
+From 10.1.10.101 icmp_seq=1 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=2 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=3 Destination Host Unreachable
 
-ADD NEW OUTPUT
+--- 10.1.20.105 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2046ms
+PING 10.1.30.106 (10.1.30.106) 56(84) bytes of data.
+From 10.1.10.101 icmp_seq=1 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=2 Destination Host Unreachable
+From 10.1.10.101 icmp_seq=3 Destination Host Unreachable
 
-
-
+--- 10.1.30.106 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2047ms
 ```
 
 <!-- AIR:page -->
@@ -628,12 +649,6 @@ nv set interface peerlink.4094 type sub
 nv set interface peerlink.4094 vlan 4094
 nv set interface swp51-54 link state up
 nv set interface swp51-54 type swp
-```
-
-Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
-```bash
-cumulus@leaf01:mgmt:~$ nv config diff applied startup 
-cumulus@leaf01:mgmt:~$ 
 ```
 
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.

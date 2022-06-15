@@ -742,11 +742,6 @@ nv set interface vlan30 ip vrr address 10.1.30.1/24
 nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
 nv set interface vlan30 vlan 30
 ```
-Verify it's identical to the `startup.yaml` configuration (startup-config) - there should not be any diffs:
-```bash
-cumulus@leaf01:mgmt:~$ nv config diff applied startup 
-cumulus@leaf01:mgmt:~$ 
-```
 
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
