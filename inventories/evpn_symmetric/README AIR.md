@@ -1,10 +1,10 @@
 <!-- AIR:tour -->
 
-# Distributed VXLAN Routing with EVPN Symmetric ControI Plane
+# Distributed EVPN Symmetric Routing
 
-This environment demonstrates a best-practice configuration for deploying distributed inter-VLAN routing using EVPN symmetric model. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set the [VXLAN Active-Active Mode](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/VXLAN-Active-Active-Mode/) configuration to present EVPN fabric with MLAG L2 redundancy on the ToR switches.
+This environment demonstrates a best-practice configuration for deploying distributed inter-VLAN routing using [EVPN symmetric](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) model. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set the [VXLAN Active-Active Mode](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/VXLAN-Active-Active-Mode/) configuration to present EVPN fabric with MLAG L2 redundancy on the ToR switches.
 
-When using the symmetric model, each VTEP bridges and routes the traffic (ingress and egress). The layer-2 traffic is being bridged (VLAN-L2VNI) on the leaf ingress host port, then routed to special transit VNI which is used for all routed VXLAN traffic, called the L3VNI. All VXLAN traffic must be routed onto this L3VNI, tunneled across the layer 3 infrastructure, and routed off the L3VNI to the appropriate VLAN at the destination VTEP and ultimately bridged to the destination host.
+When using the symmetric model, each VTEP bridges and routes the traffic (ingress and egress). The layer 2 traffic is being bridged (VLAN-L2VNI) on the leaf ingress host port, then routed to special transit VNI which is used for all routed VXLAN traffic, called the L3VNI. All VXLAN traffic must be routed onto this L3VNI, tunneled across the layer 3 infrastructure, and routed off the L3VNI to the appropriate VLAN at the destination VTEP and ultimately bridged to the destination host.
 
 In this model, the leaf switches only need to host the VLANs (mapped to VNIs) located on its rack and the L3VNI and its associated VLAN. This is because the ingress leaf switch doesn’t need to know the destination VNI. 
 
@@ -83,6 +83,9 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 | __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
 | ---------   | ------------- | ------- | -------- | ----------------- |
 | leaf01      | eth0          | mgmt.   |          | 192.168.200.6/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
 |             | vlan10        | RED     | 10       | 10.1.10.2/24      |
 |             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
 |             | vlan20        | RED     | 20       | 10.1.20.2/24      |
@@ -92,6 +95,9 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 |             | lo            | default |          | 10.10.10.1/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf02      | eth0          | mgmt.   |          | 192.168.200.7/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
 |             | vlan10        | RED     | 10       | 10.1.10.3/24      |
 |             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
 |             | vlan20        | RED     | 20       | 10.1.20.3/24      |
@@ -101,6 +107,9 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 |             | lo            | default |          | 10.10.10.2/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf03      | eth0          | mgmt.   |          | 192.168.200.8/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
 |             | vlan10        | RED     | 10       | 10.1.10.4/24      |
 |             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
 |             | vlan20        | RED     | 20       | 10.1.20.4/24      |
@@ -110,6 +119,9 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 |             | lo            | default |          | 10.10.10.3/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | leaf04      | eth0          | mgmt.   |          | 192.168.200.9/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
 |             | vlan10        | RED     | 10       | 10.1.10.5/24      |
 |             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
 |             | vlan20        | RED     | 20       | 10.1.20.5/24      |

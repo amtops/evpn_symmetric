@@ -1,10 +1,10 @@
 <!-- AIR:tour -->
 
-# Centralized VXLAN Routing with EVPN ControI Plane
+# EVPN Centralized Routing
 
-This environment demonstrates a best-practice configuration for deploying centralized inter-VLAN routing using EVPN. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration on a redundanent pair of active-active gateway ToR switches and VXLAN-EVPN fabric.
+This environment demonstrates a best-practice configuration for deploying centralized inter-VLAN routing using EVPN control plane. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration on a redundanent pair of active-active gateway ToR switches and VXLAN-EVPN fabric.
 
-When using the EVPN centralized routing model, only a specific VTEP is set to act as the default gateway of a particular subnet within the EVPN fabric. In most cases, an active-active pair of VTEPs is set as the default gateway with an anycast IP and MAC addresses for each subnet to provide redundancy.  
+When using the EVPN centralized routing model, only a specific VTEP is set as the default gateway of a particular subnet within the EVPN fabric. In most cases, an active-active pair of VTEPs is set as the default gateway with an anycast IP and MAC addresses for each subnet to provide redundancy.  
 
 When a host in a particular subnet wants to communicate with a host in another subnet, its traffic must go through the default gateway VTEP(s). The traffic is bridged from the ingress VTEP (ToR) to the default gateways VTEP over the corresponding VXLAN tunnel, decapsulated on the gateway VTEP, routed to the destination subnet, and bridged again using the new VXLAN tunnel to the destination host VTEP.
 
@@ -81,15 +81,27 @@ The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers 
 | __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
 | ---------   | ------------- | ------- | -------- | ----------------- |
 | leaf01      | eth0          | mgmt.   |          | 192.168.200.6/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.1/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf02      | eth0          | mgmt.   |          | 192.168.200.7/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.2/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf03      | eth0          | mgmt.   |          | 192.168.200.8/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.3/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | leaf04      | eth0          | mgmt.   |          | 192.168.200.9/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.4/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | border01    | eth0          | mgmt.   |          | 192.168.200.16/24 |
@@ -2730,7 +2742,7 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using ansible `ping` module:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_centralized/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -2874,7 +2886,7 @@ server07 | SUCCESS => {
 ```
 5. Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_centralized/hosts
 ```
 
 ### Playbook Structure
@@ -2883,7 +2895,7 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in `configs/` folder of the invetory 
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_centralized/configs
 ```
 
 <!-- AIR:tour -->

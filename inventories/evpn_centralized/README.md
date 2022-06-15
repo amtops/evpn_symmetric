@@ -1,9 +1,9 @@
 
-# EVPN Symmetric Inventory
+# EVPN Centralized Routing Inventory
 
 This repository holds the best-practice configuration for deployment of the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing) with SVI as default gateways on the border leaf switches. In this demo, we demonstrate the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration using the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/).
 
-When using the EVPN centralized routing model, only a specific VTEP is set to act as the default gateway of a particular subnet within the EVPN fabric. In most cases, an active-active pair of VTEPs is set as the default gateway with an anycast IP and MAC addresses for each subnet to provide redundancy.  
+When using the EVPN centralized routing model, only a specific VTEP is set as the default gateway of a particular subnet within the EVPN fabric. In most cases, an active-active pair of VTEPs is set as the default gateway with an anycast IP and MAC addresses for each subnet to provide redundancy.  
 
 When a host in a particular subnet wants to communicate with a host in another subnet, its traffic must go through the default gateway VTEP(s). The traffic is bridged from the ingress VTEP (ToR) to the default gateways VTEP over the corresponding VXLAN tunnel, decapsulated on the gateway VTEP, routed to the destination subnet, and bridged again using the new VXLAN tunnel to the destination host VTEP.
 
@@ -75,15 +75,27 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 | __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
 | ---------   | ------------- | ------- | -------- | ----------------- |
 | leaf01      | eth0          | mgmt.   |          | 192.168.200.6/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.1/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf02      | eth0          | mgmt.   |          | 192.168.200.7/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.2/32     |
 |             | vxlan-anycast |         |          | 10.0.1.12/32      |
 | leaf03      | eth0          | mgmt.   |          | 192.168.200.8/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.3/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | leaf04      | eth0          | mgmt.   |          | 192.168.200.9/24  |
+|             | bond1         | default | 10       |                   |
+|             | bond2         | default | 20       |                   |
+|             | bond3         | default | 30       |                   |
 |             | lo            | default |          | 10.10.10.4/32     |
 |             | vxlan-anycast |         |          | 10.0.1.34/32      |
 | border01    | eth0          | mgmt.   |          | 192.168.200.16/24 |
@@ -112,6 +124,7 @@ The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu s
 |             | lo            | default |          | 10.10.10.103/32   |
 | spine04     | eth0          | mgmt.   |          | 192.168.200.5/24  |
 |             | lo            | default |          | 10.10.10.104/32   |
+
 
 Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.
 
@@ -180,7 +193,7 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 
 ### Ansible
 
-To configure the topoloty to EVPN Symmetric inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
+To configure the topoloty to EVPN centralized inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
 Then follow the below steps from a shell session on the ansible server (`oob-mgmt-server` if in NVIDIA Air)
 
 1) Clone the `cumulus_ansible_modules` repo:
@@ -196,7 +209,7 @@ ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
 
 3) Test ansible server and topology devices connectivity using ansible `ping` module:
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+ubuntu@server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_centralized/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -341,7 +354,7 @@ server07 | SUCCESS => {
 
 3) Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
+ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_centralized/hosts --diff
 ```
 
 ### Playbook Structure
@@ -350,7 +363,7 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in `configs/` folder of the invetory 
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
+ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_centralized/configs
 ```
 
 ## Network Configuratrion and Connectivity Validation
