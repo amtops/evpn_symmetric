@@ -808,17 +808,17 @@ cumulus@leaf01:mgmt:~$ net show bgp summary
 show bgp ipv4 unicast summary
 =============================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 45
-RIB entries 23, using 4600 bytes of memory
+BGP table version 16
+RIB entries 25, using 5000 bytes of memory
 Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       824       827        0    0    0 00:01:29           11       12
-spine01(swp51)        4      65100       832       841        0    0    0 00:01:29            8       12
-spine02(swp52)        4      65100       832       842        0    0    0 00:01:29            8       12
-spine03(swp53)        4      65100       832       842        0    0    0 00:01:29            8       12
-spine04(swp54)        4      65100       832       842        0    0    0 00:01:29            8       12
+leaf02(peerlink.4094) 4      65102       135       134        0    0    0 00:03:46           12       13
+spine01(swp51)        4      65100       142       148        0    0    0 00:03:51            8       13
+spine02(swp52)        4      65100       142       147        0    0    0 00:03:51            8       13
+spine03(swp53)        4      65100       142       148        0    0    0 00:03:51            8       13
+spine04(swp54)        4      65100       142       147        0    0    0 00:03:51            8       13
 
 Total number of neighbors 5
 
@@ -837,11 +837,11 @@ Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       824       827        0    0    0 00:01:29           24       36
-spine01(swp51)        4      65100       832       841        0    0    0 00:01:29           24       36
-spine02(swp52)        4      65100       832       842        0    0    0 00:01:29           24       36
-spine03(swp53)        4      65100       832       842        0    0    0 00:01:29           24       36
-spine04(swp54)        4      65100       832       842        0    0    0 00:01:29           24       36
+leaf02(peerlink.4094) 4      65102       135       134        0    0    0 00:03:47           24       36
+spine01(swp51)        4      65100       142       148        0    0    0 00:03:52           24       36
+spine02(swp52)        4      65100       142       147        0    0    0 00:03:52           24       36
+spine03(swp53)        4      65100       142       148        0    0    0 00:03:52           24       36
+spine04(swp54)        4      65100       142       147        0    0    0 00:03:52           24       36
 
 Total number of neighbors 5
 ```
@@ -1703,7 +1703,7 @@ Warning nodes       : 0
 Skipped Nodes       : 0
 
 Additional summary:
-Checked Links       : 219
+Checked Links       : 201
 Failed Links        : 16
 Warn Links          : 0
 
@@ -1736,47 +1736,23 @@ server08          eth2                      1500   border02          swp2       
 
 Overlay network monitoring:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check vxlan
+ubuntu@oob-mgmt-server:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
 ----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
-border01          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border01          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border01          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf03            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf03            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf03            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
-                                                                  10.0.1.12(leaf02, leaf01)
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:46 2022
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:46 2022
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:46 2022
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:47 2022
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:47 2022
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:47 2022
 ```
 
 <!-- AIR:page -->

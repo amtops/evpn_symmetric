@@ -2358,7 +2358,7 @@ For more information, features and usage, check out the [NetQ documenations](htt
 
 Protocols and services validations:
 ```bash
-cumulus@leaf01:mgmt:~$ netq check bgp
+cumulus@server:mgmt:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -2377,7 +2377,7 @@ Address Families Test        : passed
 Router ID Test               : passed
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ netq check mlag
+cumulus@server:mgmt:~$ netq check mlag
 clag check result summary:
 
 Total nodes         : 6
@@ -2401,7 +2401,7 @@ SVI Test                 : passed
 ```
 All avaliable validations:
 ```bash
-cumulus@leaf01:mgmt:~$ netq check 
+cumulus@server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -2419,7 +2419,7 @@ cumulus@leaf01:mgmt:~$ netq check
 ```
 Network connectivity check:
 ```bash
-cumulus@leaf01:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
+cumulus@server:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
 Number of Paths: 16
 Number of Paths with Errors: 0
 Number of Paths with Warnings: 0
@@ -2526,7 +2526,7 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
 ```
 **Note:** Some checks (e.g. Link MTU Consistency, Autoneg) could fail between devices like the border leaves and the unconfigured servers/fws. 
 ```bash
-cumulus@leaf01:mgmt:~$ netq check mtu
+cumulus@server:mgmt:~$ netq check mtu
 mtu check result summary:
 
 Total nodes         : 21
@@ -2570,7 +2570,7 @@ server08          eth2                      1500   border02          swp2       
 
 Overlay network monitoring:
 ```bash
-cumulus@leaf01:mgmt:~$ netq show vxlan
+cumulus@server:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed

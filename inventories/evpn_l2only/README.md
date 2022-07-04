@@ -407,7 +407,7 @@ ubuntu@server:~$ ssh cumulus@leaf01
 
 Log into `server01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh server01
+ubuntu@server:~$ ssh server01
 ubuntu@server01's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-166-generic x86_64)
 
@@ -490,7 +490,7 @@ In the verification steps below, we use the combination of NVUE, Linux and NCLU 
 
 Login to `leaf01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
+ubuntu@server:~$ ssh cumulus@leaf01
 #####################################################################################
 #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
@@ -983,17 +983,17 @@ cumulus@leaf01:mgmt:~$ net show bgp summary
 show bgp ipv4 unicast summary
 =============================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 45
-RIB entries 23, using 4600 bytes of memory
+BGP table version 16
+RIB entries 25, using 5000 bytes of memory
 Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       824       827        0    0    0 00:01:29           11       12
-spine01(swp51)        4      65100       832       841        0    0    0 00:01:29            8       12
-spine02(swp52)        4      65100       832       842        0    0    0 00:01:29            8       12
-spine03(swp53)        4      65100       832       842        0    0    0 00:01:29            8       12
-spine04(swp54)        4      65100       832       842        0    0    0 00:01:29            8       12
+leaf02(peerlink.4094) 4      65102       135       134        0    0    0 00:03:46           12       13
+spine01(swp51)        4      65100       142       148        0    0    0 00:03:51            8       13
+spine02(swp52)        4      65100       142       147        0    0    0 00:03:51            8       13
+spine03(swp53)        4      65100       142       148        0    0    0 00:03:51            8       13
+spine04(swp54)        4      65100       142       147        0    0    0 00:03:51            8       13
 
 Total number of neighbors 5
 
@@ -1012,11 +1012,11 @@ Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       824       827        0    0    0 00:01:29           24       36
-spine01(swp51)        4      65100       832       841        0    0    0 00:01:29           24       36
-spine02(swp52)        4      65100       832       842        0    0    0 00:01:29           24       36
-spine03(swp53)        4      65100       832       842        0    0    0 00:01:29           24       36
-spine04(swp54)        4      65100       832       842        0    0    0 00:01:29           24       36
+leaf02(peerlink.4094) 4      65102       135       134        0    0    0 00:03:47           24       36
+spine01(swp51)        4      65100       142       148        0    0    0 00:03:52           24       36
+spine02(swp52)        4      65100       142       147        0    0    0 00:03:52           24       36
+spine03(swp53)        4      65100       142       148        0    0    0 00:03:52           24       36
+spine04(swp54)        4      65100       142       147        0    0    0 00:03:52           24       36
 
 Total number of neighbors 5
 ```
@@ -1685,20 +1685,18 @@ Route Distinguisher: 10.10.10.4:4
 Displayed 36 prefixes (132 paths)
 ```
 
-<!-- AIR:page -->
-
 ### SNMP 
 
-Run `snmpget` from the `oob-mgmt-server` for the the switch `hostname` and `version` MIBs:
+Run `snmpget` from the ansible server for the the switch `hostname` and `version` MIBs:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
-ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpwalk -v2c -c public 192.168.200.6 
+ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
 iso.3.6.1.2.1.1.3.0 = Timeticks: (524215) 1:27:22.15
@@ -1715,14 +1713,14 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 
 ### Syslog
 
-Check that the switches send syslog messages to the syslog server (`oob-mgmt-server`):
+Check that the switches send syslog messages to the syslog server (`ansible-server`):
 ```bash
-ubuntu@oob-mgmt-server:~$ cat /var/log/syslog | grep 192.168.200.6
-Jun  7 07:50:00 oob-mgmt-server dhcpd[1899]: DHCPOFFER on 192.168.200.6 to 44:38:39:00:00:70 via eth1
-Jun  7 07:50:00 oob-mgmt-server dhcpd[1899]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 44:38:39:00:00:70 via eth1
-Jun  7 07:50:00 oob-mgmt-server dhcpd[1899]: DHCPACK on 192.168.200.6 to 44:38:39:00:00:70 via eth1
-Jun  7 08:47:34 oob-mgmt-server tac_plus[31103]: connect from 192.168.200.6 [192.168.200.6]
-Jun  7 08:47:34 oob-mgmt-server tac_plus[31106]: connect from 192.168.200.6 [192.168.200.6]
+ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
+Jun  7 07:50:00 server dhcpd[1899]: DHCPOFFER on 192.168.200.6 to 44:38:39:00:00:70 via eth1
+Jun  7 07:50:00 server dhcpd[1899]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 44:38:39:00:00:70 via eth1
+Jun  7 07:50:00 server dhcpd[1899]: DHCPACK on 192.168.200.6 to 44:38:39:00:00:70 via eth1
+Jun  7 08:47:34 server tac_plus[31103]: connect from 192.168.200.6 [192.168.200.6]
+Jun  7 08:47:34 server tac_plus[31106]: connect from 192.168.200.6 [192.168.200.6]
 ...
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documenation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more infomration.
@@ -1745,7 +1743,7 @@ For more information, features and usage, check out the [NetQ documenations](htt
 
 Protocols and services validations:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check bgp
+ubuntu@server:mgmt:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -1764,7 +1762,7 @@ Address Families Test        : passed
 Router ID Test               : passed
 ```
 ```bash
-ubuntu@leaf01:mgmt:~$ netq check mlag
+ubuntu@server:mgmt:~$ netq check mlag
 clag check result summary:
 
 Total nodes         : 6
@@ -1788,7 +1786,7 @@ SVI Test                 : passed
 ```
 All avaliable validations:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check 
+ubuntu@server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -1806,7 +1804,7 @@ ubuntu@oob-mgmt-server:mgmt:~$ netq check
 ```
 Network connectivity check:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq trace 10.1.10.101 from 10.1.10.104 detail
+ubuntu@server:mgmt:~$ netq trace 10.1.10.101 from 10.1.10.104 detail
 Number of Paths: 8
 Number of Paths with Errors: 0
 Number of Paths with Warnings: 0
@@ -1865,7 +1863,7 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
 ```
 **Note:** Some checks (e.g. Link MTU Consistency, Autoneg) could fail between devices like the border leaves and the unconfigured servers/fws. 
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check mtu
+ubuntu@server:mgmt:~$ netq check mtu
 mtu check result summary:
 
 Total nodes         : 21
@@ -1876,7 +1874,7 @@ Warning nodes       : 0
 Skipped Nodes       : 0
 
 Additional summary:
-Checked Links       : 219
+Checked Links       : 201
 Failed Links        : 16
 Warn Links          : 0
 
@@ -1909,45 +1907,21 @@ server08          eth2                      1500   border02          swp2       
 
 Overlay network monitoring:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check vxlan
+ubuntu@server:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
 ----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
-border01          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border01          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border01          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf03            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf03            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf03            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
-                                                                  10.0.1.12(leaf02, leaf01)
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf03, leaf04)           Mon Jul  4 14:47:47 2022
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:46 2022
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:46 2022
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:46 2022
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:47 2022
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:47 2022
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01)           Mon Jul  4 14:47:47 2022
 ```

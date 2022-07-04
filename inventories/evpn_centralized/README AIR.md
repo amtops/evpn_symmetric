@@ -2525,7 +2525,7 @@ Address Families Test        : passed
 Router ID Test               : passed
 ```
 ```bash
-ubuntu@leaf01:mgmt:~$ netq check mlag
+ubuntu@oob-mgmt-server:mgmt:~$ netq check mlag
 clag check result summary:
 
 Total nodes         : 6
@@ -2670,7 +2670,7 @@ server08          eth2                      1500   border02          swp2       
 
 Overlay network monitoring:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check vxlan
+ubuntu@oob-mgmt-server:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
