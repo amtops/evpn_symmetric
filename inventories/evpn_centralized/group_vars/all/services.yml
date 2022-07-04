@@ -21,7 +21,7 @@ dns:
     vrf: mgmt
 snmp:
   addresses:
-    - "{{ eth0_ip }}@mgmt"
+    - "{{ eth0_ip_snmp }}@mgmt"
     - "udp6:[::1]:161"
   rocommunity: public
 syslog:

@@ -361,9 +361,9 @@ ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i 
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `configs/` folder of the invetory 
+* Backup configurations are stored in `config/` folder of the invetory 
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_centralized/configs
+ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_centralized/config
 ```
 
 ## Network Configuratrion and Connectivity Validation
@@ -591,7 +591,7 @@ cumulus@leaf01:mgmt:~$ nv config show
         snippet:
           snmp-config:
             content: |
-              agentAddress 192.168.200.6/24@mgmt
+              agentAddress 192.168.200.6@mgmt
               agentAddress udp6:[::1]:161
               rocommunity public
               # Cumulus specific
@@ -814,7 +814,7 @@ nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
 nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
 nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
 nv set service syslog mgmt server 192.168.200.1
-nv set system config snippet snmp-config content 'agentAddress 192.168.200.6/24@mgmt
+nv set system config snippet snmp-config content 'agentAddress 192.168.200.6@mgmt
 agentAddress udp6:[::1]:161
 rocommunity public
 # Cumulus specific
@@ -2622,7 +2622,7 @@ Displayed 72 prefixes (312 paths)
 
 Run `snmpget` from the `ansible-server` for the the switch `hostname` and `version` MIBs:
 ```bash
-ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"

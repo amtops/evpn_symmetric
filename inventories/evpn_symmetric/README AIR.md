@@ -2135,7 +2135,7 @@ Displayed 65 prefixes (229 paths)
 
 Run `snmpget` from the `oob-mgmt-server` for the the switch `hostname` and `version` MIBs:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpwalk -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"
@@ -2609,9 +2609,9 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvu
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `configs/` folder of the invetory 
+* Backup configurations are stored in `config/` folder of the invetory 
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/config
 ```
 
 <!-- AIR:tour -->

@@ -374,9 +374,9 @@ ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i 
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `configs/` folder of the invetory 
+* Backup configurations are stored in `config/` folder of the invetory 
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/configs
+ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/config
 ```
 
 ## Network Configuratrion and Connectivity Validation
@@ -2304,7 +2304,7 @@ Displayed 65 prefixes (229 paths)
 
 Run `snmpget` from the `ansible-server` for the the switch `hostname` and `version` MIBs:
 ```bash
-ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.1.0 (Linux Kernel 4.19.237-1+cl5.1.0u1)"
