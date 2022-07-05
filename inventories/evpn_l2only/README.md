@@ -881,7 +881,6 @@ peer-interface  peerlink.4094                              Mlag Peerlink Interfa
 peer-priority   1000                                       Mlag Peer Priority
 peer-role       secondary                                  Mlag Peer Role
 ```
-```
 Verify MLAG interfaces state:
 ```bash
 cumulus@leaf01:mgmt:~$ net show clag

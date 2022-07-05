@@ -707,7 +707,6 @@ peer-interface  peerlink.4094                              Mlag Peerlink Interfa
 peer-priority   1000                                       Mlag Peer Priority
 peer-role       secondary                                  Mlag Peer Role
 ```
-```
 Verify MLAG interfaces state:
 ```bash
 cumulus@leaf01:mgmt:~$ net show clag
@@ -1936,4 +1935,4 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_l2only/con
 ```
 
 <!-- AIR:tour -->
-?cache=6
+?cache=7
