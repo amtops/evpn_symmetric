@@ -1,4 +1,3 @@
-
 # Layer 2 Extension with EVPN ControI Plane
 
 This repository holds the best-practice configuration for deployment of the [EVPN Layer 2 Extension](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Basic-Configuration/) configuration on a redundanent pair of TOR switches and VXLAN-EVPN fabric. In this demo, we demonstrate the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration using the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/).
