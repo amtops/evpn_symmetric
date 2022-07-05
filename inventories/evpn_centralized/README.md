@@ -1108,11 +1108,11 @@ Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102      1938      1949        0    0    0 00:05:53           15       16
-spine01(swp51)        4      65100      1898      1926        0    0    0 01:27:30           12       16
-spine02(swp52)        4      65100      1902      1927        0    0    0 01:27:31           12       16
-spine03(swp53)        4      65100      1898      1927        0    0    0 01:27:30           12       16
-spine04(swp54)        4      65100      1898      1926        0    0    0 01:27:30           12       16
+leaf02(peerlink.4094) 4      65102      2188      2196        0    0    0 00:01:45           15       16
+spine01(swp51)        4      65100      2143      2175        0    0    0 00:01:45           12       16
+spine02(swp52)        4      65100      2148      2175        0    0    0 00:01:45           12       16
+spine03(swp53)        4      65100      2142      2176        0    0    0 00:01:45           12       16
+spine04(swp54)        4      65100      2144      2174        0    0    0 00:01:46           12       16
 
 Total number of neighbors 5
 
@@ -1131,11 +1131,11 @@ Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102      1938      1949        0    0    0 00:05:53           66       78
-spine01(swp51)        4      65100      1898      1926        0    0    0 01:27:30           66       78
-spine02(swp52)        4      65100      1903      1927        0    0    0 01:27:31           66       78
-spine03(swp53)        4      65100      1898      1928        0    0    0 01:27:30           66       78
-spine04(swp54)        4      65100      1898      1927        0    0    0 01:27:30           66       78
+leaf02(peerlink.4094) 4      65102      2188      2196        0    0    0 00:01:45           66       81
+spine01(swp51)        4      65100      2143      2175        0    0    0 00:01:45           66       81
+spine02(swp52)        4      65100      2148      2175        0    0    0 00:01:45           66       81
+spine03(swp53)        4      65100      2142      2176        0    0    0 00:01:45           66       81
+spine04(swp54)        4      65100      2144      2174        0    0    0 00:01:46           66       81
 
 Total number of neighbors 5
 ```
@@ -1144,9 +1144,9 @@ Verify EVPN VNI entries:
 ```bash
 cumulus@leaf01:mgmt:~$ net show evpn vni
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               10       6        2               default
-30         L2   vxlan48               10       6        2               default
-20         L2   vxlan48               10       6        2               default
+10         L2   vxlan48               11       6        2               default
+30         L2   vxlan48               11       6        2               default
+20         L2   vxlan48               11       6        2               default
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn vni
@@ -1172,73 +1172,83 @@ Advertise Gateway Macip: Enabled
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
-      age    bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
-----  -----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ----------------------
-+ 0   18239  br_default     permanent   peerlink    18239        44:38:39:00:00:01
-+ 1   6      br_default                 bond3       18101        46:38:39:00:00:33           30
-+ 10  7759   br_default     static      vxlan48     376          00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
-+ 11  7759   br_default     static      vxlan48     376          00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
-+ 12  18100  br_default                 vxlan48     18100        46:38:39:00:00:37           10    None  remote-dst:  10.0.1.34
-+ 13  18100  br_default                 vxlan48     18100        46:38:39:00:00:3b           20    None  remote-dst:  10.0.1.34
-+ 14  18100  br_default                 vxlan48     18100        46:38:39:00:00:3f           30    None  remote-dst:  10.0.1.34
-+ 15  18107  br_default                 vxlan48     18107        46:38:39:00:00:39           20    None  remote-dst:  10.0.1.34
-+ 16  18107  br_default                 vxlan48     18107        46:38:39:00:00:35           10    None  remote-dst:  10.0.1.34
-+ 17  18107  br_default                 vxlan48     18107        46:38:39:00:00:3d           30    None  remote-dst:  10.0.1.34
-+ 18  18114  br_default                 vxlan48     18114        44:38:39:00:00:3b           20    None  remote-dst:  10.0.1.34
-+ 19  18114  br_default                 vxlan48     18114        44:38:39:00:00:37           10    None  remote-dst:  10.0.1.34
-+ 2   14     br_default                 bond3       18108        46:38:39:00:00:31           30
-+ 20  18114  br_default                 vxlan48     18114        44:38:39:00:00:3f           30    None  remote-dst:  10.0.1.34
-+ 21  18220  br_default                 vxlan48     111          44:38:39:00:00:8f           10    None  remote-dst: 10.0.1.255
-+ 22  18223  br_default     static      vxlan48     18223        44:38:39:00:00:91           10    None  remote-dst: 10.0.1.255
-+ 23  18239  br_default     permanent   vxlan48     18239        3e:23:2f:85:0a:76                 None
-+ 24  18228                 permanent   vxlan48     3168         00:00:00:00:00:00  10             None  remote-dst: 10.0.1.255
-  24                                                                                                     remote-dst:  10.0.1.34
-+ 25  6      br_default                 bond1       18101        46:38:39:00:00:2d           10
-+ 26  14     br_default                 bond1       18108        46:38:39:00:00:2f           10
-+ 27  111    br_default                 bond1       114          44:38:39:00:00:2d           10
-+ 28  18239  br_default     permanent   bond1       18239        44:38:39:00:00:30
-+ 29  18238  br_default     permanent   br_default  18238        44:38:39:00:00:7a
-+ 3   128    br_default                 bond3       131          44:38:39:00:00:33           30
-+ 4   18239  br_default     permanent   bond3       18239        44:38:39:00:00:32
-+ 5   6      br_default                 bond2       18101        46:38:39:00:00:2b           20
-+ 6   14     br_default                 bond2       18108        46:38:39:00:00:29           20
-+ 7   6      br_default                 bond2       164          44:38:39:00:00:2b           20
-+ 8   18239  br_default     permanent   bond2       18239        44:38:39:00:00:2a
-+ 9   7759   br_default     static      vxlan48     379          00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
-
+      age   bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
+----  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ----------------------
++ 0   5837  br_default     permanent   peerlink    5837         44:38:39:00:00:01
++ 1   571   br_default                 bond2       571          44:38:39:00:00:29           20
++ 10  181   br_default     static      vxlan48     181          00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
++ 11  181   br_default                 vxlan48     181          44:38:39:00:00:39           20    None  remote-dst:  10.0.1.34
++ 12  181   br_default                 vxlan48     181          46:38:39:00:00:3b           20    None  remote-dst:  10.0.1.34
++ 13  181   br_default                 vxlan48     181          46:38:39:00:00:39           20    None  remote-dst:  10.0.1.34
++ 14  181   br_default                 vxlan48     181          44:38:39:00:00:3b           20    None  remote-dst:  10.0.1.34
++ 15  181   br_default                 vxlan48     181          44:38:39:00:00:3d           30    None  remote-dst:  10.0.1.34
++ 16  181   br_default                 vxlan48     181          46:38:39:00:00:3f           30    None  remote-dst:  10.0.1.34
++ 17  181   br_default                 vxlan48     181          46:38:39:00:00:3d           30    None  remote-dst:  10.0.1.34
++ 18  181   br_default                 vxlan48     181          44:38:39:00:00:3f           30    None  remote-dst:  10.0.1.34
++ 19  181   br_default                 vxlan48     181          44:38:39:00:00:35           10    None  remote-dst:  10.0.1.34
++ 2   1071  br_default                 bond2       5700         46:38:39:00:00:2b           20
++ 20  181   br_default                 vxlan48     181          46:38:39:00:00:37           10    None  remote-dst:  10.0.1.34
++ 21  181   br_default                 vxlan48     181          46:38:39:00:00:35           10    None  remote-dst:  10.0.1.34
++ 22  181   br_default                 vxlan48     181          44:38:39:00:00:37           10    None  remote-dst:  10.0.1.34
++ 23  5837  br_default     permanent   vxlan48     5837         9e:86:5e:7b:81:c9                 None
++ 24  181                  permanent   vxlan48     181          00:00:00:00:00:00  10             None  remote-dst: 10.0.1.255
+  24                                                                                                    remote-dst:  10.0.1.34
++ 25  571   br_default                 bond1       571          44:38:39:00:00:2f           10
++ 26  1071  br_default                 bond1       5700         46:38:39:00:00:2d           10
++ 27  2     br_default                 bond1       5706         46:38:39:00:00:2f           10
++ 28  225   br_default                 bond1       227          44:38:39:00:00:2d           10
++ 29  5837  br_default     permanent   bond1       5837         44:38:39:00:00:30
++ 3   2     br_default                 bond2       5706         46:38:39:00:00:29           20
++ 30  571   br_default                 bond3       571          44:38:39:00:00:31           30
++ 31  1071  br_default                 bond3       5700         46:38:39:00:00:33           30
++ 32  2     br_default                 bond3       5706         46:38:39:00:00:31           30
++ 33  1     br_default                 bond3       272          44:38:39:00:00:33           30
++ 34  5837  br_default     permanent   bond3       5837         44:38:39:00:00:32
++ 35  5836  br_default     permanent   br_default  5836         44:38:39:00:00:7a
++ 4   210   br_default                 bond2       212          44:38:39:00:00:2b           20
++ 5   5837  br_default     permanent   bond2       5837         44:38:39:00:00:2a
++ 6   181   br_default     static      vxlan48     181          00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
++ 7   75    br_default                 vxlan48     75           44:38:39:00:00:91           20    None  remote-dst: 10.0.1.255
++ 8   75    br_default     static      vxlan48     75           44:38:39:00:00:8f           20    None  remote-dst: 10.0.1.255
++ 9   181   br_default     static      vxlan48     181          00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
 ```
 ```bash
-
-cumulus@border01:mgmt:~$ nv show bridge domain br_default mac-table
-      age    bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
-----  -----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
-+ 0   18254  br_default     static      peerlink    45           44:38:39:00:00:91           30
-+ 1   18268  br_default     permanent   peerlink    18268        44:38:39:00:00:5d
-+ 10  18138  br_default                 vxlan48     18138        46:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
-+ 11  18139  br_default                 vxlan48     18139        46:38:39:00:00:29           20    None  remote-dst: 10.0.1.12
-+ 12  18139  br_default                 vxlan48     18139        46:38:39:00:00:31           30    None  remote-dst: 10.0.1.12
-+ 13  18139  br_default                 vxlan48     18139        46:38:39:00:00:2f           10    None  remote-dst: 10.0.1.12
-+ 14  18145  br_default                 vxlan48     18145        44:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
-+ 15  18145  br_default                 vxlan48     18145        44:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
-+ 16  18145  br_default                 vxlan48     18145        44:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
-+ 17  18145  br_default                 vxlan48     18145        44:38:39:00:00:2b           20    None  remote-dst: 10.0.1.12
-+ 18  18145  br_default                 vxlan48     18145        44:38:39:00:00:2d           10    None  remote-dst: 10.0.1.12
-+ 19  18145  br_default                 vxlan48     18145        44:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
-+ 2   18131  br_default                 vxlan48     18131        46:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
-+ 20  18268  br_default     permanent   vxlan48     18268        aa:86:3d:6f:3b:5b                 None
-+ 21  18259                 permanent   vxlan48     61           00:00:00:00:00:00  20             None  remote-dst: 10.0.1.12
-  21                                                                                                     remote-dst: 10.0.1.34
-+ 22                        permanent   br_default               00:00:00:00:00:10
-+ 23                        permanent   br_default               00:00:00:00:00:20
-+ 24                        permanent   br_default               00:00:00:00:00:30
-+ 25  18268  br_default     permanent   br_default  18268        44:38:39:00:00:8f           30
-+ 3   18131  br_default                 vxlan48     18131        46:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
-+ 4   18131  br_default                 vxlan48     18131        46:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
-+ 5   18132  br_default                 vxlan48     18132        46:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
-+ 6   18132  br_default                 vxlan48     18132        46:38:39:00:00:2d           10    None  remote-dst: 10.0.1.12
-+ 7   18132  br_default                 vxlan48     18132        46:38:39:00:00:2b           20    None  remote-dst: 10.0.1.12
-+ 8   18138  br_default                 vxlan48     18138        46:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
-+ 9   18138  br_default                 vxlan48     18138        46:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
+cumulus@border01:mgmt:~$ nv show bridge domain br_default mac-table 
+      age   bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
+----  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
++ 0   5889  br_default     static      peerlink    53           44:38:39:00:00:91           30
++ 1   5901  br_default     permanent   peerlink    5901         44:38:39:00:00:5d
++ 10  1002  br_default                 vxlan48     1002         44:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
++ 11  1002  br_default                 vxlan48     1002         46:38:39:00:00:2f           10    None  remote-dst: 10.0.1.12
++ 12  1002  br_default                 vxlan48     1002         44:38:39:00:00:2d           10    None  remote-dst: 10.0.1.12
++ 13  1002  br_default                 vxlan48     1002         46:38:39:00:00:2d           10    None  remote-dst: 10.0.1.12
++ 14  1008  br_default                 vxlan48     1008         44:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
++ 15  1008  br_default                 vxlan48     1008         44:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
++ 16  1008  br_default                 vxlan48     1008         44:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
++ 17  5765  br_default                 vxlan48     5765         46:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
++ 18  5765  br_default                 vxlan48     5765         46:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
++ 19  5765  br_default                 vxlan48     5765         46:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
++ 2   248   br_default                 vxlan48     248          44:38:39:00:00:2f           10    None  remote-dst: 10.0.1.12
++ 20  5771  br_default                 vxlan48     5771         46:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
++ 21  5771  br_default                 vxlan48     5771         46:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
++ 22  5771  br_default                 vxlan48     5771         46:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
++ 23  5782  br_default                 vxlan48     5782         44:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
++ 24  5782  br_default                 vxlan48     5782         44:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
++ 25  5782  br_default                 vxlan48     5782         44:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
++ 26  5901  br_default     permanent   vxlan48     5901         72:f4:bd:63:0f:b6                 None
++ 27  5892                 permanent   vxlan48     48           00:00:00:00:00:00  30             None  remote-dst: 10.0.1.12
+  27                                                                                                    remote-dst: 10.0.1.34
++ 28                       permanent   br_default               00:00:00:00:00:10
++ 29                       permanent   br_default               00:00:00:00:00:20
++ 3   248   br_default                 vxlan48     248          44:38:39:00:00:31           30    None  remote-dst: 10.0.1.12
++ 30                       permanent   br_default               00:00:00:00:00:30
++ 31  5900  br_default     permanent   br_default  5900         44:38:39:00:00:8f           30
++ 4   248   br_default                 vxlan48     248          44:38:39:00:00:29           20    None  remote-dst: 10.0.1.12
++ 5   1002  br_default                 vxlan48     1002         46:38:39:00:00:2b           20    None  remote-dst: 10.0.1.12
++ 6   1002  br_default                 vxlan48     1002         44:38:39:00:00:2b           20    None  remote-dst: 10.0.1.12
++ 7   1002  br_default                 vxlan48     1002         46:38:39:00:00:29           20    None  remote-dst: 10.0.1.12
++ 8   1002  br_default                 vxlan48     1002         46:38:39:00:00:31           30    None  remote-dst: 10.0.1.12
++ 9   1002  br_default                 vxlan48     1002         46:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
 ```
 
 Verify neighbor (ARP) entries are being learned (you can also use `arp -n` command as well):
@@ -1255,26 +1265,27 @@ cumulus@leaf01:mgmt:~$ ip neigh show
 ```
 ```bash
 cumulus@border01:mgmt:~$ ip neigh show
-169.254.0.1 dev swp54 lladdr 44:38:39:00:00:48 PERMANENT proto zebra
-169.254.0.1 dev swp53 lladdr 44:38:39:00:00:45 PERMANENT proto zebra
-10.1.20.105 dev vlan20-v0 lladdr 44:38:39:00:00:3b STALE
-10.1.20.105 dev vlan20 lladdr 44:38:39:00:00:3b REACHABLE
-169.254.0.1 dev swp51 lladdr 44:38:39:00:00:42 PERMANENT proto zebra
-192.168.200.250 dev eth0 lladdr 44:38:39:00:00:90 REACHABLE
-10.1.20.102 dev vlan20 lladdr 44:38:39:00:00:2b REACHABLE
-10.1.20.102 dev vlan20-v0 lladdr 44:38:39:00:00:2b STALE
-10.1.10.2 dev vlan10 lladdr 44:38:39:00:00:91 PERMANENT
-10.1.10.101 dev vlan10-v0 lladdr 44:38:39:00:00:2d STALE
-192.168.200.1 dev eth0 lladdr 44:38:39:00:00:66 REACHABLE
-10.1.30.103 dev vlan30-v0 lladdr 44:38:39:00:00:33 STALE
-10.1.20.2 dev vlan20 lladdr 44:38:39:00:00:91 PERMANENT
-10.1.10.101 dev vlan10 lladdr 44:38:39:00:00:2d REACHABLE
-10.1.30.103 dev vlan30 lladdr 44:38:39:00:00:33 REACHABLE
-169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:5e PERMANENT proto zebra
-10.1.30.106 dev vlan30-v0 lladdr 44:38:39:00:00:3f STALE
 10.1.30.106 dev vlan30 lladdr 44:38:39:00:00:3f REACHABLE
+169.254.0.1 dev swp51 lladdr 44:38:39:00:00:42 PERMANENT proto zebra 
 10.1.30.2 dev vlan30 lladdr 44:38:39:00:00:91 PERMANENT
-169.254.0.1 dev swp52 lladdr 44:38:39:00:00:44 PERMANENT proto zebra
+10.1.10.101 dev vlan10 lladdr 44:38:39:00:00:2d REACHABLE
+192.168.200.22 dev eth0 lladdr 44:38:39:00:00:65 STALE
+169.254.0.1 dev swp53 lladdr 44:38:39:00:00:45 PERMANENT proto zebra 
+10.1.20.102 dev vlan20 lladdr 44:38:39:00:00:2b REACHABLE
+169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:5e PERMANENT proto zebra 
+10.1.20.105 dev vlan20-v0 lladdr 44:38:39:00:00:3b STALE
+10.1.20.2 dev vlan20 lladdr 44:38:39:00:00:91 PERMANENT
+192.168.200.1 dev eth0 lladdr 44:38:39:00:00:66 REACHABLE
+10.1.30.106 dev vlan30-v0 lladdr 44:38:39:00:00:3f STALE
+10.1.10.2 dev vlan10 lladdr 44:38:39:00:00:91 PERMANENT
+169.254.0.1 dev swp54 lladdr 44:38:39:00:00:48 PERMANENT proto zebra 
+10.1.30.103 dev vlan30-v0 lladdr 44:38:39:00:00:33 STALE
+10.1.30.103 dev vlan30 lladdr 44:38:39:00:00:33 REACHABLE
+192.168.200.250 dev eth0 lladdr 44:38:39:00:00:90 REACHABLE
+169.254.0.1 dev swp52 lladdr 44:38:39:00:00:44 PERMANENT proto zebra 
+10.1.20.102 dev vlan20-v0 lladdr 44:38:39:00:00:2b STALE
+10.1.20.105 dev vlan20 lladdr 44:38:39:00:00:3b REACHABLE
+10.1.10.101 dev vlan10-v0 lladdr 44:38:39:00:00:2d STALE
 ...
 ```
 
@@ -1338,7 +1349,7 @@ B>* 10.10.10.104/32 [20/0] via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:3
 Verify that MAC address of gateway is being populated into EVPN:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn route 
-BGP table version is 14, local router ID is 10.10.10.1
+BGP table version is 15, local router ID is 10.10.10.1
 Status codes: s suppressed, d damped, h history, * valid, > best, i - internal
 Origin codes: i - IGP, e - EGP, ? - incomplete
 EVPN type-1 prefix: [1]:[ESI]:[EthTag]:[IPlen]:[VTEP-IP]:[Frag-id]
@@ -1350,6 +1361,10 @@ EVPN type-5 prefix: [5]:[EthTag]:[IPlen]:[IP]
    Network          Next Hop            Metric LocPrf Weight Path
                     Extended Community
 Route Distinguisher: 10.10.10.1:2
+*> [2]:[0]:[48]:[44:38:39:00:00:29] RD 10.10.10.1:2
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:20
 *> [2]:[0]:[48]:[44:38:39:00:00:2b] RD 10.10.10.1:2
                     10.0.1.12 (leaf01)
                                                        32768 i
@@ -1367,6 +1382,10 @@ Route Distinguisher: 10.10.10.1:2
                                                        32768 i
                     ET:8 RT:65101:20
 Route Distinguisher: 10.10.10.1:3
+*> [2]:[0]:[48]:[44:38:39:00:00:31] RD 10.10.10.1:3
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:30
 *> [2]:[0]:[48]:[44:38:39:00:00:33] RD 10.10.10.1:3
                     10.0.1.12 (leaf01)
                                                        32768 i
@@ -1388,6 +1407,10 @@ Route Distinguisher: 10.10.10.1:4
                     10.0.1.12 (leaf01)
                                                        32768 i
                     ET:8 RT:65101:10
+*> [2]:[0]:[48]:[44:38:39:00:00:2f] RD 10.10.10.1:4
+                    10.0.1.12 (leaf01)
+                                                       32768 i
+                    ET:8 RT:65101:10
 *> [2]:[0]:[48]:[46:38:39:00:00:2d] RD 10.10.10.1:4
                     10.0.1.12 (leaf01)
                                                        32768 i
@@ -1402,8 +1425,8 @@ Route Distinguisher: 10.10.10.1:4
                     ET:8 RT:65101:10
 Route Distinguisher: 10.10.10.3:2
 *  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.3:2
-                    10.0.1.34 (leaf02)
-                                                           0 65102 65100 65103 i
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
                     RT:65103:20 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.3:2
                     10.0.1.34 (spine01)
@@ -1418,15 +1441,11 @@ Route Distinguisher: 10.10.10.3:2
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.3:2
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:20 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
@@ -1438,15 +1457,15 @@ Route Distinguisher: 10.10.10.3:2
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.3:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:20 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
@@ -1458,12 +1477,16 @@ Route Distinguisher: 10.10.10.3:2
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.3:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
+                    RT:65103:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
                     RT:65103:20 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
                     10.0.1.34 (spine01)
@@ -1478,19 +1501,11 @@ Route Distinguisher: 10.10.10.3:2
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.3:2
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:20 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
                     10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:20 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
-                    10.0.1.34 (spine03)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
@@ -1498,13 +1513,21 @@ Route Distinguisher: 10.10.10.3:2
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
                     10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
-Route Distinguisher: 10.10.10.3:3
-*  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.3:3
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
+                    RT:65103:20 ET:8
+Route Distinguisher: 10.10.10.3:3
+*  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.3:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
                     RT:65103:30 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.3:3
                     10.0.1.34 (spine01)
@@ -1519,15 +1542,11 @@ Route Distinguisher: 10.10.10.3:3
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.3:3
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:30 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
@@ -1539,15 +1558,15 @@ Route Distinguisher: 10.10.10.3:3
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.3:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:30 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
@@ -1559,12 +1578,16 @@ Route Distinguisher: 10.10.10.3:3
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.3:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
+                    RT:65103:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
                     RT:65103:30 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
                     10.0.1.34 (spine01)
@@ -1579,19 +1602,11 @@ Route Distinguisher: 10.10.10.3:3
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.3:3
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:30 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
                     10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:30 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
-                    10.0.1.34 (spine03)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
@@ -1599,13 +1614,21 @@ Route Distinguisher: 10.10.10.3:3
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
                     10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
-Route Distinguisher: 10.10.10.3:4
-*  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.3:4
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
+                    RT:65103:30 ET:8
+Route Distinguisher: 10.10.10.3:4
+*  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.3:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
                     RT:65103:10 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.3:4
                     10.0.1.34 (spine01)
@@ -1620,15 +1643,11 @@ Route Distinguisher: 10.10.10.3:4
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.3:4
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:10 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
@@ -1640,15 +1659,15 @@ Route Distinguisher: 10.10.10.3:4
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:10 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
@@ -1660,12 +1679,16 @@ Route Distinguisher: 10.10.10.3:4
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
+                    RT:65103:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65103 i
                     RT:65103:10 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
                     10.0.1.34 (spine01)
@@ -1680,10 +1703,6 @@ Route Distinguisher: 10.10.10.3:4
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.3:4
-                    10.0.1.34 (spine02)
-                                                           0 65100 65103 i
-                    RT:65103:10 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65103 i
                     RT:65103:10 ET:8
@@ -1691,27 +1710,23 @@ Route Distinguisher: 10.10.10.3:4
                     10.0.1.34 (spine02)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
-                    10.0.1.34 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:10 ET:8
 *> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
                     10.0.1.34 (spine01)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
+                    10.0.1.34 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
                     10.0.1.34 (spine04)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
-Route Distinguisher: 10.10.10.4:2
-*  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.4:2
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.3:4
                     10.0.1.34 (leaf02)
-                                                           0 65102 65100 65104 i
-                    RT:65104:20 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.4:2
-                    10.0.1.34 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:20 ET:8
+                                                           0 65102 65100 65103 i
+                    RT:65103:10 ET:8
+Route Distinguisher: 10.10.10.4:2
 *  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.4:2
                     10.0.1.34 (spine02)
                                                            0 65100 65104 i
@@ -1724,12 +1739,16 @@ Route Distinguisher: 10.10.10.4:2
                     10.0.1.34 (spine03)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
+*  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.4:2
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:39] RD 10.10.10.4:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
@@ -1741,15 +1760,15 @@ Route Distinguisher: 10.10.10.4:2
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
+*  [2]:[0]:[48]:[44:38:39:00:00:3b] RD 10.10.10.4:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:20 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
@@ -1761,12 +1780,16 @@ Route Distinguisher: 10.10.10.4:2
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+*  [2]:[0]:[48]:[46:38:39:00:00:39] RD 10.10.10.4:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
+                    RT:65104:20 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
                     RT:65104:20 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
                     10.0.1.34 (spine01)
@@ -1781,19 +1804,11 @@ Route Distinguisher: 10.10.10.4:2
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3b] RD 10.10.10.4:2
-                    10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:20 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
                     10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:20 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
-                    10.0.1.34 (spine03)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
@@ -1801,18 +1816,18 @@ Route Distinguisher: 10.10.10.4:2
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
                     10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
-Route Distinguisher: 10.10.10.4:3
-*  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.4:3
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:2
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
-                    RT:65104:30 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.4:3
-                    10.0.1.34 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:30 ET:8
+                    RT:65104:20 ET:8
+Route Distinguisher: 10.10.10.4:3
 *  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.4:3
                     10.0.1.34 (spine02)
                                                            0 65100 65104 i
@@ -1825,12 +1840,16 @@ Route Distinguisher: 10.10.10.4:3
                     10.0.1.34 (spine03)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
+*  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.4:3
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:3d] RD 10.10.10.4:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
@@ -1842,15 +1861,15 @@ Route Distinguisher: 10.10.10.4:3
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
+*  [2]:[0]:[48]:[44:38:39:00:00:3f] RD 10.10.10.4:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:30 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
@@ -1862,12 +1881,16 @@ Route Distinguisher: 10.10.10.4:3
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+*  [2]:[0]:[48]:[46:38:39:00:00:3d] RD 10.10.10.4:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
+                    RT:65104:30 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
                     RT:65104:30 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
                     10.0.1.34 (spine01)
@@ -1882,19 +1905,11 @@ Route Distinguisher: 10.10.10.4:3
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:3f] RD 10.10.10.4:3
-                    10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:30 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
                     10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:30 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
-                    10.0.1.34 (spine03)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
@@ -1902,18 +1917,18 @@ Route Distinguisher: 10.10.10.4:3
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
+                    10.0.1.34 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
                     10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
-Route Distinguisher: 10.10.10.4:4
-*  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.4:4
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:3
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
-                    RT:65104:10 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.4:4
-                    10.0.1.34 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:10 ET:8
+                    RT:65104:30 ET:8
+Route Distinguisher: 10.10.10.4:4
 *  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.4:4
                     10.0.1.34 (spine02)
                                                            0 65100 65104 i
@@ -1926,12 +1941,16 @@ Route Distinguisher: 10.10.10.4:4
                     10.0.1.34 (spine03)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.4:4
+                    10.0.1.34 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:35] RD 10.10.10.4:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
@@ -1943,15 +1962,15 @@ Route Distinguisher: 10.10.10.4:4
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[44:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:10 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
-                    10.0.1.34 (spine04)
+                    10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
@@ -1963,12 +1982,16 @@ Route Distinguisher: 10.10.10.4:4
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
-                    10.0.1.34 (spine02)
+                    10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
-*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[46:38:39:00:00:35] RD 10.10.10.4:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
+                    RT:65104:10 ET:8
+*  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
+                    10.0.1.34 (spine02)
+                                                           0 65100 65104 i
                     RT:65104:10 ET:8
 *> [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
                     10.0.1.34 (spine01)
@@ -1983,10 +2006,6 @@ Route Distinguisher: 10.10.10.4:4
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
 *  [2]:[0]:[48]:[46:38:39:00:00:37] RD 10.10.10.4:4
-                    10.0.1.34 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:10 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
                     10.0.1.34 (leaf02)
                                                            0 65102 65100 65104 i
                     RT:65104:10 ET:8
@@ -1994,29 +2013,25 @@ Route Distinguisher: 10.10.10.4:4
                     10.0.1.34 (spine02)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
-*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
-                    10.0.1.34 (spine03)
-                                                           0 65100 65104 i
-                    RT:65104:10 ET:8
 *> [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
                     10.0.1.34 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (spine03)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
 *  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
                     10.0.1.34 (spine04)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.34] RD 10.10.10.4:4
+                    10.0.1.34 (leaf02)
+                                                           0 65102 65100 65104 i
+                    RT:65104:10 ET:8
 Route Distinguisher: 10.10.10.63:2
 *  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway
 *> [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
@@ -2024,19 +2039,19 @@ Route Distinguisher: 10.10.10.63:2
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway
 *  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
@@ -2044,19 +2059,19 @@ Route Distinguisher: 10.10.10.63:2
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway
 *> [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
@@ -2064,19 +2079,19 @@ Route Distinguisher: 10.10.10.63:2
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway
 *  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.20.3] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
@@ -2084,39 +2099,39 @@ Route Distinguisher: 10.10.10.63:2
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65163 i
+                    RT:65163:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
                     RT:65163:20 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
                     10.0.1.255 (spine01)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
                     10.0.1.255 (spine04)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:2
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65163 i
                     RT:65163:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:20 ET:8
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:20 ET:8
 *> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
@@ -2124,20 +2139,20 @@ Route Distinguisher: 10.10.10.63:2
                                                            0 65100 65163 i
                     RT:65163:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65163 i
+                    RT:65163:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:20 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:2
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
                     RT:65163:20 ET:8
 Route Distinguisher: 10.10.10.63:3
 *  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway
 *> [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
@@ -2145,19 +2160,19 @@ Route Distinguisher: 10.10.10.63:3
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway
 *  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
@@ -2165,19 +2180,19 @@ Route Distinguisher: 10.10.10.63:3
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway
 *> [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
@@ -2185,19 +2200,19 @@ Route Distinguisher: 10.10.10.63:3
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway
 *  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.30.3] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
@@ -2205,19 +2220,19 @@ Route Distinguisher: 10.10.10.63:3
                                                            0 65100 65163 i
                     RT:65163:30 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:30 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:30 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
@@ -2225,19 +2240,19 @@ Route Distinguisher: 10.10.10.63:3
                                                            0 65100 65163 i
                     RT:65163:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:3
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65163 i
                     RT:65163:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:30 ET:8
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:30 ET:8
 *> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
@@ -2245,20 +2260,20 @@ Route Distinguisher: 10.10.10.63:3
                                                            0 65100 65163 i
                     RT:65163:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65163 i
+                    RT:65163:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:30 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:3
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
                     RT:65163:30 ET:8
 Route Distinguisher: 10.10.10.63:4
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway
 *> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
@@ -2266,19 +2281,19 @@ Route Distinguisher: 10.10.10.63:4
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
@@ -2286,19 +2301,19 @@ Route Distinguisher: 10.10.10.63:4
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway
 *> [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
@@ -2306,19 +2321,19 @@ Route Distinguisher: 10.10.10.63:4
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway
 *  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
                     10.0.1.255 (spine03)
                                                            0 65100 65163 i
-                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
                     10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[32]:[10.1.10.3] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
@@ -2326,39 +2341,39 @@ Route Distinguisher: 10.10.10.63:4
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f]:[128]:[fe80::4638:39ff:fe00:8f] RD 10.10.10.63:4
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65163 i
+                    RT:65163:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65163 i
                     RT:65163:10 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
                     10.0.1.255 (spine01)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
+                    10.0.1.255 (spine03)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
                     10.0.1.255 (spine04)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91] RD 10.10.10.63:4
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65163 i
                     RT:65163:10 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
-                    10.0.1.255 (spine03)
-                                                           0 65100 65163 i
-                    RT:65163:10 ET:8
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65163 i
                     RT:65163:10 ET:8
 *> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
@@ -2366,13 +2381,21 @@ Route Distinguisher: 10.10.10.63:4
                                                            0 65100 65163 i
                     RT:65163:10 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65163 i
+                    RT:65163:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65163 i
+                    RT:65163:10 ET:8
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.63:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65163 i
                     RT:65163:10 ET:8
 Route Distinguisher: 10.10.10.64:2
 *  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65164 i
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway
 *> [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
                     10.0.1.255 (spine01)
@@ -2387,12 +2410,12 @@ Route Distinguisher: 10.10.10.64:2
                                                            0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway
 *  [2]:[0]:[48]:[00:00:00:00:00:20]:[32]:[10.1.20.1] RD 10.10.10.64:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
                     10.0.1.255 (spine01)
@@ -2407,12 +2430,16 @@ Route Distinguisher: 10.10.10.64:2
                                                            0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[00:00:00:00:00:20]:[128]:[fe80::200:ff:fe00:20] RD 10.10.10.64:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
                     RT:65164:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
                     10.0.1.255 (spine03)
@@ -2422,17 +2449,13 @@ Route Distinguisher: 10.10.10.64:2
                     10.0.1.255 (spine04)
                                                            0 65100 65164 i
                     RT:65164:20 ET:8
-*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
-                    10.0.1.255 (spine01)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:20 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway
 *> [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
                     10.0.1.255 (spine01)
@@ -2447,12 +2470,12 @@ Route Distinguisher: 10.10.10.64:2
                                                            0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway
 *  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.20.2] RD 10.10.10.64:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
                     10.0.1.255 (spine01)
@@ -2467,12 +2490,16 @@ Route Distinguisher: 10.10.10.64:2
                                                            0 65100 65164 i
                     RT:65164:20 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:20 ET:8 Default Gateway ND:Router Flag
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:20 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
                     RT:65164:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
                     10.0.1.255 (spine03)
@@ -2482,18 +2509,14 @@ Route Distinguisher: 10.10.10.64:2
                     10.0.1.255 (spine04)
                                                            0 65100 65164 i
                     RT:65164:20 ET:8
-*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
-                    10.0.1.255 (spine01)
-                                                           0 65100 65164 i
-                    RT:65164:20 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:2
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
                     RT:65164:20 ET:8
 Route Distinguisher: 10.10.10.64:3
 *  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65164 i
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway
 *> [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
                     10.0.1.255 (spine01)
@@ -2508,12 +2531,12 @@ Route Distinguisher: 10.10.10.64:3
                                                            0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway
 *  [2]:[0]:[48]:[00:00:00:00:00:30]:[32]:[10.1.30.1] RD 10.10.10.64:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
                     10.0.1.255 (spine01)
@@ -2528,12 +2551,16 @@ Route Distinguisher: 10.10.10.64:3
                                                            0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[00:00:00:00:00:30]:[128]:[fe80::200:ff:fe00:30] RD 10.10.10.64:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
                     RT:65164:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
                     10.0.1.255 (spine03)
@@ -2543,17 +2570,13 @@ Route Distinguisher: 10.10.10.64:3
                     10.0.1.255 (spine04)
                                                            0 65100 65164 i
                     RT:65164:30 ET:8
-*> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
-                    10.0.1.255 (spine01)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:30 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway
 *> [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
                     10.0.1.255 (spine01)
@@ -2568,12 +2591,12 @@ Route Distinguisher: 10.10.10.64:3
                                                            0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway
 *  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.30.2] RD 10.10.10.64:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
                     10.0.1.255 (spine01)
@@ -2588,12 +2611,16 @@ Route Distinguisher: 10.10.10.64:3
                                                            0 65100 65164 i
                     RT:65164:30 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:30 ET:8 Default Gateway ND:Router Flag
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:30 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
                     RT:65164:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
                     10.0.1.255 (spine03)
@@ -2603,18 +2630,14 @@ Route Distinguisher: 10.10.10.64:3
                     10.0.1.255 (spine04)
                                                            0 65100 65164 i
                     RT:65164:30 ET:8
-*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
-                    10.0.1.255 (spine01)
-                                                           0 65100 65164 i
-                    RT:65164:30 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:3
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
                     RT:65164:30 ET:8
 Route Distinguisher: 10.10.10.64:4
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65164 i
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway
 *> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
                     10.0.1.255 (spine01)
@@ -2629,12 +2652,12 @@ Route Distinguisher: 10.10.10.64:4
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
                     10.0.1.255 (spine01)
@@ -2649,19 +2672,11 @@ Route Distinguisher: 10.10.10.64:4
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
-                    RT:65164:10 ET:8
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
-                    10.0.1.255 (spine03)
-                                                           0 65100 65164 i
-                    RT:65164:10 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
-                    10.0.1.255 (spine04)
+                    10.0.1.255 (spine02)
                                                            0 65100 65164 i
                     RT:65164:10 ET:8
 *> [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
@@ -2669,19 +2684,19 @@ Route Distinguisher: 10.10.10.64:4
                                                            0 65100 65164 i
                     RT:65164:10 ET:8
 *  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:10 ET:8
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
                     10.0.1.255 (spine03)
                                                            0 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
                     10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:8f] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway
 *> [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
@@ -2689,19 +2704,19 @@ Route Distinguisher: 10.10.10.64:4
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway
 *  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
-                    10.0.1.255 (leaf02)
-                                                           0 65102 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
                     10.0.1.255 (spine03)
                                                            0 65100 65164 i
-                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
-*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
                     10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[32]:[10.1.10.2] RD 10.10.10.64:4
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway ND:Router Flag
 *> [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
@@ -2709,12 +2724,24 @@ Route Distinguisher: 10.10.10.64:4
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway ND:Router Flag
 *  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
-                    10.0.1.255 (spine02)
+                    10.0.1.255 (spine03)
                                                            0 65100 65164 i
                     RT:65164:10 ET:8 Default Gateway ND:Router Flag
-*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
+                    10.0.1.255 (spine04)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [2]:[0]:[48]:[44:38:39:00:00:91]:[128]:[fe80::4638:39ff:fe00:91] RD 10.10.10.64:4
                     10.0.1.255 (leaf02)
                                                            0 65102 65100 65164 i
+                    RT:65164:10 ET:8 Default Gateway ND:Router Flag
+*  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (spine02)
+                                                           0 65100 65164 i
+                    RT:65164:10 ET:8
+*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
+                    10.0.1.255 (spine01)
+                                                           0 65100 65164 i
                     RT:65164:10 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
                     10.0.1.255 (spine03)
@@ -2724,16 +2751,12 @@ Route Distinguisher: 10.10.10.64:4
                     10.0.1.255 (spine04)
                                                            0 65100 65164 i
                     RT:65164:10 ET:8
-*> [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
-                    10.0.1.255 (spine01)
-                                                           0 65100 65164 i
-                    RT:65164:10 ET:8
 *  [3]:[0]:[32]:[10.0.1.255] RD 10.10.10.64:4
-                    10.0.1.255 (spine02)
-                                                           0 65100 65164 i
+                    10.0.1.255 (leaf02)
+                                                           0 65102 65100 65164 i
                     RT:65164:10 ET:8
 
-Displayed 78 prefixes (342 paths) 
+Displayed 81 prefixes (345 paths)  
 ```
 
 ### SNMP 
@@ -2963,40 +2986,40 @@ ubuntu@server:mgmt:~$ netq show vxlan
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
 ----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
-border01          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
+border01          20         EVPN         10.0.1.255       20     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:56:22 2022
                                                                   10.0.1.12(leaf02, leaf01)
-border01          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
+border01          10         EVPN         10.0.1.255       10     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:56:22 2022
                                                                   10.0.1.12(leaf02, leaf01)
-border01          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 14:19:59 2022
+border01          30         EVPN         10.0.1.255       30     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:56:22 2022
                                                                   10.0.1.12(leaf02, leaf01)
-border02          20         EVPN         10.0.1.255       20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
+border02          20         EVPN         10.0.1.255       20     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:46:38 2022
                                                                   10.0.1.12(leaf02, leaf01)
-border02          10         EVPN         10.0.1.255       10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
+border02          10         EVPN         10.0.1.255       10     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:46:38 2022
                                                                   10.0.1.12(leaf02, leaf01)
-border02          30         EVPN         10.0.1.255       30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 13:38:29 2022
+border02          30         EVPN         10.0.1.255       30     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:46:38 2022
                                                                   10.0.1.12(leaf02, leaf01)
-leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 12:33:59 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Tue Jun 14 11:46:15 2022
-                                                                  10.0.1.255(border01, border02)
-leaf03            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.255(border01, border02),     Tue Jul  5 15:39:00 2022
+                                                                  10.0.1.34(leaf03, leaf04)
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.255(border01, border02),     Tue Jul  5 15:39:00 2022
+                                                                  10.0.1.34(leaf03, leaf04)
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.255(border01, border02),     Tue Jul  5 15:39:00 2022
+                                                                  10.0.1.34(leaf03, leaf04)
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.255(border01, border02),     Tue Jul  5 15:38:58 2022
+                                                                  10.0.1.34(leaf03, leaf04)
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.255(border01, border02),     Tue Jul  5 15:38:58 2022
+                                                                  10.0.1.34(leaf03, leaf04)
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.255(border01, border02),     Tue Jul  5 15:38:58 2022
+                                                                  10.0.1.34(leaf03, leaf04)
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jul  5 15:39:05 2022
                                                                   10.0.1.12(leaf02, leaf01)
-leaf03            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jul  5 15:39:05 2022
                                                                   10.0.1.12(leaf02, leaf01)
-leaf03            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 14:00:49 2022
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jul  5 15:39:05 2022
                                                                   10.0.1.12(leaf02, leaf01)
-leaf04            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jul  5 15:38:54 2022
                                                                   10.0.1.12(leaf02, leaf01)
-leaf04            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jul  5 15:38:54 2022
                                                                   10.0.1.12(leaf02, leaf01)
-leaf04            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jun 14 11:30:55 2022
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jul  5 15:38:54 2022
                                                                   10.0.1.12(leaf02, leaf01)
 ```
