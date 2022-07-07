@@ -643,6 +643,14 @@ cumulus@leaf01:mgmt:~$ nv config show
                     enable: on
                 remote-as: external
             router-id: 10.10.10.1
+      mgmt:
+        router:
+          static:
+            0.0.0.0/0:
+              address-family: ipv4-unicast
+              via:
+                192.168.200.1:
+                  type: ipv4-address
     interface:
       bond1-3:
         bond:
@@ -794,6 +802,8 @@ nv set vrf default router bgp neighbor swp54 type unnumbered
 nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
 nv set vrf default router bgp peer-group underlay remote-as external
 nv set vrf default router bgp router-id 10.10.10.1
+nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast
+nv set vrf mgmt router static 0.0.0.0/0 via 192.168.200.1 type ipv4-address
 nv set interface bond1-3 bond lacp-bypass on
 nv set interface bond1-3 bond mlag enable on
 nv set interface bond1-3 bond mode lacp
@@ -987,11 +997,11 @@ Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       135       134        0    0    0 00:03:46           12       13
-spine01(swp51)        4      65100       142       148        0    0    0 00:03:51            8       13
-spine02(swp52)        4      65100       142       147        0    0    0 00:03:51            8       13
-spine03(swp53)        4      65100       142       148        0    0    0 00:03:51            8       13
-spine04(swp54)        4      65100       142       147        0    0    0 00:03:51            8       13
+leaf02(peerlink.4094) 4      65102       345       340        0    0    0 00:14:22           11       12
+spine01(swp51)        4      65100       349       342        0    0    0 00:14:26            7       12
+spine02(swp52)        4      65100       350       343        0    0    0 00:14:27            7       12
+spine03(swp53)        4      65100       349       342        0    0    0 00:14:26            7       12
+spine04(swp54)        4      65100       350       343        0    0    0 00:14:27            7       12
 
 Total number of neighbors 5
 
@@ -1010,11 +1020,11 @@ Peers 5, using 114 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102       135       134        0    0    0 00:03:47           24       36
-spine01(swp51)        4      65100       142       148        0    0    0 00:03:52           24       36
-spine02(swp52)        4      65100       142       147        0    0    0 00:03:52           24       36
-spine03(swp53)        4      65100       142       148        0    0    0 00:03:52           24       36
-spine04(swp54)        4      65100       142       147        0    0    0 00:03:52           24       36
+leaf02(peerlink.4094) 4      65102       345       340        0    0    0 00:14:23           24       36
+spine01(swp51)        4      65100       349       342        0    0    0 00:14:27           24       36
+spine02(swp52)        4      65100       350       343        0    0    0 00:14:28           24       36
+spine03(swp53)        4      65100       349       342        0    0    0 00:14:27           24       36
+spine04(swp54)        4      65100       350       343        0    0    0 00:14:28           24       36
 
 Total number of neighbors 5
 ```
@@ -1045,49 +1055,49 @@ Flags: * - Kernel
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
-      age   bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
-----  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
-+ 0   2400  br_default     permanent   peerlink    2400         44:38:39:00:00:01
-+ 1   82    br_default                 bond3       2263         46:38:39:00:00:33           30
-+ 10  279   br_default                 vxlan48     279          46:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
-+ 11  279   br_default                 vxlan48     279          44:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
-+ 12  279   br_default                 vxlan48     279          46:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
-+ 13  279   br_default                 vxlan48     279          46:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
-+ 14  2400  br_default     permanent   vxlan48     2400         02:0b:a8:8a:32:1f                 None
-+ 15  279                  permanent   vxlan48     279          00:00:00:00:00:00  30             None  remote-dst: 10.0.1.34
-+ 16  82    br_default                 bond1       2263         46:38:39:00:00:2d           10
-+ 17  18    br_default                 bond1       2271         46:38:39:00:00:2f           10
-+ 18  82    br_default                 bond1       785          44:38:39:00:00:2d           10
-+ 19  2400  br_default     permanent   bond1       2400         44:38:39:00:00:30
-+ 2   18    br_default                 bond3       2271         46:38:39:00:00:31           30
-+ 20  82    br_default                 bond2       2263         46:38:39:00:00:2b           20
-+ 21  18    br_default                 bond2       2271         46:38:39:00:00:29           20
-+ 22  82    br_default                 bond2       2286         44:38:39:00:00:2b           20
-+ 23  2400  br_default     permanent   bond2       2400         44:38:39:00:00:2a
-+ 24  2399  br_default     permanent   br_default  2399         44:38:39:00:00:7a
-+ 3   82    br_default                 bond3       2286         44:38:39:00:00:33           30
-+ 4   2400  br_default     permanent   bond3       2400         44:38:39:00:00:32
-+ 5   279   br_default                 vxlan48     246          44:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
-+ 6   279   br_default                 vxlan48     279          46:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
-+ 7   279   br_default                 vxlan48     279          46:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
-+ 8   279   br_default                 vxlan48     279          44:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
-+ 9   279   br_default                 vxlan48     279          46:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
+      age  bridge-domain  entry-type  interface   last-update  mac                src-vni  vlan  vni   Summary
+----  ---  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
++ 0   931  br_default     permanent   peerlink    931          44:38:39:00:00:01
++ 1   109  br_default                 bond1       794          46:38:39:00:00:2d           10
++ 10  794  br_default                 vxlan48     794          46:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
++ 11  794  br_default                 vxlan48     794          46:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
++ 12  802  br_default                 vxlan48     802          46:38:39:00:00:35           10    None  remote-dst: 10.0.1.34
++ 13  802  br_default                 vxlan48     802          46:38:39:00:00:39           20    None  remote-dst: 10.0.1.34
++ 14  802  br_default                 vxlan48     802          46:38:39:00:00:3d           30    None  remote-dst: 10.0.1.34
++ 15  816  br_default                 vxlan48     816          44:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
++ 16  816  br_default                 vxlan48     816          44:38:39:00:00:3f           30    None  remote-dst: 10.0.1.34
++ 17  816  br_default                 vxlan48     816          44:38:39:00:00:3b           20    None  remote-dst: 10.0.1.34
++ 18  931  br_default     permanent   vxlan48     931          96:fc:ed:fa:c2:71                 None
++ 19  923                 permanent   vxlan48     923          00:00:00:00:00:00  20             None  remote-dst: 10.0.1.34
++ 2   19   br_default                 bond1       802          46:38:39:00:00:2f           10
++ 20  109  br_default                 bond2       794          46:38:39:00:00:2b           20
++ 21  19   br_default                 bond2       802          46:38:39:00:00:29           20
++ 22  109  br_default                 bond2       815          44:38:39:00:00:2b           20
++ 23  931  br_default     permanent   bond2       931          44:38:39:00:00:2a
++ 24  930  br_default     permanent   br_default  930          44:38:39:00:00:7a
++ 3   215  br_default                 bond1       736          44:38:39:00:00:2d           10
++ 4   931  br_default     permanent   bond1       931          44:38:39:00:00:30
++ 5   109  br_default                 bond3       794          46:38:39:00:00:33           30
++ 6   19   br_default                 bond3       802          46:38:39:00:00:31           30
++ 7   109  br_default                 bond3       815          44:38:39:00:00:33           30
++ 8   931  br_default     permanent   bond3       931          44:38:39:00:00:32
++ 9   794  br_default                 vxlan48     794          46:38:39:00:00:37           10    None  remote-dst: 10.0.1.34
 ```
 
 Verify neighbor (ARP) entries are being learned (you can also use `arp -n` command as well):
 ```bash
 cumulus@leaf01:mgmt:~$ ip neigh show
-169.254.0.1 dev swp52 lladdr 44:38:39:00:00:0c PERMANENT proto zebra
-192.168.200.250 dev eth0 lladdr 44:38:39:00:00:90 REACHABLE
-169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:02 PERMANENT proto zebra
 169.254.0.1 dev swp53 lladdr 44:38:39:00:00:0e PERMANENT proto zebra
+169.254.0.1 dev swp52 lladdr 44:38:39:00:00:0c PERMANENT proto zebra
 192.168.200.1 dev eth0 lladdr 44:38:39:00:00:66 REACHABLE
 169.254.0.1 dev swp54 lladdr 44:38:39:00:00:10 PERMANENT proto zebra
+192.168.200.250 dev eth0 lladdr 44:38:39:00:00:90 REACHABLE
+169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:02 PERMANENT proto zebra
 169.254.0.1 dev swp51 lladdr 44:38:39:00:00:0a PERMANENT proto zebra
 ...
 ```
 
-Verify routes are learned over the default VRF for inter-VLAN routed peers:
+Verify that MAC address of the servers is being populated into EVPN:
 ```bash
 cumulus@leaf01:mgmt:~$ net show route vrf default
 show ip route vrf default
@@ -1098,33 +1108,33 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        F - PBR, f - OpenFabric, Z - FRR,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
-C>* 10.0.1.12/32 is directly connected, lo, 00:41:02
-B>* 10.0.1.34/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:05:49
-  *                     via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:05:49
-  *                     via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:05:49
-  *                     via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:05:49
-C>* 10.10.10.1/32 is directly connected, lo, 00:41:13
-B>* 10.10.10.2/32 [20/0] via fe80::4638:39ff:fe00:2, peerlink.4094, weight 1, 00:05:49
-B>* 10.10.10.3/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:05:49
-  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:05:49
-  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:05:49
-  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:05:49
-B>* 10.10.10.4/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:05:49
-  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:05:49
-  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:05:49
-  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:05:49
-B>* 10.10.10.63/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:05:49
-  *                       via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:05:49
-  *                       via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:05:49
-  *                       via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:05:49
-B>* 10.10.10.64/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:05:49
-  *                       via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:05:49
-  *                       via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:05:49
-  *                       via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:05:49
-B>* 10.10.10.101/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:05:49
-B>* 10.10.10.102/32 [20/0] via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:05:49
-B>* 10.10.10.103/32 [20/0] via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:05:49
-B>* 10.10.10.104/32 [20/0] via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:05:49
+C>* 10.0.1.12/32 is directly connected, lo, 00:16:40
+B>* 10.0.1.34/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:16:40
+  *                     via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:16:40
+  *                     via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:16:40
+  *                     via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:16:40
+C>* 10.10.10.1/32 is directly connected, lo, 00:16:50
+B>* 10.10.10.2/32 [20/0] via fe80::4638:39ff:fe00:2, peerlink.4094, weight 1, 00:16:41
+B>* 10.10.10.3/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:16:45
+  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:16:45
+  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:16:45
+  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:16:45
+B>* 10.10.10.4/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:16:45
+  *                      via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:16:45
+  *                      via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:16:45
+  *                      via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:16:45
+B>* 10.10.10.63/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:16:46
+  *                       via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:16:46
+  *                       via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:16:46
+  *                       via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:16:46
+B>* 10.10.10.64/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:16:45
+  *                       via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:16:45
+  *                       via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:16:45
+  *                       via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:16:45
+B>* 10.10.10.101/32 [20/0] via fe80::4638:39ff:fe00:a, swp51, weight 1, 00:16:46
+B>* 10.10.10.102/32 [20/0] via fe80::4638:39ff:fe00:c, swp52, weight 1, 00:16:46
+B>* 10.10.10.103/32 [20/0] via fe80::4638:39ff:fe00:e, swp53, weight 1, 00:16:46
+B>* 10.10.10.104/32 [20/0] via fe80::4638:39ff:fe00:10, swp54, weight 1, 00:16:46
 ...
 ```
 
@@ -1812,50 +1822,50 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 1   1   server04                                                                                     uplink          default                               eth2
     2   leaf04          swp1            10                                                                                           vni: 10               swp54
-    3   spine04         swp4                                         swp4            default         swp2            default                               swp2
-    4   leaf02          swp54                  vni: 10                                                                                                     swp1            10
+    3   spine04         swp4                                         swp4            default         swp1            default                               swp1
+    4   leaf01          swp54                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 2   1   server04                                                                                     uplink          default                               eth2
     2   leaf04          swp1            10                                                                                           vni: 10               swp53
-    3   spine03         swp4                                         swp4            default         swp2            default                               swp2
-    4   leaf02          swp53                  vni: 10                                                                                                     swp1            10
+    3   spine03         swp4                                         swp4            default         swp1            default                               swp1
+    4   leaf01          swp53                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 3   1   server04                                                                                     uplink          default                               eth2
     2   leaf04          swp1            10                                                                                           vni: 10               swp52
-    3   spine02         swp4                                         swp4            default         swp2            default                               swp2
-    4   leaf02          swp52                  vni: 10                                                                                                     swp1            10
+    3   spine02         swp4                                         swp4            default         swp1            default                               swp1
+    4   leaf01          swp52                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 4   1   server04                                                                                     uplink          default                               eth2
     2   leaf04          swp1            10                                                                                           vni: 10               swp51
-    3   spine01         swp4                                         swp4            default         swp2            default                               swp2
-    4   leaf02          swp51                  vni: 10                                                                                                     swp1            10
+    3   spine01         swp4                                         swp4            default         swp1            default                               swp1
+    4   leaf01          swp51                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 5   1   server04                                                                                     uplink          default                               eth1
     2   leaf03          swp1            10                                                                                           vni: 10               swp54
-    3   spine04         swp3                                         swp3            default         swp2            default                               swp2
-    4   leaf02          swp54                  vni: 10                                                                                                     swp1            10
+    3   spine04         swp3                                         swp3            default         swp1            default                               swp1
+    4   leaf01          swp54                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 6   1   server04                                                                                     uplink          default                               eth1
     2   leaf03          swp1            10                                                                                           vni: 10               swp53
-    3   spine03         swp3                                         swp3            default         swp2            default                               swp2
-    4   leaf02          swp53                  vni: 10                                                                                                     swp1            10
+    3   spine03         swp3                                         swp3            default         swp1            default                               swp1
+    4   leaf01          swp53                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 7   1   server04                                                                                     uplink          default                               eth1
     2   leaf03          swp1            10                                                                                           vni: 10               swp52
-    3   spine02         swp3                                         swp3            default         swp2            default                               swp2
-    4   leaf02          swp52                  vni: 10                                                                                                     swp1            10
+    3   spine02         swp3                                         swp3            default         swp1            default                               swp1
+    4   leaf01          swp52                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 8   1   server04                                                                                     uplink          default                               eth1
     2   leaf03          swp1            10                                                                                           vni: 10               swp51
-    3   spine01         swp3                                         swp3            default         swp2            default                               swp2
-    4   leaf02          swp51                  vni: 10                                                                                                     swp1            10
+    3   spine01         swp3                                         swp3            default         swp1            default                               swp1
+    4   leaf01          swp51                  vni: 10                                                                                                     swp1            10
     5   server01        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```

@@ -615,15 +615,15 @@ cumulus@leaf01:mgmt:~$ nv config show
       message:
         post-login: |-
           #####################################################################################
-          #                     You are successfully logged in to: leaf01                     #
+          #                     You are successfully logged in to: leaf01      #
           #####################################################################################
         pre-login: |-
           #####################################################################################
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.1      #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed      #
           #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
-          #  For any questions or technical support, visit our community site at:             #
-          #  https://www.nvidia.com/en-us/support                                             #
+          #  For any questions or technical support, visit our community site at:      #
+          #  https://www.nvidia.com/en-us/support      #
           #####################################################################################
       timezone: Etc/UTC
     vrf:
@@ -663,6 +663,14 @@ cumulus@leaf01:mgmt:~$ nv config show
                     enable: on
                 remote-as: external
             router-id: 10.10.10.1
+      mgmt:
+        router:
+          static:
+            0.0.0.0/0:
+              address-family: ipv4-unicast
+              via:
+                192.168.200.1:
+                  type: ipv4-address
     interface:
       bond1-3:
         bond:
@@ -838,7 +846,7 @@ nv set system message post-login '##############################################
 nv set system message pre-login '#####################################################################################
 #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
-#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     #
+#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.#
 #  For any questions or technical support, visit our community site at:             #
 #  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################'
@@ -861,6 +869,8 @@ nv set vrf default router bgp neighbor swp54 type unnumbered
 nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
 nv set vrf default router bgp peer-group underlay remote-as external
 nv set vrf default router bgp router-id 10.10.10.1
+nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast
+nv set vrf mgmt router static 0.0.0.0/0 via 192.168.200.1 type ipv4-address
 nv set interface bond1-3 bond lacp-bypass on
 nv set interface bond1-3 bond mlag enable on
 nv set interface bond1-3 bond mode lacp

@@ -440,15 +440,15 @@ cumulus@leaf01:mgmt:~$ nv config show
       message:
         post-login: |-
           #####################################################################################
-          #                     You are successfully logged in to: leaf01                     #
+          #                     You are successfully logged in to: leaf01      #
           #####################################################################################
         pre-login: |-
           #####################################################################################
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.1                                            #
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.1      #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed      #
           #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
-          #  For any questions or technical support, visit our community site at:             #
-          #  https://www.nvidia.com/en-us/support                                             #
+          #  For any questions or technical support, visit our community site at:      #
+          #  https://www.nvidia.com/en-us/support      #
           #####################################################################################
       timezone: Etc/UTC
     vrf:
@@ -488,6 +488,14 @@ cumulus@leaf01:mgmt:~$ nv config show
                     enable: on
                 remote-as: external
             router-id: 10.10.10.1
+      mgmt:
+        router:
+          static:
+            0.0.0.0/0:
+              address-family: ipv4-unicast
+              via:
+                192.168.200.1:
+                  type: ipv4-address
     interface:
       bond1-3:
         bond:
@@ -3036,4 +3044,4 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_centralize
 ```
 
 <!-- AIR:tour -->
-?cache=7
+?cache=8

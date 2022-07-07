@@ -262,7 +262,7 @@ ntp:
 playbook_dir: /home/ubuntu/cumulus_ansible_modules/playbooks
 snmp:
     addresses:
-    - 192.168.200.7/24@mgmt
+    - 192.168.200.7@mgmt
     - udp6:[::1]:161
     rocommunity: public
 spine_leaf_interface:
@@ -370,15 +370,17 @@ vrf_mgmt:
     - address 127.0.0.1/8
     - address ::1/128
     name: mgmt
-    routes:
-    - 0.0.0.0/0 192.168.200.1
+    routes_nvue:
+    -   prefix: 0.0.0.0/0
+        via: 192.168.200.1
 vrfs:
 -   extras:
     - address 127.0.0.1/8
     - address ::1/128
     name: mgmt
-    routes:
-    - 0.0.0.0/0 192.168.200.1
+    routes_nvue:
+    -   prefix: 0.0.0.0/0
+        via: 192.168.200.1
 vx_version: 5.1
 vxlan_anycast_id: 12
 vxlan_anycast_loopback: 10.0.1.12/32

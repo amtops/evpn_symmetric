@@ -68,6 +68,14 @@
                 enable: on
               l2vpn-evpn:
                 enable: on
+      mgmt:
+        router:
+          static:
+            0.0.0.0/0:
+              via:
+                192.168.200.1:
+                  type: ipv4-address
+              address-family: ipv4-unicast
     interface:
       eth0:
         ip:
