@@ -1,156 +1,455 @@
-# EVPN Multi-Homing Inventory
+# Distributed EVPN Symmetric Routing With Multi-Homing Inventory
 
-This repository holds all the configurations for a standardized deployment using the following technologies:
+This repository holds the best-practice configuration for deployment of the distributed inter-subnet routing using [EVPN Symmetric](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) control plane with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the all-active server redundant environment with [EVPN Multihoming](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) configuration to present EVPN fabric with **standardized L2 redundancy** on the ToR switches. We use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to accomplish that.
 
-* BGP underlay
-* VXLAN encapsulation server connectivity
-* EVPN Multihoming mode control plane
-* Distributed gateway routing, with SVI as gateways living on border leafs
+When using the symmetric model, each VTEP bridges and routes the traffic (ingress and egress). The layer 2 traffic is being bridged (VLAN-L2VNI) on the leaf ingress host port, then routed to special transit VNI which is used for all routed VXLAN traffic, called the L3VNI. All VXLAN traffic must be routed onto this L3VNI, tunneled across the layer 3 infrastructure, and routed off the L3VNI to the appropriate VLAN at the destination VTEP and ultimately bridged to the destination host.
 
+In this model, the leaf switches only need to host the VLANs (mapped to VNIs) located on its rack and the L3VNI and its associated VLAN. This is because the ingress leaf switch doesn’t need to know the destination VNI. 
 
-## Demo architecture
+Multitenancy requires one L3VNI per VRF, and all switches participating in that VRF must be configured with the same L3VNI. The egress leaf uses the L3VNI to identify the VRF in which to route the packet.
+
+Check out [Cumulus Linux documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/) for more information and examples.
+
+Check out this [blog](https://developer.nvidia.com/blog/looking-behind-the-curtain-of-evpn-traffic-flows/) to deeper understand the EVPN traffic flows in a virtulized enironment.
+
+EVPN Multihoming [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) is the standards-based replacement for [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) to provide L2 server redundancy on to the Top-of-Rack level.
+
+When using EVPN-MH you get these benefits:
+ * No peerlink (ISL) is needed between the ToR switches
+ * More than two ToR can be used
+ * Single BGP-EVPN control plane
+ * Multi-vendor interoperability
+
+With EVPN-MH ToR switches are divided into Ethernet Segments (ES). All segment peers synchronize their MAC database based on their unique ES-ID to forward traffic to the connected servers. 
+
+Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
+
+Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
+
+## Features and Services
+
+This demo includes the following features and services:
+
+ * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundacy
+ * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-50/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
+ * [Protocol Independent Multicast - PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
+ * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
+ * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/) overlay encapsulation data plane
+ * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
+ * [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/)
+ * [Distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing)
+ * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
+ * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
+ * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
+ * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
+ * [TACACS+ Client](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Authentication-Authorization-and-Accounting/TACACS/)
+ * [NVUE Snippets](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Snippets/)
+
+## Demo Topology Information 
+
+### Devices
+
+The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+
+| __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
+| -------- | ---------- | --------- | ---------- | ------------ |
+| leaf01   | border01   | spine01   | server01   | fw1          |
+| leaf02   | border02   | spine02   | server02   | fw2          |
+| leaf02   |            | spine03   | server03   |              |
+| leaf04   |            | spine04   | server04   |              |
+|          |            |           | server05   |              |
+|          |            |           | server06   |              |
+|          |            |           | server07   |              |
+|          |            |           | server08   |              |
+
+**Note:** `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. E.g. custom fw apps to route between VRFs or services running on the servers.
 
 ### IPAM
 
-Servers are configured for access vlan. The servers use a route for 10.0.0.0/8 pointing to the firewall (10.1.<VLAN#>.1).
+#### Hosts
 
-#### Server IPs
-```
-server01
-  vlan 10
-    10.1.10.101/24
-server02
-  vlan 20
-    10.1.20.102/24
-server03
-  vlan 30
-    10.1.30.103/24
-server04
-  vlan 10
-    10.1.10.104/24
-server05
-  vlan 20
-    10.1.20.105/24
-server06
-  vlan 30
-    10.1.30.106/24
-```
-#### Switch IPs
-```
-leaf01
-  vlan 10
-    10.1.10.2/24 vrf RED
-    00:00:00:00:00:10 10.1.10.1/24 vrf RED
-  vlan 20
-    10.1.20.2/24 vrf RED
-    00:00:00:00:00:20 10.1.20.1/24 vrf RED
-  vlan 30
-    10.1.30.2/24 vrf BLUE
-    00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-leaf02
-  vlan 10
-    10.1.10.3/24 vrf RED
-    00:00:00:00:00:10 10.1.10.1/24 vrf RED
-  vlan 20
-    10.1.20.3/24 vrf RED
-    00:00:00:00:00:20 10.1.20.1/24 vrf RED
-  vlan 30
-    10.1.30.3/24 vrf BLUE
-    00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-leaf03
-  vlan 10
-    10.1.10.4/24 vrf RED
-    00:00:00:00:00:10 10.1.10.1/24 vrf RED
-  vlan 20
-    10.1.20.4/24 vrf RED
-    00:00:00:00:00:20 10.1.20.1/24 vrf RED
-  vlan 30
-    10.1.30.4/24 vrf BLUE
-    00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-leaf04
-  vlan 10
-    10.1.10.5/24 vrf RED
-    00:00:00:00:00:10 10.1.10.1/24 vrf RED
-  vlan 20
-    10.1.20.5/24 vrf RED
-    00:00:00:00:00:20 10.1.20.1/24 vrf RED
-  vlan 30
-    10.1.30.5/24 vrf BLUE
-    00:00:00:00:00:30 10.1.30.1/24 vrf BLUE
-border01
-  vlan 101
-    10.1.101.64/24 vrf RED
-    00:00:00:00:00:01 10.1.101.1/24 vrf RED
-  vlan 102
-    10.1.102.64/24 vrf BLUE
-    00:00:00:00:00:02 10.1.102.1/24 vrf BLUE
-border02
-  vlan 101
-    10.1.101.65/24 vrf RED
-    00:00:00:00:00:01 10.1.101.1/24 vrf RED
-  vlan 102
-    10.1.102.65/24 vrf BLUE
-    00:00:00:00:00:02 10.1.102.1/24 vrf BLUE
-```
+| __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
+| ---------   | ------------- | ------- | -------- | ----------------- |
+| server01    | eth0          | mgmt.   |          | 192.168.200.10/24 |
+|             | uplink        | RED     | 10       | 10.1.10.101/24    |
+| server02    | eth0          | mgmt.   |          | 192.168.200.11/24 |
+|             | uplink        | RED     | 20       | 10.1.20.102/24    |
+| server03    | eth0          | mgmt.   |          | 192.168.200.12/24 |
+|             | uplink        | BLUE    | 30       | 10.1.30.103/24    |
+| server04    | eth0          | mgmt.   |          | 192.168.200.13/24 |
+|             | uplink        | RED     | 10       | 10.1.10.104/24    |
+| server05    | eth0          | mgmt.   |          | 192.168.200.14/24 |
+|             | uplink        | RED     | 20       | 10.1.20.105/24    |
+| server06    | eth0          | mgmt.   |          | 192.168.200.15/24 |
+|             | uplink        | BLUE    | 30       | 10.1.30.106/24    |
+| server07    | eth0          | mgmt.   |          | 192.168.200.18/24 |
+| server08    | eth0          | mgmt.   |          | 192.168.200.19/24 |
+| fw1         | eth0          | mgmt.   |          | 192.168.200.20/24 |
+| fw2         | eth0          | mgmt.   |          | 192.168.200.21/24 |
 
+#### Switches
 
-### Features
+| __Hostname__| __Interface__ | __VRF__ | __VLAN__ | __IP Address__    |
+| ---------   | ------------- | ------- | -------- | ----------------- |
+| leaf01      | eth0          | mgmt.   |          | 192.168.200.6/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
+|             | vlan10        | RED     | 10       | 10.1.10.2/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.2/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.2/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.1/32     |
+| leaf02      | eth0          | mgmt.   |          | 192.168.200.7/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
+|             | vlan10        | RED     | 10       | 10.1.10.3/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.3/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.3/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.2/32     |
+| leaf03      | eth0          | mgmt.   |          | 192.168.200.8/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
+|             | vlan10        | RED     | 10       | 10.1.10.4/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.4/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.4/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.3/32     |
+| leaf04      | eth0          | mgmt.   |          | 192.168.200.9/24  |
+|             | bond1         | RED     | 10       |                   |
+|             | bond2         | RED     | 20       |                   |
+|             | bond3         | BLUE    | 30       |                   |
+|             | vlan10        | RED     | 10       | 10.1.10.5/24      |
+|             | vlan10-v0     | RED     | 10       | 10.1.10.1/24      |
+|             | vlan20        | RED     | 20       | 10.1.20.5/24      |
+|             | vlan20-v0     | RED     | 20       | 10.1.20.1/24      |
+|             | vlan30        | BLUE    | 30       | 10.1.30.5/24      |
+|             | vlan30-v0     | BLUE    | 30       | 10.1.30.1/24      |
+|             | lo            | default |          | 10.10.10.4/32     |
+| border01    | eth0          | mgmt.   |          | 192.168.200.16/24 |
+|             | lo            | default |          | 10.10.10.63/32    |
+| border02    | eth0          | mgmt.   |          | 192.168.200.17/24 |
+|             | lo            | default |          | 10.10.10.64/32    |
+| spine01     | eth0          | mgmt.   |          | 192.168.200.2/24  |
+|             | lo            | default |          | 10.10.10.101/32   |
+| spine02     | eth0          | mgmt.   |          | 192.168.200.3/24  |
+|             | lo            | default |          | 10.10.10.102/32   |
+| spine03     | eth0          | mgmt.   |          | 192.168.200.4/24  |
+|             | lo            | default |          | 10.10.10.103/32   |
+| spine04     | eth0          | mgmt.   |          | 192.168.200.5/24  |
+|             | lo            | default |          | 10.10.10.104/32   |
 
-This automation repo is used to demonstrate the following features:
- * BGP unnumbered underlay fabric
- * VXLAN overlay encapsulation data plane
- * EVPN overlay control plane
- * EVPN-PIM for BUM traffic
- * EVPN Multi-homing to replace MLAG
+Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.
 
-### PTM
+### Physical Connectivity
 
-```
-cumulus@border01:mgmt:~$ sudo ptmctl -dl
----------------------------------------------------------------------------------------------------------------------
-port   cbl     exp             act             sysname   portID  portDescr                  match   last
-       status  nbr             nbr                                                          on      upd
----------------------------------------------------------------------------------------------------------------------
-swp51  pass    spine01:swp5    spine01:swp5    spine01   swp5    to leaf                    IfName  14d:10h:27m:59s
-swp50  pass    border02:swp50  border02:swp50  border02  swp50   bond member of rp_link     IfName  10d:8h:18m:30s
-swp49  pass    border02:swp49  border02:swp49  border02  swp49   bond member of rp_link     IfName  10d:8h:18m:30s
-swp52  pass    spine02:swp5    spine02:swp5    spine02   swp5    to leaf                    IfName  10d:8h:18m:27s
-swp53  pass    spine03:swp5    spine03:swp5    spine03   swp5    to leaf                    IfName  10d:8h:18m:27s
-swp54  pass    spine04:swp5    spine04:swp5    spine04   swp5    to leaf                    IfName  10d:8h:18m:11s
-swp3   pass    fw1:swp1        fw1:swp1        fw1       swp1    bond member of borderBond  IfName  4h:21m:33s
-```
+__Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
+----------- | -------------- | --------------- | ----------------- |
+| leaf01    | swp1           | eth1(uplink)    | server01          |
+|           | swp2           | eth1(uplink)    | server02          |
+|           | swp3           | eth1(uplink)    | server03          |
+|           | swp51          | swp1            | spine01           |
+|           | swp52          | swp1            | spine02           |
+|           | swp53          | swp1            | spine03           |
+|           | swp54          | swp1            | spine04           |
+| leaf02    | swp1           | eth2(uplink)    | server01          |
+|           | swp2           | eth2(uplink)    | server02          |
+|           | swp3           | eth2(uplink)    | server03          |
+|           | swp51          | swp2            | spine01           |
+|           | swp52          | swp2            | spine02           |
+|           | swp53          | swp2            | spine03           |
+|           | swp54          | swp2            | spine04           |
+| leaf03    | swp1           | eth1(uplink)    | server04          |
+|           | swp2           | eth1(uplink)    | server05          |
+|           | swp3           | eth1(uplink)    | server06          |
+|           | swp51          | swp3            | spine01           |
+|           | swp52          | swp3            | spine02           |
+|           | swp53          | swp3            | spine03           |
+|           | swp54          | swp3            | spine04           |
+| leaf04    | swp1           | eth2(uplink)    | server04          |
+|           | swp2           | eth2(uplink)    | server05          |
+|           | swp3           | eth2(uplink)    | server06          |
+|           | swp51          | swp4            | spine01           |
+|           | swp52          | swp4            | spine02           |
+|           | swp53          | swp4            | spine03           |
+|           | swp54          | swp4            | spine04           |
+| border01  | swp1           | eth1            | server07          |
+|           | swp2           | eth1            | server08          |
+|           | swp3           | eth1            | fw1               |
+|           | swp4           | eth1            | fw2               |
+|           | swp51          | swp5            | spine01           |
+|           | swp52          | swp5            | spine02           |
+|           | swp53          | swp5            | spine03           |
+|           | swp54          | swp5            | spine04           |
+| border02  | swp1           | eth2            | server07          |
+|           | swp2           | eth2            | server08          |
+|           | swp3           | eth2            | fw1               |
+|           | swp4           | eth2            | fw2               |
+|           | swp51          | swp6            | spine01           |
+|           | swp52          | swp6            | spine02           |
+|           | swp53          | swp6            | spine03           |
+|           | swp54          | swp6            | spine04           |
 
 ## Automation
 
 ### Ansible
 
-Prerequisites:
-- Cumulus Linux Reference Topology (cldemo2) has already been started and is running
-- From a shell session on the oob-mgmt-server inside of the simulation
+To configure the topoloty to EVPN Symmetric inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
+Then follow the below steps from a shell session on the ansible server (`oob-mgmt-server` if in NVIDIA Air)
 
-**Note: If you used the start-script.sh to start the simulation, the directory is already present on the oob-mgmt-server**
-
-1) Clone the repo
+1) Clone the `cumulus_ansible_modules` repo:
 ```
-git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git && cd cumulus_ansible_modules
+ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
 ```
 
-2) Test ansible
-```
-ansible all -i inventories/evpn_mh/hosts -m ping
+2) Navigate to the `evpn_demo_nvue` branch:
+```bash
+ubuntu@server:~$ cd cumulus_ansible_modules/
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
 ```
 
-3) Run the ansible playbook to deploy the demo to the fabric
+3) Test ansible server and topology devices connectivity using ansible `ping` module:
+```bash
+ubuntu@server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_mh/hosts -m ping
+fw1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine04 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine03 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+fw2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+border01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+border02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+spine02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf04 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf03 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+leaf02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server02 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server01 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server03 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server04 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server05 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server06 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server08 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+server07 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
 ```
-ansible-playbook playbooks/deploy.yml -i inventories/evpn_mh/hosts --diff
+
+3) Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
+```bash
+ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_mh/hosts --diff
 ```
 
 ### Playbook Structure
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `configs/`
-<!-- AIR:tour -->
+* Backup configurations are stored in `config/` folder of the invetory 
+```bash
+ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_mh/config
+```
+
+## Network Configuratrion and Connectivity Validation
+
+### Device Access
+
+To enable device login using its hostname, you need to set its IP address in the ansible server `etc/hosts` file. 
+
+e.g.
+```bash
+192.168.200.2 spine01
+192.168.200.3 spine02
+192.168.200.4 spine03
+192.168.200.5 spine04
+192.168.200.6 leaf01
+192.168.200.7 leaf02
+192.168.200.8 leaf03
+192.168.200.9 leaf04
+192.168.200.10 server01
+192.168.200.11 server02
+192.168.200.12 server03
+192.168.200.13 server04
+192.168.200.14 server05
+192.168.200.15 server06
+192.168.200.16 border01
+192.168.200.17 border02
+192.168.200.18 server07
+192.168.200.19 server08
+192.168.200.20 fw1
+192.168.200.21 fw2
+192.168.200.250 netq-ts
+```
+
+Login to the servers and firewalls using `ubuntu` username - `ssh ubuntu@<hostname>` or `ssh ubuntu@<ip-address>`.
+
+Default servers credentials are:<br> 
+Username: ***ubuntu***<br>
+Password: ***nvidia*** 
+```bash
+ubuntu@server:~$ ssh ubuntu@server01
+```
+Login to the switches using `cumulus` username - `ssh cumulus@<hostname>` or `ssh cumulus@<ip-address>`.
+
+Default switches credentials are:<br> 
+Username: ***cumulus***<br>
+Password: ***CumulusLinux!*** 
+```bash
+ubuntu@server:~$ ssh cumulus@leaf01
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Validate
 
 ### Server to Server connectivity

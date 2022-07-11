@@ -11,35 +11,42 @@ loopback:
 eth0:
   ips:
     - "{{ eth0_ip }}"
+netq_agent_border:
+  latency: 609
+  buffer_occ: 43
 interfaces:
+  - {name: swp1}
+  - {name: swp2}
+  - {name: swp3}
+  - {name: swp4}
   - {name: swp51, options: "{{ leaf_spine_interface }}"}
   - {name: swp52, options: "{{ leaf_spine_interface }}"}
   - {name: swp53, options: "{{ leaf_spine_interface }}"}
   - {name: swp54, options: "{{ leaf_spine_interface }}"}
-bonds:
-  - name: "bond1"
-    ports: ["swp3"]
-    es_id: 1
-    es_df_pref: "{{ es_df_pref | default( 1 ) }}"
-    bridge:
-      vids: [101, 102]
-    options:
-      mtu: 9000
-vnis:
-  - "{{ vni101 }}"
-  - "{{ vni102 }}"
+#bonds:
+#  - name: "bond1"
+#    ports: ["swp3"]
+#    es_id: 1
+#    es_df_pref: "{{ es_df_pref | default( 1 ) }}"
+#    bridge:
+#      vids: [101, 102]
+#    options:
+#      mtu: 9000
+vnis_vrr:
+#  - "{{ vni101 }}"
+#  - "{{ vni102 }}"
   - "{{ vniRED }}"
   - "{{ vniBLUE }}"
 bridge:
   ports:
-    - "{{ vni101.name }}"
-    - "{{ vni102.name }}"
+#    - "{{ vni101.name }}"
+#    - "{{ vni102.name }}"
     - "{{ vniRED.name }}"
     - "{{ vniBLUE.name }}"
     - "bond1"
-  vids:
-    - 101
-    - 102
+#  vids:
+#    - 101
+#    - 102
 msdp:
   mesh:
     - border01
@@ -49,8 +56,8 @@ evpn_mh:
   rp: true
   sysmac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
 vlans:
-  - "{{ vlan101 }}"
-  - "{{ vlan102 }}"
+#  - "{{ vlan101 }}"
+#  - "{{ vlan102 }}"
   - "{{ vlan4001 }}"
   - "{{ vlan4002 }}"
 vrfs:
