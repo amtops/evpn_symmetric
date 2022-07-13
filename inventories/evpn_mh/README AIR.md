@@ -2229,7 +2229,7 @@ Conflicted Bonds Test    : passed
 ProtoDown Bonds Test     : passed
 SVI Test                 : passed
 ```
-All avaliable validations:
+Check all available netq validations using the `netq check <tab>` command:
 ```bash
 cumulus@oob-mgmt-server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
@@ -2247,7 +2247,7 @@ cumulus@oob-mgmt-server:mgmt:~$ netq check
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
-Network connectivity check:
+Network connectivity check (could take a few minutes):
 ```bash
 cumulus@oob-mgmt-server:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
 Number of Paths: 16
