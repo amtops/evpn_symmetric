@@ -32,6 +32,7 @@
               enable: on
               local-id: "{{ bond.es_id }}"
               mac-address: "{{ evpn_mh.sysmac }}""
+{%     endif %}
 {%   if bond.options is defined %}
 {%     if bond.options.extras is defined %}
               stp:
