@@ -24,6 +24,14 @@
                 '{{ vid }}': {}
 {%              endfor %}{# vids #}
 {%     endif %}
+{% if evpn_mh is defined %}
+        evpn:
+          multihoming:
+            segment:
+              df-preference: "{{ bond.es_df_pref }}"
+              enable: on
+              local-id: "{{ bond.es_id }}"
+              mac-address: "{{ evpn_mh.sysmac }}""
 {%   if bond.options is defined %}
 {%     if bond.options.extras is defined %}
               stp:

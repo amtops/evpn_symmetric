@@ -8,7 +8,12 @@
 {% endif %}
 {% endif %}
 {% endfor %}
-    router:
+{% if evpn_mh is defined %}
+      multihoming:
+        enable: on
+        startup-delay: "{{ evpn_mh.startup_delay }} "
+{% endif %}
+router:
       bgp:
         enable: on
     vrf:

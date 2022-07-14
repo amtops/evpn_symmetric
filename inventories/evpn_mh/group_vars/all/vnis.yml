@@ -22,7 +22,7 @@ vni30:
     access: 30
   vxlan_id: 30
   extras:
-    - "vxlan-mcastgrp {{ pim.rp_mcast_range | nthhost( 30 ) }}"
+    - "{{ pim.rp_mcast_range | nthhost( 30 ) }}"
 #vni101:
 #  name: vni101
 #  type: "l2"

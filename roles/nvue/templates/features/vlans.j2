@@ -9,6 +9,15 @@
             '{{ vlan.id }}':
               vni:
                 '{{ vlan.id }}': {}
+{% if vnis_vrr is defined %}
+{% for vni in vnis_vrr %}
+{% if vni.extras is defined %}
+                flooding:
+                  enable: on
+                  multicast-group: "{{ vni.extras }}"
+{% endif %}
+{% endfor -%}
+{% endif %}
 {% endif -%}
 {% endfor -%}
 {% elif vlan10_border is defined and vlan20_border is defined and vlan30_border is defined %}
