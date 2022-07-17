@@ -53,6 +53,7 @@ msdp:
     - border02
   source: "{{ vxlan_local_loopback | ipaddr('address') }}"
 evpn_mh:
+  startup_delay: 10
   rp: true
   sysmac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
 vlans:
