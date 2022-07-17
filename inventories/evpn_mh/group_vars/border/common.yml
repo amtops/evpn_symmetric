@@ -43,7 +43,7 @@ bridge:
 #    - "{{ vni102.name }}"
     - "{{ vniRED.name }}"
     - "{{ vniBLUE.name }}"
-    - "bond1"
+#    - "bond1"
 #  vids:
 #    - 101
 #    - 102
