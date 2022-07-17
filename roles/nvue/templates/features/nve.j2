@@ -1,6 +1,7 @@
     nve:
       vxlan:
 {% if loopback.vxlan_local_tunnel_ip is defined %}
+        arp-nd-suppress: on
         enable: on
         source:
           address: {{ loopback.vxlan_local_tunnel_ip }}

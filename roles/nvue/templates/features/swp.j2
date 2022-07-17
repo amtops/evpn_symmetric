@@ -4,4 +4,8 @@
           state:
             up: {}
         type: swp
+{% if evpn_mh_uplink %}
+        evpn:
+          multihoming:
+            uplink: on
 {%   endfor %}
