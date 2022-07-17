@@ -24,16 +24,16 @@
                  flooding:
                    enable: on
                    multicast-group: {{ vni10.extras }}
-{% elif vni10 is defined %}
-               '{{ vni10.vxlan_id }}':
+{% elif vni20 is defined %}
+               '{{ vni20.vxlan_id }}':
                  flooding:
                    enable: on
-                   multicast-group: {{ vni10.extras }}
-{% elif vni10 is defined %}
-               '{{ vni10.vxlan_id }}':
+                   multicast-group: {{ vni20.extras }}
+{% elif vni30 is defined %}
+               '{{ vni30.vxlan_id }}':
                  flooding:
                    enable: on
-                   multicast-group: {{ vni10.extras }}
+                   multicast-group: {{ vni30.extras }}
 {% endif %}
 {% endif %}
 {% endfor %}
