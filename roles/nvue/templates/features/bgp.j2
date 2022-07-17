@@ -8,7 +8,7 @@
 {% endif %}
 {% endif %}
 {% endfor %}
-{% if evpn_mh is defined %}
+{% if evpn_mh is defined and inventory_hostname not in groups['spine']%}
       multihoming:
         enable: on
         startup-delay: {{ evpn_mh.startup_delay }}
