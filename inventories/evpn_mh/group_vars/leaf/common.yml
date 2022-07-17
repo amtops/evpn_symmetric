@@ -112,6 +112,7 @@ bgp:
   vrfs:
     - name: RED
       router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+      vxlan_id_nvue: 4001
       address_family:
         - name: ipv4_unicast
           redistribute:
@@ -121,6 +122,7 @@ bgp:
             - "advertise ipv4 unicast"
     - name: BLUE
       router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+      vxlan_id_nvue: 4002
       address_family:
         - name: ipv4_unicast
           redistribute:

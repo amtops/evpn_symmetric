@@ -8,10 +8,10 @@ vrf_mgmt:
     - "address ::1/128"
 vrf_RED:
   name: RED
-  vxlan_id: 4001
+  vxlan_id_nvue: 4001
 vrf_RED_border:
   name: RED
-  vxlan_id: 4001
+  vxlan_id_nvue: 4001
 #  routes:
 #    - 10.1.30.0/24 10.1.101.4
 vrf_BLUE:
