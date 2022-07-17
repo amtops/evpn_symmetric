@@ -24,6 +24,12 @@
                 '{{ vid }}': {}
 {%              endfor %}{# vids #}
 {%     endif %}
+{%   if bond.options is defined %}
+{%     if bond.options.extras is defined %}
+              stp:
+                bpdu-guard: on
+                auto-edge: on
+                admin-edge: on
 {% if evpn_mh is defined %}
         evpn:
           multihoming:
@@ -33,12 +39,6 @@
               local-id: "{{ bond.es_id }}"
               mac-address: "{{ evpn_mh.sysmac }}""
 {%     endif %}
-{%   if bond.options is defined %}
-{%     if bond.options.extras is defined %}
-              stp:
-                bpdu-guard: on
-                auto-edge: on
-                admin-edge: on
 {%     endif %}{# bond.options.extras #}
 {%   endif %}{# bond.options #}
 {%   endif %}{# bond.bridge #}
