@@ -14,27 +14,26 @@
 {% endfor %}
 {% endif %}
 {% if vnis_vrr is defined and evpn_mh is defined %} {# only for evpn_mh #}
-          vlan:
+         vlan:
 {% for vlan in vlans %}
 {%- if not "hwaddress" in vlan %}
-            '{{ vlan.id }}':
-              vni:
+           '{{ vlan.id }}':
+             vni:
 {% if vni10 is defined %}
-                '{{ vni10.vxlan_id }}':
-                  flooding:
-                    enable: on
-                    multicast-group: {{ vni10.extras }}
+               '{{ vni10.vxlan_id }}':
+                 flooding:
+                   enable: on
+                   multicast-group: {{ vni10.extras }}
 {% elif vni10 is defined %}
-                '{{ vni10.vxlan_id }}':
-                  flooding:
-                    enable: on
-                    multicast-group: {{ vni10.extras }}
-
+               '{{ vni10.vxlan_id }}':
+                 flooding:
+                   enable: on
+                   multicast-group: {{ vni10.extras }}
 {% elif vni10 is defined %}
-                '{{ vni10.vxlan_id }}':
-                  flooding:
-                    enable: on
-                    multicast-group: {{ vni10.extras }}
+               '{{ vni10.vxlan_id }}':
+                 flooding:
+                   enable: on
+                   multicast-group: {{ vni10.extras }}
 {% endif %}
 {% endif %}
 {% endfor %}
