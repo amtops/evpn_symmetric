@@ -18,19 +18,19 @@
 {% for vlan in vlans %}
 {%- if not "hwaddress" in vlan %}
            '{{ vlan.id }}':
-{% if vlan.id == "10" %}
+{% if vlan == vlan10 %}
              vni:
                '{{ vni10.vxlan_id }}':
                  flooding:
                    enable: on
                    multicast-group: {{ vni10.extras }}
-{% elif vlan.id == "20" %}
+{% elif vlan == vlan20 %}
              vni:
                '{{ vni20.vxlan_id }}':
                  flooding:
                    enable: on
                    multicast-group: {{ vni20.extras }}
-{% elif vlan.id == "30" %}
+{% elif vlan == vlan30 %}
              vni:
                '{{ vni30.vxlan_id }}':
                  flooding:
