@@ -4,14 +4,15 @@
           state:
             up: {}
         type: swp
-{% if evpn_mh_uplink and inventory_hostname not in groups['spine'] %}
+{% if leaf_spine_interface.evpn_mh_uplink and inventory_hostname not in groups['spine'] %}
         evpn:
           multihoming:
             uplink: on
 {% endif %}
-{% if pim %}
+{% if leaf_spine_interface.pim and inventory_hostname not in groups['spine'] %}
         router:
           pim:
             enable: on            
+{% elif spine_leaf_interface.pim and inventory_hostname in groups['spine'] %}
 {% endif %}
 {%   endfor %}
