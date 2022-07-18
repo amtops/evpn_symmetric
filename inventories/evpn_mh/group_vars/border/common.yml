@@ -49,8 +49,7 @@ bridge:
 #    - 101
 #    - 102
 msdp:
-  mesh_group:
-    - rpmesh
+  mesh_group: rpmesh
   source: "{{ vxlan_local_loopback | ipaddr('address') }}"
 evpn_mh:
   startup_delay: 10

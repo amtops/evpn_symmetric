@@ -73,16 +73,18 @@
                   {{ pim.rpaddr | ipaddr('address') }}:
                     group-range:
                       {{ pim.rp_mcast_range }}: {}
-{% if pim.ecmp %}
+{% if pim.ecmp is defined %}
             ecmp:
               enable: on
+{% else %}
 {% endif -%}
-{% if evpn_mh.rp %}
+{% if evpn_mh.rp is defined %}
             msdp-mesh-group:
               {{ msdp.mesh_group }}:
                 member-address:
                   {{ hostvars [ msdp_member ].msdp.source }}: {}
                 source-address: {{ msdp.source }}
+{% else %}
 {% endif -%}
 {% endfor %}
             enable: on 
