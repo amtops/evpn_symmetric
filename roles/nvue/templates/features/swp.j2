@@ -8,18 +8,18 @@
         evpn:
           multihoming:
             uplink: on
-{% else %}
+{% elif interface.options is not defined %}
 {% endif %}
 {% if interface.options == leaf_spine_interface and leaf_spine_interface.pim is defined %}
         router:
           pim:
             enable: on            
-{% else %}
+{% elif interface.options is not defined %}
 {% endif %}
 {% if interface.options == spine_leaf_interface and spine_leaf_interface.pim is defined %}
         router:
           pim:
             enable: on  
-{% else %}
+{% elif interface.options is not defined %}
 {% endif %}
 {%   endfor %}

@@ -12,10 +12,10 @@ netq_agent_border:
   latency: 609
   buffer_occ: 43
 interfaces:
-  - {name: swp1}
-  - {name: swp2}
-  - {name: swp3}
-  - {name: swp4}
+  - {name: swp1, options: }
+  - {name: swp2, options: }
+  - {name: swp3, options: }
+  - {name: swp4, options: }
   - {name: swp51, options: "{{ leaf_spine_interface }}"}
   - {name: swp52, options: "{{ leaf_spine_interface }}"}
   - {name: swp53, options: "{{ leaf_spine_interface }}"}
