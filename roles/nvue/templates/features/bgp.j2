@@ -27,7 +27,7 @@
         router:
 {% if pim is defined %}
           pim:
-{% for address_family in pim.address_family %}
+{% for address_family in pim %}
             address_family: 
               {{ address_family.name }}:
                 rp:
