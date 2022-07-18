@@ -4,17 +4,17 @@
           state:
             up: {}
         type: swp
-{% if interfaces.options == leaf_spine_interface and leaf_spine_interface.evpn_mh_uplink %}
+{% if interface.options == leaf_spine_interface and leaf_spine_interface.evpn_mh_uplink is defined %}
         evpn:
           multihoming:
             uplink: on
 {% endif %}
-{% if interfaces.options == leaf_spine_interface and leaf_spine_interface.pim  %}
+{% if interface.options == leaf_spine_interface and leaf_spine_interface.pim is defined %}
         router:
           pim:
             enable: on            
 {% endif %}
-{% if interfaces.options == spine_leaf_interface and spine_leaf_interface.pim %}
+{% if interface.options == spine_leaf_interface and spine_leaf_interface.pim is defined %}
         router:
           pim:
             enable: on  
