@@ -5,6 +5,14 @@
             {{ loopback }}: {}
 {% else %}
             127.0.0.1: {}
+{% if pim %}
+        router:
+          pim:
+            address-family:
+              ipv4-unicast:
+                use-source: {{ pim.source }}
+            enable: on
+{% endif %}        
 {% endfor %}
         type: loopback
 

@@ -8,6 +8,7 @@ loopback:
   pim:
     source: "{{ pim.source }}"
   igmp: true
+global_anycast_mac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
 eth0:
   ips:
     - "{{ eth0_ip }}"
