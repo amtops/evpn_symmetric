@@ -27,13 +27,13 @@
         router:
 {% if pim is defined %}
           pim:
-{% for address_family in pim %}
+{% for address_family in pim.address_family %}
             address_family: 
               {{ address_family.name }}:
                 rp:
                   {{ pim.rpaddr }}: {}
                     group-range:
-                      {{ pim.grprange }}: {}
+                      {{ pim.rp_mcast_range }}: {}
 {% if pim.ecmp %}
             ecmp:
               enable: on
