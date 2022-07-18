@@ -16,9 +16,30 @@
     router:
       bgp:
         enable: on
+{% if pim is defined %}
+      pim:
+        enable: on
+        timers:
+          keep_alive: {{ pim.keep_alive }}
+{% endif %}
     vrf:
       default:
         router:
+{% if pim is defined %}
+          pim:
+{% for address_family in pim.address_family %}
+            address_family: 
+              {{ address_family.name }}:
+                rp:
+                  {{ pim.rpaddr }}: {}
+                    group-range:
+                      {{ pim.grprange }}: {}
+{% if pim.ecmp %}
+            ecmp:
+              enable: on
+{% endif %}        
+{% endfor %}
+{% endif %}
           bgp:
             router-id: {{ bgp.router_id }}
             autonomous-system: {{ bgp.asn }}

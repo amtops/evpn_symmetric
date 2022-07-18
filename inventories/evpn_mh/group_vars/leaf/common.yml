@@ -131,3 +131,8 @@ bgp:
         - name: l2vpn_evpn
           extras:
             - "advertise ipv4 unicast"
+pim:
+  address_family:
+    - name: ipv4_unicast
+  rpaddr: "{{ pim.rpaddr }}"
+  grprange: "{{ pim.rp_mcast_range }}"
