@@ -25,22 +25,6 @@
     vrf:
       default:
         router:
-{% if pim is defined %}
-          pim:
-{% for address_family in pim.address_family %}
-            address-family: 
-              {{ address_family.name }}:
-                rp:
-                  {{ pim.rpaddr | ipaddr('address') }}: {}
-                    group-range:
-                      {{ pim.rp_mcast_range }}: {}
-{% if pim.ecmp %}
-            ecmp:
-              enable: on
-{% endif -%}        
-{% endfor %}
-            enable: on 
-{% endif %}
           bgp:
             router-id: {{ bgp.router_id }}
             autonomous-system: {{ bgp.asn }}
@@ -80,6 +64,22 @@
                 enable: on
 {%     endif %}{# address_family.name #}
 {%   endfor %}{# bgp.address_family #}
+{% if pim is defined %}
+          pim:
+{% for address_family in pim.address_family %}
+            address-family: 
+              {{ address_family.name }}:
+                rp:
+                  {{ pim.rpaddr | ipaddr('address') }}: {}
+                    group-range:
+                      {{ pim.rp_mcast_range }}: {}
+{% if pim.ecmp %}
+            ecmp:
+              enable: on
+{% endif -%}        
+{% endfor %}
+            enable: on 
+{% endif %}
 {% for vrf in bgp.vrfs|default() %}
       {{ vrf.name }}:
         router:
