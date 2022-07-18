@@ -16,10 +16,10 @@ netq_agent_border:
   latency: 609
   buffer_occ: 43
 interfaces:
-  - {name: swp1, options: }
-  - {name: swp2, options: }
-  - {name: swp3, options: }
-  - {name: swp4, options: }
+  - {name: swp1}
+  - {name: swp2}
+  - {name: swp3}
+  - {name: swp4}
   - {name: swp51, options: "{{ leaf_spine_interface }}"}
   - {name: swp52, options: "{{ leaf_spine_interface }}"}
   - {name: swp53, options: "{{ leaf_spine_interface }}"}
@@ -49,9 +49,8 @@ bridge:
 #    - 101
 #    - 102
 msdp:
-  mesh:
-    - border01
-    - border02
+  mesh_group:
+    - rpmesh
   source: "{{ vxlan_local_loopback | ipaddr('address') }}"
 evpn_mh:
   startup_delay: 10

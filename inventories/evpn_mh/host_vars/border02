@@ -3,3 +3,4 @@ id: 64
 eth0_id: 17
 sysmac: FF
 es_df_pref: 50000
+msdp_member: border01

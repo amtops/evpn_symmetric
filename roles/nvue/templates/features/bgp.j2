@@ -76,7 +76,14 @@
 {% if pim.ecmp %}
             ecmp:
               enable: on
-{% endif -%}        
+{% endif -%}
+{% if evpn_mh.rp %}
+            msdp-mesh-group:
+              {{ msdp.mesh_group }}:
+                member-address:
+                  {{ hostvars [ mmsdp_member ].msdp.source }}: {}
+                source-address: {{ msdp.source }}
+{% endif -%}
 {% endfor %}
             enable: on 
 {% endif %}
