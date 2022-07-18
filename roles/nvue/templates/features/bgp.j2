@@ -28,16 +28,16 @@
 {% if pim is defined %}
           pim:
 {% for address_family in pim.address_family %}
-            address_family: 
+            address-family: 
               {{ address_family.name }}:
                 rp:
-                  {{ pim.rpaddr }}: {}
+                  {{ pim.rpaddr | ipaddr('address') }}: {}
                     group-range:
                       {{ pim.rp_mcast_range }}: {}
 {% if pim.ecmp %}
             ecmp:
               enable: on
-{% endif %}        
+{% endif -%}        
 {% endfor %}
             enable: on 
 {% endif %}
