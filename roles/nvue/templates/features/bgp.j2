@@ -70,7 +70,7 @@
             address-family: 
               {{ address_family.name }}:
                 rp:
-                  {{ pim.rpaddr | ipaddr('address') }}: {}
+                  {{ pim.rpaddr | ipaddr('address') }}:
                     group-range:
                       {{ pim.rp_mcast_range }}: {}
 {% if pim.ecmp %}
