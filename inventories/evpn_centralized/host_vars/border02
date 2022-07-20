@@ -5,3 +5,6 @@ eth0_id: 17
 sysmac: FF
 mlag_neighbor: border01
 mlag_priority: secondary
+netq_agent_conf:
+  latency: 602
+  buffer_occ: 3

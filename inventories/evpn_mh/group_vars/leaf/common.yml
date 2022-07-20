@@ -10,9 +10,9 @@ global_anycast_mac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
 eth0:
   ips:
     - "{{ eth0_ip }}"
-netq_agent_leaf:
-  latency: 632
-  buffer_occ: 13
+netq_agent_fa:
+  latency: "{{ netq_agent_conf.latency }}"
+  buffer_occ: "{{ netq_agent_conf.buffer_occ }}"
 interfaces:
   - name: swp51
     options: "{{ leaf_spine_interface }}"
