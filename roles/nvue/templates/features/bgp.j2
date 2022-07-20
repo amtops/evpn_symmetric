@@ -6,7 +6,7 @@
       route-advertise:
         default-gateway: on
 {% endif %}
-{% if adaddress_family.advertise_svi_ip|default(False) %}
+{% if address_family.advertise_svi_ip|default(False) %}
         svi-ip: on
 {% endif %}
 {% endif %}
