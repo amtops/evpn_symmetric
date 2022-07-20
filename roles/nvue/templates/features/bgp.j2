@@ -6,6 +6,9 @@
       route-advertise:
         default-gateway: on
 {% endif %}
+{% if vlan.address is defined %}
+        svi-ip: on
+{% endif %}
 {% endif %}
 {% endfor %}
 {% if evpn_mh is defined and inventory_hostname not in groups['spine']%}

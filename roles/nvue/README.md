@@ -15,7 +15,7 @@ The following features and services are configured using the NVUE role:
   - [Bridge, VLANs and VNI mappings](/roles/nvue/templates/features/vlans.j2)
   - [Peerlink](/roles/nvue/templates/features/peerlink.j2) and [MLAG](/roles/nvue/templates/features/mlag.j2)
   - [SVI and VRR](/roles/nvue/templates/features/svi.j2)
-  - [BGP unedrlay, VRFs and EVPN control-plane](/roles/nvue/templates/features/bgp.j2)
+  - [BGP unedrlay, PIM, VRFs and EVPN control-plane](/roles/nvue/templates/features/bgp.j2)
   - [NVE interface and parameters](/roles/nvue/templates/features/nve.j2)
   - [SNMP Configuration](/roles/nvue/templates/snmp.j2)
   - [TACACS+ Client](/roles/nvue/templates/tacplus.j2)

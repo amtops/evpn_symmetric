@@ -34,7 +34,9 @@
         evpn:
           multihoming:
             segment:
+{% if es_df_pref is defined %}
               df-preference: {{ bond.es_df_pref }}
+{% endif  %}
               enable: on
               local-id: {{ bond.es_id }}
               mac-address: {{ evpn_mh.sysmac }}
