@@ -79,3 +79,4 @@ bgp:
         - {interface: underlay, activate: true}
       advertise_all_vni: true
       advertise_default_gw: true
+      advertise_svi_ip: true

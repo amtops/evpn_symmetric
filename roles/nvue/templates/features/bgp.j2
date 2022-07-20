@@ -6,7 +6,7 @@
       route-advertise:
         default-gateway: on
 {% endif %}
-{% if vlan.address is defined %}
+{% if adaddress_family.advertise_svi_ip|default(False) %}
         svi-ip: on
 {% endif %}
 {% endif %}
