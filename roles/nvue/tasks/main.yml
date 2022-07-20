@@ -66,33 +66,10 @@
     path: /etc/netq/netq.yml
     insertafter: 'netq-agent:'
     line: "{{ item }}"
-  #when: inventory_hostname in groups['leaf'] and netq_agent_leaf is defined
   with_items: 
     - '  test_fa_latency: {{netq_agent_fa.latency}}'
     - '  test_fa_occ: {{netq_agent_fa.buffer_occ}}'
   notify: restart netq-agent
-
-#- name: update netq-agent config on spines
-#  lineinfile:
-#    path: /etc/netq/netq.yml
-#    insertafter: 'netq-agent:'
-#    line: "{{ item }}"
-#  when: inventory_hostname in groups['spine'] and netq_agent_spine is defined
-#  with_items: 
-#    - '  test_fa_latency: {{netq_agent_spine.latency}}'
-#    - '  test_fa_occ: {{netq_agent_spine.buffer_occ}}'
-#  notify: restart netq-agent  
-
-#- name: update netq-agent config on borders
-#  lineinfile:
-#    path: /etc/netq/netq.yml
-#    insertafter: 'netq-agent:'
-#    line: "{{ item }}"
-#  when: inventory_hostname in groups['border'] and netq_agent_border is defined
-#  with_items: 
-#    - '  test_fa_latency: {{netq_agent_border.latency}}'
-#    - '  test_fa_occ: {{netq_agent_border.buffer_occ}}'
-#  notify: restart netq-agent
 
 - name: Force all notified handlers to run at this point, not waiting for normal syn$
   meta: flush_handlers
