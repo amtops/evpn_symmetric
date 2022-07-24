@@ -44,9 +44,9 @@ This EVPN demo repository uses the following configuration modules to configure 
 
 Included in this repository are 4 different demos each with their own inventories:
 * [EVPN Centralized](inventories/evpn_centralized)
-* [EVPN L2Only](inventories/evpn_l2only) - [work in progress]
+* [EVPN L2Only](inventories/evpn_l2only)
 * [EVPN Symmetric](inventories/evpn_symmetric)
-* [EVPN Multihoming](inventories/evpn_mh) - [work in progress]
+* [EVPN Multihoming](inventories/evpn_mh)
 
 Run the `nvue.yaml` playbook with the `ansible-playbook` command and specify the desired inventory `hosts` file using the `-i` flag:
 ```bash
