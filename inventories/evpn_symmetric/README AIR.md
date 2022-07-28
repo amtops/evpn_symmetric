@@ -2609,10 +2609,9 @@ ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvu
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `config/` folder of the invetory 
+* Backup configurations are stored in `config/` folder of the inventory 
 ```bash
 ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/config
 ```
 
 <!-- AIR:tour -->
-?cache=7
