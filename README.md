@@ -31,7 +31,7 @@ Note: When creating these demo environments, the main playbook uses the [tacacs_
 
 ## Server Configuration Modules
 
-This EVPN demo repository uses the following configuration modules to configure a the Ubuntu servers for traffic testing:
+This EVPN demo repository uses the following configuration modules to configure the Ubuntu servers for traffic testing:
 
 - [NVIDIA Cumulus Linux Roles](#NVIDIA-cumulus-linux-roles)
   * [Roles](#roles)
@@ -42,7 +42,7 @@ This EVPN demo repository uses the following configuration modules to configure 
 
 ## How to Use
 
-Included in this repository are 4 different demos each with their own inventories:
+Included in this repository are 4 different demos each with its inventories:
 * [EVPN Centralized](inventories/evpn_centralized)
 * [EVPN L2Only](inventories/evpn_l2only)
 * [EVPN Symmetric](inventories/evpn_symmetric)
@@ -59,22 +59,23 @@ ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.ym
 ## Requirements
 
 * NVIDIA Cumulus Linux Version
+
   ```bash
   cumulus@leaf01:mgmt:~$ nv show system
-            operational          applied  description
-  --------  -------------------  -------  ------------------------------
-  hostname  leaf01               leaf01   Static hostname for the switch
-  build     Cumulus Linux 5.1.0           system build version
-  uptime    1 day, 0:34:26                system uptime
-  timezone  Etc/UTC              Etc/UTC  system time zone
+          operational          applied
+  --------  -------------------  -------
+  hostname  leaf01               leaf01
+  build     Cumulus Linux 5.4.0
+  uptime    0:11:22
+  timezone  Etc/UTC              Etc/UTC
   ```
   or
   ```bash
   cumulus@leaf01:mgmt:~$ net show version
-  NCLU_VERSION=1.0-cl5.1.0u8
+  NCLU_VERSION=1.0-cl5.3.0u3
   DISTRIB_ID="Cumulus Linux"
-  DISTRIB_RELEASE=5.1.0
-  DISTRIB_DESCRIPTION="Cumulus Linux 5.1.0"
+  DISTRIB_RELEASE=5.4.0
+  DISTRIB_DESCRIPTION="Cumulus Linux 5.4.0"
   ```
 
 * Ansible Version
