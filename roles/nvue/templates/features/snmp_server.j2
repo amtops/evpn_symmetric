@@ -1,4 +1,3 @@
-{% if snmp_server.addresses is defined %}
       snmp-server:
         enable: on
         listening-address:
@@ -10,4 +9,3 @@
           {{ snmp_server.rocommunity }}:
             access:
               {{ snmp_server.rocommunity_access }}: {}
-{% endif %}
