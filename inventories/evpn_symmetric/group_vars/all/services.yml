@@ -18,7 +18,6 @@ dns:
     ipv4:
       - "1.1.1.1"
       - "8.8.8.8"
-
 snmp_server:
   listening_address:
     - "all"
