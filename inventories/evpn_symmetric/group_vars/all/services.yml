@@ -18,6 +18,7 @@ dns:
     ipv4:
       - "1.1.1.1"
       - "8.8.8.8"
+    vrf: mgmt
 snmp_server:
   listening_address:
     - "all"
