@@ -1069,15 +1069,7 @@ cumulus@leaf01:mgmt:~$ nv show evpn vni
                                                                                                                                                                                     remote-vt…
                                                                                                                                                                                     10.10.10.4
 ```
-```bash
-cumulus@leaf01:mgmt:~$ net show evpn vni
-VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               11       4        1               RED
-30         L2   vxlan48               10       4        1               BLUE
-20         L2   vxlan48               10       4        1               RED
-4001       L3   vxlan48               1        1        n/a             RED
-4002       L3   vxlan48               1        1        n/a             BLUE
-```
+
 You can view the settings per VNI:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10
@@ -1150,7 +1142,7 @@ remote-vtep
     10.10.10.3  -
     10.10.10.4  -
 ```
-Or using the NCLU command:
+Or using the NCLU commands:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn vni
 Advertise Gateway Macip: Disabled

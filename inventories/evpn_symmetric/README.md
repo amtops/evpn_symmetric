@@ -1432,7 +1432,54 @@ ccumulus@leaf01:mgmt:~$ ip neigh show
 ...
 ```
 
-Verify routes are learned over L3VNI for inter-VLAN routed peers on VRFs RED and BLUE: Verify that the MAC address of the gateway is being populated into EVPN:
+Verify routes are learned over L3VNI for inter-VLAN routed peers on VRFs RED and BLUE:
+```bash
+cumulus@leaf01:mgmt:~$ net show route vrf RED
+show ip route vrf RED
+======================
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, D - SHARP,
+       F - PBR, f - OpenFabric, Z - FRR,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF RED:
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 08:50:38
+C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 08:50:38
+C>* 10.1.10.0/24 is directly connected, vlan10, 08:50:38
+B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan4024_l3 onlink, weight 1, 08:50:33
+B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan4024_l3 onlink, weight 1, 08:50:37
+B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan4024_l3 onlink, weight 1, 08:50:37
+C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 08:50:38
+C>* 10.1.20.0/24 is directly connected, vlan20, 08:50:38
+B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan4024_l3 onlink, weight 1, 08:50:33
+B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan4024_l3 onlink, weight 1, 08:50:37
+B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan4024_l3 onlink, weight 1, 08:50:37
+...
+```
+```bash
+cumulus@leaf01:mgmt:~$ net show route vrf BLUE
+show ip route vrf BLUE
+=======================
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, D - SHARP,
+       F - PBR, f - OpenFabric, Z - FRR,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF BLUE:
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 08:51:34
+C * 10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 08:51:34
+C>* 10.1.30.0/24 is directly connected, vlan30, 08:51:34
+B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan4036_l3 onlink, weight 1, 08:51:29
+B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan4036_l3 onlink, weight 1, 08:51:33
+B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan4036_l3 onlink, weight 1, 08:51:33
+...
+```
+
+Verify that the MAC address of the gateway is being populated into EVPN:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route
 BGP table version is 11, local router ID is 10.10.10.1
