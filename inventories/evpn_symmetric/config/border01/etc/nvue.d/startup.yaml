@@ -1,131 +1,62 @@
+- header:
+    model: VX
+    nvue-api-version: nvue_v1
+    rev-id: 1.0
+    version: Cumulus Linux 5.4.0
 - set:
-    system:
-      hostname: border01
-      global:
-        anycast-mac: 44:38:39:BE:EF:FF
-      timezone: Etc/UTC
-      message:
-        pre-login: "#######################################################################################
-                \n#  Welcome to NVIDIA Cumulus VX (TM) 5.1                                           #
-                \n#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         #
-                \n#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       #
-                \n#  For any questions or technical support, visit our community site at:               #
-                \n#  https://www.nvidia.com/en-us/support                                               #
-                \n#######################################################################################"
-        post-login: "#######################################################################################
-                \n#                     You are successfully logged in to: border01                     #
-                \n#######################################################################################"
-       
-    bridge: 
-      domain: 
+    bridge:
+      domain:
         br_default:
           type: vlan-aware
-    nve:
-      vxlan:
-        enable: on
-        source:
-          address: 10.10.10.63
-        mlag:
-          shared-address: 10.0.1.255
-        arp-nd-suppress: on
     evpn:
-        enable: on
-    router:
-      bgp:
-        enable: on
-    vrf:
-      default:
-        router:
-          bgp:
-            router-id: 10.10.10.63
-            autonomous-system: 65163
-            neighbor:
-              peerlink.4094:
-                peer-group: underlay
-                type: unnumbered
-              swp51:
-                peer-group: underlay
-                type: unnumbered
-              swp52:
-                peer-group: underlay
-                type: unnumbered
-              swp53:
-                peer-group: underlay
-                type: unnumbered
-              swp54:
-                peer-group: underlay
-                type: unnumbered
-            enable: on
-            peer-group:
-              underlay:
-                remote-as: external
-                address-family:
-                  l2vpn-evpn:
-                    enable: on
-            address-family:
-              ipv4-unicast:
-                redistribute:
-                  connected:
-                    enable: on
-                enable: on
-              l2vpn-evpn:
-                enable: on
-      RED:
-        router:
-          bgp:
-            autonomous-system: 65163
-            enable: on
-            router-id: 10.10.10.63
-            address-family:
-              ipv4-unicast:
-                redistribute:
-                  static:
-                    enable: on
-                enable: on
-              l2vpn-evpn:
-                enable: on
-        evpn:
-          vni:
-            '4001': {}
-          enable: on
-      BLUE:
-        router:
-          bgp:
-            autonomous-system: 65163
-            enable: on
-            router-id: 10.10.10.63
-            address-family:
-              ipv4-unicast:
-                redistribute:
-                  static:
-                    enable: on
-                enable: on
-              l2vpn-evpn:
-                enable: on
-        evpn:
-          vni:
-            '4002': {}
-          enable: on
-      mgmt:
-        router:
-          static:
-            0.0.0.0/0:
-              via:
-                192.168.200.1:
-                  type: ipv4-address
-              address-family: ipv4-unicast
+      enable: on
+      route-advertise:
+        svi-ip: on
     interface:
       eth0:
         ip:
-          vrf: mgmt
           address:
             192.168.200.16/24: {}
+          vrf: mgmt
         type: eth
       lo:
         ip:
           address:
             10.10.10.63/32: {}
         type: loopback
+      peerlink:
+        bond:
+          member:
+            swp49: {}
+            swp50: {}
+        bridge:
+          domain:
+            br_default: {}
+        type: peerlink
+      peerlink.4094:
+        base-interface: peerlink
+        type: sub
+        vlan: 4094
+      swp1:
+        link:
+          state:
+            up: {}
+        type: swp
+      swp2:
+        link:
+          state:
+            up: {}
+        type: swp
+      swp3:
+        link:
+          state:
+            up: {}
+        type: swp
+      swp4:
+        link:
+          state:
+            up: {}
+        type: swp
       swp51:
         link:
           state:
@@ -146,19 +77,25 @@
           state:
             up: {}
         type: swp
-      peerlink:
-        bond:
-          member:
-            swp49: {}
-            swp50: {}
-        type: peerlink
-        bridge:
-          domain:
-            br_default: {}
-      peerlink.4094:
-        type: sub
-        base-interface: peerlink
-        vlan: 4094
+    mlag:
+      backup:
+        10.10.10.64: {}
+      enable: on
+      init-delay: 10
+      mac-address: 44:38:39:BE:EF:FF
+      peer-ip: linklocal
+      priority: 1000
+    nve:
+      vxlan:
+        arp-nd-suppress: on
+        enable: on
+        mlag:
+          shared-address: 10.0.1.255
+        source:
+          address: 10.10.10.63
+    router:
+      bgp:
+        enable: on
     service:
       dns:
         mgmt:
@@ -176,14 +113,125 @@
               iburst: on
             3.cumulusnetworks.pool.ntp.org:
               iburst: on
+      snmp-server:
+        enable: on
+        listening-address:
+          all:
+            vrf: mgmt
+          all-v6:
+            vrf: mgmt
+        readonly-community:
+          public:
+            access:
+              any: {}
       syslog:
         mgmt:
           server:
-            192.168.200.1: {}           
-    mlag:
-      peer-ip: linklocal
-      priority: 1000
-      mac-address: 44:38:39:BE:EF:FF
-      backup:
-        10.10.10.64: {}
-      init-delay: 10
+            192.168.200.1: {}
+    system:
+      config:
+        snippet:
+          tacacs-config:
+            content: |-
+              secret=tacacskey
+              server=192.168.200.1
+              vrf=mgmt
+            file: /etc/tacplus_servers
+      global:
+        anycast-mac: 44:38:39:BE:EF:FF
+      hostname: border01
+      message:
+        post-login: |-
+          ####################################################################################### 
+          #                     You are successfully logged in to: border01                     # 
+          #######################################################################################
+        pre-login: |-
+          ####################################################################################### 
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.4                                              # 
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         # 
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       # 
+          #  For any questions or technical support, visit our community site at:               # 
+          #  https://www.nvidia.com/en-us/support                                               # 
+          #######################################################################################
+      timezone: Etc/UTC
+    vrf:
+      BLUE:
+        evpn:
+          enable: on
+          vni:
+            '4002': {}
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  static:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65163
+            enable: on
+            router-id: 10.10.10.63
+      RED:
+        evpn:
+          enable: on
+          vni:
+            '4001': {}
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  static:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65163
+            enable: on
+            router-id: 10.10.10.63
+      default:
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            autonomous-system: 65163
+            enable: on
+            neighbor:
+              peerlink.4094:
+                peer-group: underlay
+                type: unnumbered
+              swp51:
+                peer-group: underlay
+                type: unnumbered
+              swp52:
+                peer-group: underlay
+                type: unnumbered
+              swp53:
+                peer-group: underlay
+                type: unnumbered
+              swp54:
+                peer-group: underlay
+                type: unnumbered
+            peer-group:
+              underlay:
+                address-family:
+                  l2vpn-evpn:
+                    enable: on
+                remote-as: external
+            router-id: 10.10.10.63
+      mgmt:
+        router:
+          static:
+            0.0.0.0/0:
+              address-family: ipv4-unicast
+              via:
+                192.168.200.1:
+                  type: ipv4-address

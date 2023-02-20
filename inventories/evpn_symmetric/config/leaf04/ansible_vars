@@ -13,6 +13,7 @@ bgp:
         redistribute:
         -   type: connected
     -   advertise_all_vni: true
+        advertise_svi_ip: true
         name: l2vpn_evpn
         neighbors:
         -   activate: true
@@ -223,8 +224,8 @@ interfaces:
     options:
         extras:
         - alias to spine
-inventory_dir: /home/ubuntu/cumulus_ansible_modules-nvue/inventories/evpn_symmetric
-inventory_file: /home/ubuntu/cumulus_ansible_modules-nvue/inventories/evpn_symmetric/hosts
+inventory_dir: /home/ubuntu/cumulus_ansible_modules/inventories/evpn_symmetric
+inventory_file: /home/ubuntu/cumulus_ansible_modules/inventories/evpn_symmetric/hosts
 inventory_hostname: leaf04
 inventory_hostname_short: leaf04
 leaf_spine_interface:
@@ -273,6 +274,12 @@ netq:
     cli_secret_key: long-key-1234567890
     cli_server: api.air.netq.cumulusnetworks.com
     version: latest
+netq_agent_conf:
+    buffer_occ: 2
+    latency: 589
+netq_agent_fa:
+    buffer_occ: '2'
+    latency: '589'
 ntp:
     server_ips:
     - 0.cumulusnetworks.pool.ntp.org
@@ -280,12 +287,14 @@ ntp:
     - 2.cumulusnetworks.pool.ntp.org
     - 3.cumulusnetworks.pool.ntp.org
     timezone: Etc/UTC
-playbook_dir: /home/ubuntu/cumulus_ansible_modules-nvue/playbooks
-snmp:
-    addresses:
-    - 192.168.200.9@mgmt
-    - udp6:[::1]:161
+playbook_dir: /home/ubuntu/cumulus_ansible_modules/playbooks
+snmp_server:
+    listening_address:
+    - all
+    - all-v6
     rocommunity: public
+    rocommunity_access: any
+    vrf: mgmt
 spine_leaf_interface:
     extras:
     - alias to leaf
@@ -318,8 +327,6 @@ tacacs:
 vlan10:
     address:
     - 10.1.10.5/24
-    address_virtual:
-    - 00:00:00:00:00:10 10.1.10.1/24
     address_virtual_nvue:
     -   ip: 10.1.10.1/24
         mac: 00:00:00:00:00:10
@@ -330,8 +337,6 @@ vlan10_subnet: 10.1.10.0/24
 vlan20:
     address:
     - 10.1.20.5/24
-    address_virtual:
-    - 00:00:00:00:00:20 10.1.20.1/24
     address_virtual_nvue:
     -   ip: 10.1.20.1/24
         mac: 00:00:00:00:00:20
@@ -342,8 +347,6 @@ vlan20_subnet: 10.1.20.0/24
 vlan30:
     address:
     - 10.1.30.5/24
-    address_virtual:
-    - 00:00:00:00:00:30 10.1.30.1/24
     address_virtual_nvue:
     -   ip: 10.1.30.1/24
         mac: 00:00:00:00:00:30
@@ -364,8 +367,6 @@ vlan4002:
 vlans:
 -   address:
     - 10.1.10.5/24
-    address_virtual:
-    - 00:00:00:00:00:10 10.1.10.1/24
     address_virtual_nvue:
     -   ip: 10.1.10.1/24
         mac: 00:00:00:00:00:10
@@ -374,8 +375,6 @@ vlans:
     vrf: RED
 -   address:
     - 10.1.20.5/24
-    address_virtual:
-    - 00:00:00:00:00:20 10.1.20.1/24
     address_virtual_nvue:
     -   ip: 10.1.20.1/24
         mac: 00:00:00:00:00:20
@@ -384,8 +383,6 @@ vlans:
     vrf: RED
 -   address:
     - 10.1.30.5/24
-    address_virtual:
-    - 00:00:00:00:00:30 10.1.30.1/24
     address_virtual_nvue:
     -   ip: 10.1.30.1/24
         mac: 00:00:00:00:00:30
@@ -430,7 +427,7 @@ vniRED:
     name: vniRED
     type: l3
     vxlan_id: 4001
-vnis:
+vnis_vrr:
 -   bridge:
         access: 10
     name: vni10
@@ -473,8 +470,6 @@ vrf_mgmt:
     - address 127.0.0.1/8
     - address ::1/128
     name: mgmt
-    routes:
-    - 0.0.0.0/0 192.168.200.1
     routes_nvue:
     -   prefix: 0.0.0.0/0
         via: 192.168.200.1
@@ -483,8 +478,6 @@ vrfs:
     - address 127.0.0.1/8
     - address ::1/128
     name: mgmt
-    routes:
-    - 0.0.0.0/0 192.168.200.1
     routes_nvue:
     -   prefix: 0.0.0.0/0
         via: 192.168.200.1
@@ -492,7 +485,7 @@ vrfs:
     vxlan_id: 4001
 -   name: BLUE
     vxlan_id: 4002
-vx_version: 5.1
+vx_version: 5.4
 vxlan_anycast_id: 34
 vxlan_anycast_loopback: 10.0.1.34/32
 vxlan_local_loopback: 10.10.10.4/32
