@@ -24,14 +24,13 @@ This repo includes configuration of the following features and services:
  * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
  * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
  * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
- * [TACACS+ Client](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Authentication-Authorization-and-Accounting/TACACS/)
  * [NVUE Snippets](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Snippets/)
 
 ## Demo Topology Information 
 
 ### Devices
 
-The sample topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+The sample topology consists of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
 | __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
 | -------- | ---------- | --------- | ---------- | ------------ |
@@ -581,36 +580,22 @@ cumulus@leaf01:mgmt:~$ nv config show
               iburst: on
             3.cumulusnetworks.pool.ntp.org:
               iburst: on
+      snmp-server:
+        enable: on
+        listening-address:
+          all:
+            vrf: mgmt
+          all-v6:
+            vrf: mgmt
+        readonly-community:
+          public:
+            access:
+              any: {}
       syslog:
         mgmt:
           server:
             192.168.200.1: {}
     system:
-      config:
-        snippet:
-          snmp-config:
-            content: |
-              agentAddress 192.168.200.6@mgmt
-              agentAddress udp6:[::1]:161
-              rocommunity public
-              # Cumulus specific
-              view   systemonly  included   .1.3.6.1.4.1.40310.1
-              view   systemonly  included   .1.3.6.1.4.1.40310.2
-              # Memory utilization
-              view   systemonly  included   .1.3.6.1.4.1.2021.4
-              # CPU utilization
-              view   systemonly  included   .1.3.6.1.4.1.2021.11
-            file: /etc/snmp/snmpd.conf
-            services:
-              snmp:
-                action: restart
-                service: snmpd
-          tacacs-config:
-            content: |-
-              secret=tacacskey
-              server=192.168.200.1
-              vrf=mgmt
-            file: /etc/tacplus_servers
       hostname: leaf01
       message:
         post-login: |-
@@ -821,24 +806,10 @@ nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
 nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
 nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
 nv set service syslog mgmt server 192.168.200.1
-nv set system config snippet snmp-config content 'agentAddress 192.168.200.6@mgmt
-agentAddress udp6:[::1]:161
-rocommunity public
-# Cumulus specific
-view   systemonly  included   .1.3.6.1.4.1.40310.1
-view   systemonly  included   .1.3.6.1.4.1.40310.2
-# Memory utilization
-view   systemonly  included   .1.3.6.1.4.1.2021.4
-# CPU utilization
-view   systemonly  included   .1.3.6.1.4.1.2021.11
-'
-nv set system config snippet snmp-config file /etc/snmp/snmpd.conf
-nv set system config snippet snmp-config services snmp action restart
-nv set system config snippet snmp-config services snmp service snmpd
-nv set system config snippet tacacs-config content 'secret=tacacskey
-server=192.168.200.1
-vrf=mgmt'
-nv set system config snippet tacacs-config file /etc/tacplus_servers
+nv set service snmp-server enable on
+nv set service snmp-server listening-address all vrf mgmt
+nv set service snmp-server listening-address all-v6 vrf mgmt
+nv set service snmp-server readonly-community public access any
 nv set system hostname leaf01
 nv set system message post-login '#####################################################################################
 #                     You are successfully logged in to: leaf01                     #
@@ -2803,8 +2774,6 @@ ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
 Jun  7 07:50:00 server dhcpd[1899]: DHCPOFFER on 192.168.200.6 to 44:38:39:00:00:70 via eth1
 Jun  7 07:50:00 server dhcpd[1899]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 44:38:39:00:00:70 via eth1
 Jun  7 07:50:00 server dhcpd[1899]: DHCPACK on 192.168.200.6 to 44:38:39:00:00:70 via eth1
-Jun  7 08:47:34 server tac_plus[31103]: connect from 192.168.200.6 [192.168.200.6]
-Jun  7 08:47:34 server tac_plus[31106]: connect from 192.168.200.6 [192.168.200.6]
 ...
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documenation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more infomration.

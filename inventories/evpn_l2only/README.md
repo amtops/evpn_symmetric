@@ -24,7 +24,6 @@ This demo includes the following features and services:
  * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
  * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
  * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
- * [TACACS+ Client](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Authentication-Authorization-and-Accounting/TACACS/)
  * [NVUE Snippets](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Snippets/)
  
 ## Demo Topology Information 
@@ -653,14 +652,6 @@ cumulus@leaf01:mgmt:~$ nv config show
           server:
             192.168.200.1: {}
     system:
-      config:
-        snippet:
-          tacacs-config:
-            content: |-
-              secret=tacacskey
-              server=192.168.200.1
-              vrf=mgmt
-            file: /etc/tacplus_servers
       hostname: leaf01
       message:
         post-login: |-
@@ -783,10 +774,6 @@ nv set service snmp-server listening-address all vrf mgmt
 nv set service snmp-server listening-address all-v6 vrf mgmt
 nv set service snmp-server readonly-community public access any
 nv set service syslog mgmt server 192.168.200.1
-nv set system config snippet tacacs-config content 'secret=tacacskey
-server=192.168.200.1
-vrf=mgmt'
-nv set system config snippet tacacs-config file /etc/tacplus_servers
 nv set system hostname leaf01
 nv set system message post-login '#####################################################################################
 #                     You are successfully logged in to: leaf01                     #
@@ -1921,8 +1908,6 @@ ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
 Jun  7 07:50:00 server dhcpd[1899]: DHCPOFFER on 192.168.200.6 to 44:38:39:00:00:70 via eth1
 Jun  7 07:50:00 server dhcpd[1899]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 44:38:39:00:00:70 via eth1
 Jun  7 07:50:00 server dhcpd[1899]: DHCPACK on 192.168.200.6 to 44:38:39:00:00:70 via eth1
-Jun  7 08:47:34 server tac_plus[31103]: connect from 192.168.200.6 [192.168.200.6]
-Jun  7 08:47:34 server tac_plus[31106]: connect from 192.168.200.6 [192.168.200.6]
 ...
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.

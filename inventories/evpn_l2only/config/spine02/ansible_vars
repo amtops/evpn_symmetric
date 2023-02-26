@@ -223,23 +223,6 @@ ssh:
 syslog:
     servers:
     - 192.168.200.1
-tacacs:
-    groups:
-    -   name: admins
-        priv_level: 15
-    -   name: basics
-        priv_level: 1
-    secret: tacacskey
-    server_ips:
-    - 192.168.200.1
-    users:
-    -   group: basics
-        name: basicuser
-        password: password
-    -   group: admins
-        name: adminuser
-        password: password
-    vrf: mgmt
 vlan10:
     extras:
     - ip-forward off

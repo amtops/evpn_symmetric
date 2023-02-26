@@ -352,6 +352,17 @@
               iburst: on
             3.cumulusnetworks.pool.ntp.org:
               iburst: on
+      snmp-server:
+        enable: on
+        listening-address:
+          all:
+            vrf: mgmt
+          all-v6:
+            vrf: mgmt
+        readonly-community:
+          public:
+            access:
+              any: {}
       syslog:
         mgmt:
           server:

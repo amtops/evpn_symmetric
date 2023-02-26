@@ -17,10 +17,7 @@ The following features and services are configured using the NVUE role:
   - [SVI, IGMP and VRR](/roles/nvue/templates/features/svi.j2)
   - [BGP unedrlay, PIM-SM, VRFs and EVPN control-plane](/roles/nvue/templates/features/bgp.j2)
   - [NVE interface and parameters](/roles/nvue/templates/features/nve.j2)
-  - [SNMP Configuration](/roles/nvue/templates/snmp.j2)
-  - [TACACS+ Client](/roles/nvue/templates/tacplus.j2)
-
-Note: TACACS Client and SNMP configuration are done using [NVUE Snippets](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Snippets/).
+  - [SNMP Configuration](/roles/nvue/templates/snmp_server.j2)
 
 ## Example 
 
@@ -81,36 +78,22 @@ cumulus@leaf01:mgmt:~$ nv config show
               iburst: on
             3.cumulusnetworks.pool.ntp.org:
               iburst: on
+      snmp-server:
+        enable: on
+        listening-address:
+          all:
+            vrf: mgmt
+          all-v6:
+            vrf: mgmt
+        readonly-community:
+          public:
+            access:
+              any: {}
       syslog:
         mgmt:
           server:
             192.168.200.1: {}
     system:
-      config:
-        snippet:
-          snmp-config:
-            content: |
-              agentAddress 192.168.200.6@mgmt
-              agentAddress udp6:[::1]:161
-              rocommunity public
-              # Cumulus specific
-              view   systemonly  included   .1.3.6.1.4.1.40310.1
-              view   systemonly  included   .1.3.6.1.4.1.40310.2
-              # Memory utilization
-              view   systemonly  included   .1.3.6.1.4.1.2021.4
-              # CPU utilization
-              view   systemonly  included   .1.3.6.1.4.1.2021.11
-            file: /etc/snmp/snmpd.conf
-            services:
-              snmp:
-                action: restart
-                service: snmpd
-          tacacs-config:
-            content: |-
-              secret=tacacskey
-              server=192.168.200.1
-              vrf=mgmt
-            file: /etc/tacplus_servers
       global:
         anycast-mac: 44:38:39:BE:EF:12
       hostname: leaf01

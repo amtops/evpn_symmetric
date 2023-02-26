@@ -131,12 +131,6 @@
     system:
       config:
         snippet:
-          tacacs-config:
-            content: |-
-              secret=tacacskey
-              server=192.168.200.1
-              vrf=mgmt
-            file: /etc/tacplus_servers
       global:
         anycast-mac: 44:38:39:BE:EF:FF
       hostname: border02

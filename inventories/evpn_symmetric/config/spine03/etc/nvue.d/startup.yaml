@@ -87,14 +87,6 @@
           server:
             192.168.200.1: {}
     system:
-      config:
-        snippet:
-          tacacs-config:
-            content: |-
-              secret=tacacskey
-              server=192.168.200.1
-              vrf=mgmt
-            file: /etc/tacplus_servers
       hostname: spine03
       message:
         post-login: |-

@@ -24,10 +24,7 @@ This EVPN demo repository uses the following configuration modules to configure 
   * [Roles](#roles)
     + [nvue](roles/nvue/README.md)
     + [ssh](roles/ssh/README.md)
-    + [tacacs_client](roles/tacacs_client/README.md)
     + [backup](roles/backup/README.md)
-
-Note: When creating these demo environments, the main playbook uses the [tacacs_server](roles/tacacs_server/README.md) role to install TACACS+ Server on the Ansible server.
 
 ## Server Configuration Modules
 
