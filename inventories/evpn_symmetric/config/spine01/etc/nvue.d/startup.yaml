@@ -87,8 +87,6 @@
           server:
             192.168.200.1: {}
     system:
-      config:
-        snippet:
       hostname: spine01
       message:
         post-login: |-

@@ -3,7 +3,6 @@
   become: true
   gather_facts: false
   roles:
-    - {role: tacacs_client, tags: ["tacacs_client"]}
     - {role: nvue, tags: ["nvue"]}
     - {role: ssh, tags: ["ssh"]}
     - {role: backup, tags: ["backup"]}
@@ -23,5 +22,4 @@
   become: true
   gather_facts: false
   roles:
-    - {role: tacacs_server, tags: ["tacacs_server"]}
     - {role: snmp, tags: ["snmp"]}

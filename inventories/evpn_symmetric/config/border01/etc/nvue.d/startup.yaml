@@ -129,8 +129,6 @@
           server:
             192.168.200.1: {}
     system:
-      config:
-        snippet:
       global:
         anycast-mac: 44:38:39:BE:EF:FF
       hostname: border01
