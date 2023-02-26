@@ -1,6 +1,6 @@
 # NVUE Role
 
-Configures the switches by [rendering](/roles/nvue/templates/features/nvue.j2) a single `startup.yaml` used by [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/), pushing it to the switch `/etc/nvue.d/` folder and appling it. The `startup.yaml` file is the switch startup-configuration. </br>
+Configures the switches by [rendering](/roles/nvue/templates/features/nvue.j2) a single `startup.yaml` used by [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/), pushing it to the switch `/etc/nvue.d/` folder and applying it. The `startup.yaml` file is the switch startup-configuration. </br>
 
 The following features and services are configured using the NVUE role:
   - [Management network (eth0) IP address and default route](/roles/nvue/templates/features/eth0.j2) 
@@ -11,7 +11,7 @@ The following features and services are configured using the NVUE role:
   - [Timezone](/roles/nvue/templates/features/nvue.j2)
   - [Syslog server](/roles/nvue/templates/features/syslog.j2)
   - [Hostname](/roles/nvue/templates/features/nvue.j2)
-  - [MOTD (pre and post login)](/roles/nvue/templates/features/message.j2)
+  - [MOTD (pre and post-login)](/roles/nvue/templates/features/message.j2)
   - [Bridge, VLANs and VNI mappings](/roles/nvue/templates/features/vlans.j2)
   - [Peerlink](/roles/nvue/templates/features/peerlink.j2) and [MLAG](/roles/nvue/templates/features/mlag.j2)
   - [SVI, IGMP and VRR](/roles/nvue/templates/features/svi.j2)

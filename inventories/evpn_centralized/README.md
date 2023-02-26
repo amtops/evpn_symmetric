@@ -1,6 +1,6 @@
 # EVPN Centralized Routing Inventory
 
-This repository holds the best-practice configuration for deployment of the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing) with SVI as default gateways on the border leaf switches. In this demo, we demonstrate the [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration using the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/).
+This repository holds the best-practice configuration for deployment of the [EVPN Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing) with SVI as default gateways on the border leaf switches. In this demo, we demonstrate the [EVPN Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration using the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/).
 
 When using the EVPN centralized routing model, only a specific VTEP is set as the default gateway of a particular subnet within the EVPN fabric. In most cases, an active-active pair of VTEPs is set as the default gateway with an anycast IP and MAC addresses for each subnet to provide redundancy.  
 
@@ -12,19 +12,18 @@ Check out this [blog](https://developer.nvidia.com/blog/looking-behind-the-curta
 
 ## Features and Services
 
-This repo includes configuration of the following features and services:
+This repo includes the configuration of the following features and services:
  * [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) L2 server redundancy 
- * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundacy
+ * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundancy
  * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-50/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
  * Management and default [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
  * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/) overlay encapsulation data plane
  * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
- * [EVPN Centrazlied Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing)
+ * [EVPN Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing)
  * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
  * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
  * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
  * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
- * [NVUE Snippets](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Snippets/)
 
 ## Demo Topology Information 
 
@@ -124,7 +123,7 @@ The sample topology consists of 10 switches running Cumulus Linux 5.1, 8 Ubuntu 
 |             | lo            | default |          | 10.10.10.104/32   |
 
 
-Servers are configured for access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.
+Servers are configured to access VLAN on the leaf switches. They also use a default route for `10.0.0.0/8` via the VRR interfaces - `10.1.<VLAN_ID>.1`.
 
 ### Physical Connectivity
 
@@ -191,7 +190,7 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 
 ### Ansible
 
-To configure the topoloty to EVPN centralized inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
+To configure the topology to EVPN centralized inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
 Then follow the below steps from a shell session on the ansible server (`oob-mgmt-server` if in NVIDIA Air)
 
 1) Clone the `cumulus_ansible_modules` repo:
@@ -205,7 +204,7 @@ ubuntu@server:~$ cd cumulus_ansible_modules/
 ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
 ```
 
-3) Test ansible server and topology devices connectivity using ansible `ping` module:
+3) Test ansible server and topology devices connectivity using the ansible `ping` module:
 ```bash
 ubuntu@server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_centralized/hosts -m ping
 fw1 | SUCCESS => {
@@ -359,12 +358,12 @@ ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i 
 
 The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
-* Backup configurations are stored in `config/` folder of the invetory 
+* Backup configurations are stored in the `config/` folder of the inventory 
 ```bash
 ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_centralized/config
 ```
 
-## Network Configuratrion and Connectivity Validation
+## Network Configuration and Connectivity Validation
 
 ### Device Access
 
@@ -397,7 +396,7 @@ e.g.
 
 Login to the servers and firewalls using `ubuntu` username - `ssh ubuntu@<hostname>` or `ssh ubuntu@<ip-address>`.
 
-Default servers credentials are:<br> 
+Default server credentials are:<br> 
 Username: ***ubuntu***<br>
 Password: ***nvidia*** 
 ```bash
@@ -416,7 +415,7 @@ ubuntu@server:~$ ssh cumulus@leaf01
 
 ### Server to Server Connectivity
 
-As `server01`, `server02`, `server04`, `server05` are in VRF `RED` and `server03`, `server06` are in VRF `BLUE`, they cannot communicate unless some kind of VRF leaking technology used (you can use the fw for that). Thus, servers connectivity works only within the same VRF.
+As `server01`, `server02`, `server04`, and `server05` are in VRF `RED` and `server03`, and `server06` are in VRF `BLUE`, they cannot communicate unless some kind of VRF leaking technology is used (you can use the fw for that). Thus, server connectivity works only within the same VRF.
 
 Log into `server01`:
 ```bash
@@ -500,11 +499,11 @@ rtt min/avg/max/mdev = 1.759/2.636/3.523/0.722 ms
 ```
 ### Switches Configuration 
 
-Althought Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be avaliable and will be replaced with the new NVUE commands.
+Although Cumulus Linux 5.1 uses NVUE `configuration` commands, it still has limited `show` commands. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be available and will be replaced with the new NVUE commands.
 
-In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01`. As the border leaves are the default gateway VTEPs, they will host the SVI (and VRR) as subnets gateway which are advertised using the `nv set evpn route-advertise default-gateway on` command. 
+In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01`. As the border leaves are the default gateway VTEPs, they will host the SVI (and VRR) as subnets gateway which is advertised using the `nv set evpn route-advertise default-gateway on` command. 
 
-**Note:** Only the unique configuration related to the border leaf will be shown on `border01` as referance.
+**Note:** Only the unique configuration related to the border leaf will be shown on `border01` as a reference.
 
 Login to `leaf01`:
 ```bash
@@ -901,7 +900,7 @@ nv set interface vlan30 vlan 30
 
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
-**Note:** NVUE is a declerative CLI which allows you to handle switch configuration as a regular Git repository. It uses Git based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
+**Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 
 ### Protocols State
 
@@ -1056,7 +1055,7 @@ Interface  Conflict  LocalValue  Parameter   PeerValue
   vxlan48  -         10, 20, 30  vni         10, 20, 30
   vxlan48  -         vxlan48     vxlan-intf  vxlan48
 ```
-On any MLAG configuration change, Cumulus Linux automatically validates the corresponding parameters on both MLAG peers and takes action based on the type of conflict it sees. For every conflict, the `/var/log/clagd.log` file records a log message. For more infomration about MLAG consistency-checker and other MLAG validations, check out the [MLAG Troubleshooting](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/#troubleshooting) section in Cumulus Linux documentation.
+On any MLAG configuration change, Cumulus Linux automatically validates the corresponding parameters on both MLAG peers and takes action based on the type of conflict it sees. For every conflict, the `/var/log/clagd.log` file records a log message. For more information about MLAG consistency-checker and other MLAG validations, check out the [MLAG Troubleshooting](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/#troubleshooting) section in Cumulus Linux documentation.
 
 Verify NVE interface (VTEP) state and configuration:
 ```bash
@@ -1232,7 +1231,7 @@ cumulus@border01:mgmt:~$ nv show bridge domain br_default mac-table
 + 9   1002  br_default                 vxlan48     1002         46:38:39:00:00:33           30    None  remote-dst: 10.0.1.12
 ```
 
-Verify neighbor (ARP) entries are being learned (you can also use `arp -n` command as well):
+Verify neighbor (ARP) entries are being learned (you can also use the `arp -n` command as well):
 ```bash
 cumulus@leaf01:mgmt:~$ ip neigh show
 169.254.0.1 dev peerlink.4094 lladdr 44:38:39:00:00:02 PERMANENT proto zebra
@@ -1327,7 +1326,7 @@ B>* 10.10.10.104/32 [20/0] via fe80::4638:39ff:fe00:10, swp54, weight 1, 05:05:3
 ...
 ```
 
-Verify that MAC address of gateway is being populated into EVPN:
+Verify that the MAC address of the gateway is being populated into EVPN:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn route 
 BGP table version is 15, local router ID is 10.10.10.1
@@ -2742,7 +2741,7 @@ Displayed 81 prefixes (345 paths)
 
 ### SNMP 
 
-Run `snmpget` from the `ansible-server` for the the switch `hostname` and `version` MIBs:
+Run `snmpget` from the `ansible-server` for the switch `hostname` and `version` MIBs:
 ```bash
 ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
@@ -2762,13 +2761,13 @@ iso.3.6.1.2.1.1.7.0 = INTEGER: 72
 iso.3.6.1.2.1.1.8.0 = Timeticks: (0) 0:00:00.00
 ...
 ```
-Check out all Cumulus supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
+Check out all Cumulus-supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
 
 You can use MIB names instead of OIDs, which greatly improves the readability of the snmpd.conf file. You enable this by installing the `snmp-mibs-downloader`, which downloads SNMP MIBs to the switch before enabling traps. Check out the [MIB to OID Translation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP-Traps/#enable-mib-to-oid-translation) tool for more information.
 
 ### Syslog
 
-Check that the switches send syslog messages to the syslog server (ansible-server):
+Check that the switches send Syslog messages to the Syslog server (ansible-server):
 ```bash
 ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
 Jun  7 07:50:00 server dhcpd[1899]: DHCPOFFER on 192.168.200.6 to 44:38:39:00:00:70 via eth1
@@ -2776,23 +2775,23 @@ Jun  7 07:50:00 server dhcpd[1899]: DHCPREQUEST for 192.168.200.6 (192.168.200.1
 Jun  7 07:50:00 server dhcpd[1899]: DHCPACK on 192.168.200.6 to 44:38:39:00:00:70 via eth1
 ...
 ```
-Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documenation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more infomration.
+Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-51/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
 
 ## NetQ
 
-[NetQ](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/) allows you to perform [monitor](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Monitor-Operations/Monitor-Virtual-Network-Overlays/) and [validation](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Validate-Operations/) operations on your environment. You can monitor the physical layer, devices inventory, underlay and overlay networks, validate services and protocols, and much more. 
+[NetQ](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/) allows you to perform [monitoring](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Monitor-Operations/Monitor-Virtual-Network-Overlays/) and [validation](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Validate-Operations/) operations on your environment. You can monitor the physical layer, device inventory, underlay and overlay networks, validate services and protocols, and much more. 
 
-In addition, you can leverage NetQ to [vefiry network connectivity](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) using the powerfull [NetQ Trace](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) feature. 
+In addition, you can leverage NetQ to [verify network connectivity](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) using the powerful [NetQ Trace](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Verify-Network-Connectivity/) feature. 
 
-Both [NetQ CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/NetQ-Command-Line-Overview/) and [NetQ UI](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/NetQ-User-Interface-Overview/Access-the-UI/) are avaliable in this Air demo environment. So you can access the UI from the Air sidebar or use the NetQ CLI commands directly from the switches/servers. 
+Both [NetQ CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/NetQ-Command-Line-Overview/) and [NetQ UI](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/Get-Started/NetQ-User-Interface-Overview/Access-the-UI/) are available in this Air demo environment. So you can access the UI from the Air sidebar or use the NetQ CLI commands directly from the switches/servers. 
 
-Below are a few of NetQ CLI examples:
+Below are a few NetQ CLI examples:
 * Network services and protocols validation (e.g. EVPN, BGP, MLAG, NTP, etc.) 
 * Network connectivity check using NetQ trace 
 * Overlay network monitoring   
 
-For more information, features and usage, check out the [NetQ documenations](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/).
+For more information, features and usage, check out the [NetQ documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-42/).
 
 Protocols and services validations:
 ```bash
@@ -2837,7 +2836,7 @@ Conflicted Bonds Test    : passed
 ProtoDown Bonds Test     : passed
 SVI Test                 : passed
 ```
-Check all available netq validations using the `netq check <tab>` command:
+Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
 ubuntu@server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses

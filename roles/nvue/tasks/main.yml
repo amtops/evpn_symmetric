@@ -9,17 +9,6 @@
 - name: nvue config replace
   ansible.builtin.shell: nv config replace /etc/nvue.d/startup.yaml
 
-- name: create tacacs_client snippet
-  template:
-    src: "tacplus.j2"
-    dest: ./tacacs.yaml
-    owner: nvue
-    group: nvue
-    mode: 0644    
-
-- name: apply tacacs_client snippet
-  ansible.builtin.shell: nv config patch /home/cumulus/tacacs.yaml
-
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
 
@@ -42,7 +31,7 @@
   with_items:
     - /etc/issue 
 
-- name: cleanup of pre and post login banners
+- name: cleanup of pre and post-login banners
   lineinfile:
     path: "{{ item }}"
     regexp: '(NVUE|md5sum|Note)'

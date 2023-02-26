@@ -1,7 +1,7 @@
 
 # Backup Role
 
-Backups switches startup-configuration - `startup.yaml` and servers networking configuration - `/etc/network/intefaces` files to the `config` folder under the demo invetory on the ansible server (`oob-mgmt-server` in in AIR):
+Backups switches startup-configuration - `startup.yaml` and servers networking configuration - `/etc/network/intefaces` files to the `config` folder under the demo inventory on the ansible server (`oob-mgmt-server` in in AIR):
   - [EVPN Symetric](/inventories/evpn_symmetric/config)
   - [EVPN Centralized](/inventories/evpn_symmetric/config) 
   - [EVPN L2 Only](/inventories/evpn_symmetric/config) 
@@ -33,4 +33,4 @@ Variable | Choices/Defaults | Type
 user_vars|"{{ to_nice_yaml( width=50, explicit_start=True, explicit_end=True) }}"| Yaml
 backup.path|__Default:__<br>"{{ ( '../inventories/' + fabric_name + '/config/' + inventory_hostname ) + '/ansible_vars' }}"| String
 
-Note: The `config` folder in this repository contains all the configurtion files and ansible vars for your referance.
+Note: The `config` folder in this repository contains all the configurtion files and ansible vars for your reference.
