@@ -232,7 +232,7 @@
               local-id: 1
               mac-address: 44:38:39:BE:EF:AA
         link:
-          mtu: 9000
+          mtu: 9216
       bond2:
         bond:
           mode: lacp
@@ -256,7 +256,7 @@
               local-id: 2
               mac-address: 44:38:39:BE:EF:AA
         link:
-          mtu: 9000
+          mtu: 9216
       bond3:
         bond:
           mode: lacp
@@ -280,7 +280,7 @@
               local-id: 3
               mac-address: 44:38:39:BE:EF:AA
         link:
-          mtu: 9000
+          mtu: 9216
       vlan10:
         ip:
           address:

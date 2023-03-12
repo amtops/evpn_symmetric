@@ -71,7 +71,7 @@ bonds:
         - bond-lacp-bypass-allow yes
         - mstpctl-bpduguard yes
         - mstpctl-portadminedge yes
-        mtu: 9000
+        mtu: 9216
     ports:
     - swp1
 -   bridge:
@@ -83,7 +83,7 @@ bonds:
         - bond-lacp-bypass-allow yes
         - mstpctl-bpduguard yes
         - mstpctl-portadminedge yes
-        mtu: 9000
+        mtu: 9216
     ports:
     - swp2
 -   bridge:
@@ -95,7 +95,7 @@ bonds:
         - bond-lacp-bypass-allow yes
         - mstpctl-bpduguard yes
         - mstpctl-portadminedge yes
-        mtu: 9000
+        mtu: 9216
     ports:
     - swp3
 bridge:

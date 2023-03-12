@@ -626,7 +626,7 @@ cumulus@leaf01:mgmt:~$ nv config show
                 auto-edge: on
                 bpdu-guard: on
         link:
-          mtu: 9000
+          mtu: 9216
         type: bond
       bond2:
         bond:
@@ -886,7 +886,7 @@ nv set interface bond1-3 bond mode lacp
 nv set interface bond1-3 bridge domain br_default stp admin-edge on
 nv set interface bond1-3 bridge domain br_default stp auto-edge on
 nv set interface bond1-3 bridge domain br_default stp bpdu-guard on
-nv set interface bond1-3 link mtu 9000
+nv set interface bond1-3 link mtu 9216
 nv set interface bond1-3 type bond
 nv set interface bond2 bond member swp2
 nv set interface bond2 bond mlag id 2
@@ -2924,7 +2924,7 @@ cumulus@server:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
 Number of Paths: 16
 Number of Paths with Errors: 0
 Number of Paths with Warnings: 0
-Path MTU: 9000
+Path mtu: 9216
 
 Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf         InVRF           OutRtrIf        OutVRF          OutTunnel             OutPort         OutVlan
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------

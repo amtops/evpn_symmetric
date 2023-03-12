@@ -27,7 +27,7 @@ interfaces:
 #    bridge:
 #      vids: [101, 102]
 #    options:
-#      mtu: 9000
+#      mtu: 9216
 vrfs:
   - "{{ vrf_mgmt }}"
 vnis:

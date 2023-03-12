@@ -207,7 +207,7 @@ cumulus@leaf01:mgmt:~$ nv config show
                 auto-edge: on
                 bpdu-guard: on
         link:
-          mtu: 9000
+          mtu: 9216
         type: bond
       bond1:
         bond:

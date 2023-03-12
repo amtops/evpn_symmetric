@@ -619,7 +619,7 @@ cumulus@leaf01:mgmt:~$ nv config show
               enable: on
               mac-address: 44:38:39:BE:EF:AA
         link:
-          mtu: 9000
+          mtu: 9216
         type: bond
       bond1:
         bond:
@@ -835,7 +835,7 @@ nv set interface bond1-3 bridge domain br_default stp bpdu-guard on
 nv set interface bond1-3 evpn multihoming segment df-preference 50000
 nv set interface bond1-3 evpn multihoming segment enable on
 nv set interface bond1-3 evpn multihoming segment mac-address 44:38:39:BE:EF:AA
-nv set interface bond1-3 link mtu 9000
+nv set interface bond1-3 link mtu 9216
 nv set interface bond1-3 type bond
 nv set interface bond1 bond member swp1
 nv set interface bond1 bridge domain br_default access 10

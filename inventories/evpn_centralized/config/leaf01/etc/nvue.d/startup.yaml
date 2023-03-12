@@ -136,7 +136,7 @@
                 auto-edge: on
                 admin-edge: on
         link:
-          mtu: 9000
+          mtu: 9216
       bond2:
         bond:
           mode: lacp
@@ -155,7 +155,7 @@
                 auto-edge: on
                 admin-edge: on
         link:
-          mtu: 9000
+          mtu: 9216
       bond3:
         bond:
           mode: lacp
@@ -174,7 +174,7 @@
                 auto-edge: on
                 admin-edge: on
         link:
-          mtu: 9000
+          mtu: 9216
       peerlink:
         bond:
           member:

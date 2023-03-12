@@ -41,7 +41,7 @@
                 auto-edge: on
                 bpdu-guard: on
         link:
-          mtu: 9000
+          mtu: 9216
         type: bond
       bond2:
         bond:
@@ -61,7 +61,7 @@
                 auto-edge: on
                 bpdu-guard: on
         link:
-          mtu: 9000
+          mtu: 9216
         type: bond
       bond3:
         bond:
@@ -81,7 +81,7 @@
                 auto-edge: on
                 bpdu-guard: on
         link:
-          mtu: 9000
+          mtu: 9216
         type: bond
       eth0:
         ip:
