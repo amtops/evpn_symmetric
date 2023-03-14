@@ -1619,6 +1619,30 @@ swp53           10.10.10.2      224.1.1.30      J           00:19:00 00:00:24  -
 swp54           10.10.10.3      224.1.1.30      J           00:18:54 00:00:24  --:--:--  00:41:06       1
 swp51           10.10.10.4      224.1.1.30      J           00:19:00 00:00:24  --:--:--  00:57:51       2 
 ``` 
+Check PIM next hops using the `show ip pim nexthop` command in `vtysh` mode:
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c "show ip pim nexthop"
+Number of registered addresses: 4
+Address         Interface        Nexthop
+---------------------------------------------
+10.10.10.3      swp53            10.10.10.103 
+10.10.10.3      swp52            10.10.10.102 
+10.10.10.3      swp54            10.10.10.104 
+10.10.10.3      swp51            10.10.10.101 
+10.10.100.100   swp53            10.10.10.103 
+10.10.100.100   swp52            10.10.10.102 
+10.10.100.100   swp54            10.10.10.104 
+10.10.100.100   swp51            10.10.10.101 
+10.10.10.4      swp53            10.10.10.103 
+10.10.10.4      swp52            10.10.10.102 
+10.10.10.4      swp54            10.10.10.104 
+10.10.10.4      swp51            10.10.10.101 
+10.10.10.2      swp53            10.10.10.103 
+10.10.10.2      swp52            10.10.10.102 
+10.10.10.2      swp54            10.10.10.104 
+10.10.10.2      swp51            10.10.10.101
+```
+
 Verfiy the MSDP session state on the RP (border leaves):
 ```bash
 cumulus@border01:mgmt:~$ net show msdp mesh-group
