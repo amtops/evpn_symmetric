@@ -1217,7 +1217,7 @@ cumulus@leaf01:mgmt:~$ nv show evpn vni 10
 -----------------  -----------  -------
 route-advertise
   default-gateway  off
-  svi-ip           off
+  svi-ip           on
 bridge-domain      br_default
 host-count         12
 local-vtep         10.0.1.12
@@ -1242,7 +1242,7 @@ cumulus@leaf01:mgmt:~$ nv show evpn vni 20
 -----------------  -----------  -------
 route-advertise
   default-gateway  off
-  svi-ip           off
+  svi-ip           on
 bridge-domain      br_default
 host-count         12
 local-vtep         10.0.1.12
@@ -1267,7 +1267,7 @@ cumulus@leaf01:mgmt:~$ nv show evpn vni 30
 -----------------  -----------  -------
 route-advertise
   default-gateway  off
-  svi-ip           off
+  svi-ip           on
 bridge-domain      br_default
 host-count         12
 local-vtep         10.0.1.12

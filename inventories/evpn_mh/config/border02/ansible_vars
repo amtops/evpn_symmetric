@@ -247,11 +247,13 @@ pim:
     rpaddr: 10.10.100.100/32
     source: 10.10.10.64
 playbook_dir: /home/ubuntu/cumulus_ansible_modules/playbooks
-snmp:
-    addresses:
-    - 192.168.200.17@mgmt
-    - udp6:[::1]:161
+snmp_server:
+    listening_address:
+    - all
+    - all-v6
     rocommunity: public
+    rocommunity_access: any
+    vrf: mgmt
 spine_leaf_interface:
     extras:
     - alias to leaf
@@ -390,6 +392,6 @@ vrfs:
     vxlan_id: 4001
 -   name: BLUE
     vxlan_id: 4002
-vx_version: 5.1
+vx_version: 5.4
 vxlan_local_loopback: 10.10.10.64/32
 ...
