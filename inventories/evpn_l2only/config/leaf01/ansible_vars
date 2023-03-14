@@ -248,9 +248,12 @@ netq:
     cli_secret_key: long-key-1234567890
     cli_server: api.air.netq.cumulusnetworks.com
     version: latest
-netq_agent_leaf:
-    buffer_occ: 13
-    latency: 632
+netq_agent_conf:
+    buffer_occ: 7
+    latency: 600
+netq_agent_fa:
+    buffer_occ: '7'
+    latency: '600'
 ntp:
     server_ips:
     - 0.cumulusnetworks.pool.ntp.org
@@ -259,11 +262,13 @@ ntp:
     - 3.cumulusnetworks.pool.ntp.org
     timezone: Etc/UTC
 playbook_dir: /home/ubuntu/cumulus_ansible_modules/playbooks
-snmp:
-    addresses:
-    - 192.168.200.6@mgmt
-    - udp6:[::1]:161
+snmp_server:
+    listening_address:
+    - all
+    - all-v6
     rocommunity: public
+    rocommunity_access: any
+    vrf: mgmt
 spine_leaf_interface:
     extras:
     - alias to leaf
@@ -282,13 +287,31 @@ vlan10:
     - ip6-forward off
     id: 10
     name: vlan10
+vlan10_border:
+    extras:
+    - ip-forward off
+    - ip6-forward off
+    id: 10
+    name: vlan10
 vlan20:
     extras:
     - ip-forward off
     - ip6-forward off
     id: 20
     name: vlan20
+vlan20_border:
+    extras:
+    - ip-forward off
+    - ip6-forward off
+    id: 20
+    name: vlan20
 vlan30:
+    extras:
+    - ip-forward off
+    - ip6-forward off
+    id: 30
+    name: vlan30
+vlan30_border:
     extras:
     - ip-forward off
     - ip6-forward off
@@ -354,7 +377,7 @@ vrfs:
     routes_nvue:
     -   prefix: 0.0.0.0/0
         via: 192.168.200.1
-vx_version: 5.1
+vx_version: 5.4
 vxlan_anycast_id: 12
 vxlan_anycast_loopback: 10.0.1.12/32
 vxlan_local_loopback: 10.10.10.1/32

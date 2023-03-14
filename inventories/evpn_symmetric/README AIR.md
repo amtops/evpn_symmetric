@@ -1481,7 +1481,7 @@ Conflicted Bonds Test    : passed
 ProtoDown Bonds Test     : passed
 SVI Test                 : passed
 ```
-Check all available netq validations using the `netq check <tab>` command:
+Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
 cumulus@oob-mgmt-server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
