@@ -4,9 +4,6 @@ backup:
 backup_switch:
   files:
     - "/etc/nvue.d/startup.yaml" #single startup-config file
-#    - "/etc/network/interfaces"
-#    - "/etc/frr/frr.conf"
-#    - "/etc/frr/daemons"
 backup_host:
   files:
     - "/etc/network/interfaces"
