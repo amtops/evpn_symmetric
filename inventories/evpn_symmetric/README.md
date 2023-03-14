@@ -1356,47 +1356,7 @@ cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
 33  732   br_default     permanent   br_default  732          48:b0:2d:3d:98:86           4024
 ```
 
-Verify neighbor (ARP) entries are being learned (you can also use the `arp -n` command as well):
-```bash
-cumulus@leaf01:mgmt:~$ ip neigh show
-10.1.20.102 dev vlan20-v0 lladdr 48:b0:2d:0a:05:1b STALE
-10.10.10.4 dev vxlan48 lladdr 48:b0:2d:36:d3:86 extern_learn  NOARP proto zebra
-169.254.0.1 dev swp54 lladdr 48:b0:2d:56:11:cc PERMANENT proto zebra
-192.168.200.1 dev eth0 lladdr 48:b0:2d:e4:3c:f5 REACHABLE
-10.10.10.3 dev vxlan48 lladdr 48:b0:2d:2c:b1:0d extern_learn  NOARP proto zebra
-10.0.1.34 dev vxlan48 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
-10.1.10.5 dev vlan10 lladdr 48:b0:2d:36:d3:86 extern_learn  NOARP proto zebra
-10.1.20.105 dev vlan20 lladdr 48:b0:2d:49:6b:67 extern_learn  NOARP proto zebra
-169.254.0.1 dev peerlink.4094 lladdr 48:b0:2d:cb:7c:42 PERMANENT proto zebra
-10.1.10.104 dev vlan10 lladdr 48:b0:2d:8c:e6:24 extern_learn  NOARP proto zebra
-10.0.1.34 dev vlan4024_l3 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
-10.1.10.101 dev vlan10-v0 lladdr 48:b0:2d:90:7a:99 STALE
-10.10.10.2 dev vxlan48 lladdr 48:b0:2d:23:75:ec extern_learn  NOARP proto zebra
-10.10.10.2 dev vlan4024_l3 lladdr 48:b0:2d:23:75:ec extern_learn  NOARP proto zebra
-10.1.10.4 dev vlan10 lladdr 48:b0:2d:2c:b1:0d extern_learn  NOARP proto zebra
-10.1.20.3 dev vlan20 lladdr 48:b0:2d:23:75:ec PERMANENT proto zebra
-10.1.30.3 dev vlan30 lladdr 48:b0:2d:23:75:ec PERMANENT proto zebra
-10.10.10.3 dev vlan4024_l3 lladdr 48:b0:2d:2c:b1:0d extern_learn  NOARP proto zebra
-10.1.10.3 dev vlan10 lladdr 48:b0:2d:23:75:ec PERMANENT proto zebra
-169.254.0.1 dev swp52 lladdr 48:b0:2d:07:92:be PERMANENT proto zebra
-10.1.30.103 dev vlan30 lladdr 48:b0:2d:2b:d7:fd REACHABLE
-10.1.20.4 dev vlan20 lladdr 48:b0:2d:2c:b1:0d extern_learn  NOARP proto zebra
-10.1.30.4 dev vlan30 lladdr 48:b0:2d:2c:b1:0d extern_learn  NOARP proto zebra
-10.10.10.4 dev vlan4024_l3 lladdr 48:b0:2d:36:d3:86 extern_learn  NOARP proto zebra
-10.1.10.101 dev vlan10 lladdr 48:b0:2d:90:7a:99 REACHABLE
-10.10.10.2 dev vlan4036_l3 lladdr 48:b0:2d:23:75:ec extern_learn  NOARP proto zebra
-169.254.0.1 dev swp51 lladdr 48:b0:2d:98:b8:91 PERMANENT proto zebra
-10.1.20.5 dev vlan20 lladdr 48:b0:2d:36:d3:86 extern_learn  NOARP proto zebra
-10.1.30.5 dev vlan30 lladdr 48:b0:2d:36:d3:86 extern_learn  NOARP proto zebra
-10.10.10.3 dev vlan4036_l3 lladdr 48:b0:2d:2c:b1:0d extern_learn  NOARP proto zebra
-10.0.1.34 dev vlan4036_l3 lladdr 44:38:39:be:ef:34 extern_learn  NOARP proto zebra
-169.254.0.1 dev swp53 lladdr 48:b0:2d:04:95:9d PERMANENT proto zebra
-10.1.20.102 dev vlan20 lladdr 48:b0:2d:0a:05:1b REACHABLE
-10.10.10.4 dev vlan4036_l3 lladdr 48:b0:2d:36:d3:86 extern_learn  NOARP proto zebra
-10.1.30.106 dev vlan30 lladdr 48:b0:2d:7c:ed:fb extern_learn  NOARP proto zebra
-...
-...
-```
+Verify neighbor (ARP) entries are being learned on the border leaves:
 ```bash
 cumulus@leaf01:mgmt:~$ arp -n
 Address                  HWtype  HWaddress           Flags Mask            Iface

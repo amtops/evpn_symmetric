@@ -964,7 +964,7 @@ cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
 
 Verify all underlay routes and VTEP IPs are learned over the default VRF:
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf default
+cumulus@leaf01:mgmt:~$ net show route vrf default ipv4
 show ip route vrf default
 ==========================
 Codes: K - kernel route, C - connected, S - static, R - RIP,
@@ -1007,7 +1007,7 @@ B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fe56:11cc, swp54, weight 1, 01:34
 ...
 ```
 
-Verify that MAC address of the remote server is being populated into EVPN (only VNI 10 shown for reference):
+Verify that MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac
 

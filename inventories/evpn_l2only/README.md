@@ -1138,7 +1138,7 @@ cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
 
 Verify all underlay routes and VTEP IPs are learned over the default VRF:
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf default
+cumulus@leaf01:mgmt:~$ net show route vrf default ipv4
 show ip route vrf default
 ==========================
 Codes: K - kernel route, C - connected, S - static, R - RIP,
