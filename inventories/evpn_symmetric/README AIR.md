@@ -1350,15 +1350,21 @@ Checked nodes       : 10
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
-Total Sessions      : 54
 Failed Sessions     : 0
+Total Sessions      : 54
+
 
 Session Establishment Test   : passed
 Address Families Test        : passed
 Router ID Test               : passed
+Hold Time Test               : passed
+Keep Alive Interval Test     : passed
+Ipv4 Stale Path Time Test    : passed
+Ipv6 Stale Path Time Test    : passed
+Interface MTU Test           : passed
 ```
 ```bash
 cumulus@oob-mgmt-server:mgmt:~$ netq check mlag

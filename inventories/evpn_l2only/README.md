@@ -492,7 +492,7 @@ In the verification steps below, we use the combination of NVUE, Linux and NCLU 
 
 Login to `leaf01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
+ubuntu@server:~$ ssh cumulus@leaf01
 #####################################################################################
 #  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            #
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
@@ -1213,18 +1213,18 @@ cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:8c:e
 
 ### SNMP 
 
-Run `snmpget` from the `oob-mgmt-server` for the switch `hostname` and `version` MIBs:
+Run `snmpget` from the management `server` for the switch `hostname` and `version` MIBs:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
+ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
 iso.3.6.1.2.1.1.3.0 = Timeticks: (1032236) 2:52:02.36
@@ -1245,10 +1245,10 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 
 Check that the switches send Syslog messages to the Syslog server (`ansible-server`):
 ```bash
-ubuntu@oob-mgmt-server:~$ cat /var/log/syslog | grep 192.168.200.6
-Mar 13 11:07:07 oob-mgmt-server dhcpd[1771]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
-Mar 13 11:07:07 oob-mgmt-server dhcpd[1771]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
-Mar 13 11:07:07 oob-mgmt-server dhcpd[1771]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
+Mar 13 11:07:07 server dhcpd[1771]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+Mar 13 11:07:07 server dhcpd[1771]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
+Mar 13 11:07:07 server dhcpd[1771]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).

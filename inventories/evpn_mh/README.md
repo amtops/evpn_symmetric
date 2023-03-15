@@ -428,7 +428,7 @@ ubuntu@server:~$ ssh cumulus@leaf01
 
 Log into `server01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh server01
+ubuntu@server:~$ ssh server01
 ubuntu@server01's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-200-generic x86_64)
 
@@ -518,7 +518,7 @@ From 10.1.10.2 icmp_seq=3 Destination Host Unreachable
 
 Login to `server03` and ping `server06` to validate L2 intra-VLAN connectivity in VRF `BLUE`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh server03
+ubuntu@server:~$ ssh server03
 ubuntu@server03's password:
 Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-200-generic x86_64)
 
@@ -571,7 +571,7 @@ In the verification steps below, we use the combination of NVUE, Linux and NCLU 
 
 Login to `leaf01`:
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf01
+ubuntu@server:~$ ssh cumulus@leaf01
 ##################################################################################### 
 #  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
@@ -2152,18 +2152,18 @@ cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:8c:e
 
 ### SNMP 
 
-Run `snmpget` from the `oob-mgmt-server` for the switch `hostname` and `version` MIBs:
+Run `snmpget` from the management `server` for the switch `hostname` and `version` MIBs:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.5.0
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
+ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
-ubuntu@oob-mgmt-server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
+ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
 iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
 iso.3.6.1.2.1.1.3.0 = Timeticks: (183277) 0:30:32.77
@@ -2182,12 +2182,12 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 
 ### Syslog
 
-Check that the switches send Syslog messages to the Syslog server (`oob-mgmt-server`):
+Check that the switches send Syslog messages to the Syslog server (`server`):
 ```bash
-ubuntu@oob-mgmt-server:~$ cat /var/log/syslog | grep 192.168.200.6
-Mar 14 13:20:02 oob-mgmt-server dhcpd[1750]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
-Mar 14 13:20:02 oob-mgmt-server dhcpd[1750]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
-Mar 14 13:20:02 oob-mgmt-server dhcpd[1750]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
+Mar 14 13:20:02 server dhcpd[1750]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+Mar 14 13:20:02 server dhcpd[1750]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
+Mar 14 13:20:02 server dhcpd[1750]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
@@ -2211,7 +2211,7 @@ For more information, features and usage, check out the [NetQ CLI Reference](htt
 
 Protocols and services validations:
 ```bash
-cumulus@oob-mgmt-server:mgmt:~$ netq check bgp
+ubuntu@server:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -2219,18 +2219,24 @@ Checked nodes       : 10
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
-Total Sessions      : 48
 Failed Sessions     : 0
+Total Sessions      : 48
+
 
 Session Establishment Test   : passed
 Address Families Test        : passed
 Router ID Test               : passed
+Hold Time Test               : passed
+Keep Alive Interval Test     : passed
+Ipv4 Stale Path Time Test    : passed
+Ipv6 Stale Path Time Test    : passed
+Interface MTU Test           : passed
 ```
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check evpn
+ubuntu@server:~$ netq check evpn
 evpn check result summary:
 
 Total nodes         : 6
@@ -2238,7 +2244,7 @@ Checked nodes       : 6
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
 Total VNIs          : 5
@@ -2253,11 +2259,10 @@ EVPN Type 3 Test                 : passed
 EVPN Session Test                : passed
 Vlan Consistency Test            : passed
 Vrf Consistency Test             : passed
-L3 VNI RMAC Test                 : skipped
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-cumulus@oob-mgmt-server:mgmt:~$ netq check 
+ubuntu@server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -2269,8 +2274,9 @@ cumulus@oob-mgmt-server:mgmt:~$ netq check
     mtu         :  Link MTU
     ntp         :  NTP
     ospf        :  OSPF info
+    roce        :  RoCE
     sensors     :  Temperature/Fan/PSU sensors
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
-Network connectivity checks using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited or not functional in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 
+Network connectivity check using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited, incorrect or not functioanl in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 

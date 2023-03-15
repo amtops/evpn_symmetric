@@ -2039,7 +2039,7 @@ For more information, features and usage, check out the [NetQ CLI Reference](htt
 
 Protocols and services validations:
 ```bash
-cumulus@oob-mgmt-server:mgmt:~$ netq check bgp
+ubuntu@oob-mgmt-server:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -2047,15 +2047,21 @@ Checked nodes       : 10
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
-Total Sessions      : 48
 Failed Sessions     : 0
+Total Sessions      : 48
+
 
 Session Establishment Test   : passed
 Address Families Test        : passed
 Router ID Test               : passed
+Hold Time Test               : passed
+Keep Alive Interval Test     : passed
+Ipv4 Stale Path Time Test    : passed
+Ipv6 Stale Path Time Test    : passed
+Interface MTU Test           : passed
 ```
 ```bash
 ubuntu@oob-mgmt-server:~$ netq check evpn
@@ -2066,7 +2072,7 @@ Checked nodes       : 6
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
 Total VNIs          : 5
@@ -2081,11 +2087,10 @@ EVPN Type 3 Test                 : passed
 EVPN Session Test                : passed
 Vlan Consistency Test            : passed
 Vrf Consistency Test             : passed
-L3 VNI RMAC Test                 : skipped
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-cumulus@oob-mgmt-server:mgmt:~$ netq check 
+ubuntu@oob-mgmt-server:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -2097,11 +2102,12 @@ cumulus@oob-mgmt-server:mgmt:~$ netq check
     mtu         :  Link MTU
     ntp         :  NTP
     ospf        :  OSPF info
+    roce        :  RoCE
     sensors     :  Temperature/Fan/PSU sensors
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
-Network connectivity check using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited or not functioanl in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 
+Network connectivity check using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited, incorrect or not functioanl in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 
 
 <!-- AIR:page -->
 
