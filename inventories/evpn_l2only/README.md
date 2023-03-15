@@ -42,7 +42,7 @@ The sample topology consists of 10 switches running Cumulus Linux 5.4, 8 Ubuntu 
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-**Note:** `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. `border01` and `border02` are configured with all VXLAN-EVPN configuration (NVE, VNIs, etc.) but doesn't participate in traffic forwarding in this scenario. You can use them to add centralized routing for example. 
+**Note:** `server07`, `server08`, `fw1` and `fw2` are connected to the border leaves but have no configuration. They exist in the topology for your convenience in case you want to try other technologies and configurations related to this type of EVPN environment. `border01` and `border02` are configured with all VXLAN-EVPN configuration (NVE, VNIs, etc.) but doesn't participate in traffic forwarding in this scenario. You can use them to add [Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing) for example. 
 
 ### IPAM
 
