@@ -2090,7 +2090,7 @@ Vrf Consistency Test             : passed
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check 
+ubuntu@oob-mgmt-server:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -2107,7 +2107,7 @@ ubuntu@oob-mgmt-server:mgmt:~$ netq check
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
-Network connectivity check using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited, incorrect or not functioanl in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 
+Network connectivity checks using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited, incorrect or not functional in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 
 
 <!-- AIR:page -->
 
@@ -2121,15 +2121,15 @@ In case you want to make configueration changes or re-apply all/partial original
 ```bash
 ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
 ```
-3. Make sure you are on the `evpn_demo_nvue` branch:
+3. Make sure you are on the `evpn_demo_nvue_5.4` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue
-On branch evpn_demo_nvue
-Your branch is up to date with 'origin/evpn_demo_nvue'.
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue_5.4
+On branch evpn_demo_nvue_5.4
+Your branch is up to date with 'origin/evpn_demo_nvue_5.4'.
 ```
-*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue` branch*
+*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.4` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash

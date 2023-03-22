@@ -49,7 +49,7 @@ Run the `nvue.yaml` playbook with the `ansible-playbook` command and specify the
 ```bash
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git
 ubuntu@server:~$ cd cumulus_ansible_modules-nvue/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
 ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts 
 ```
 

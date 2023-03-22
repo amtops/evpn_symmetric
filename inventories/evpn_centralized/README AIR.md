@@ -1408,7 +1408,7 @@ For more information, features and usage, check out the [NetQ CLI Reference](htt
 
 Protocols and services validations:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check bgp
+ubuntu@oob-mgmt-server:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -1416,26 +1416,33 @@ Checked nodes       : 10
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
 
 Additional summary:
-Total Sessions      : 54
 Failed Sessions     : 0
+Total Sessions      : 54
+
 
 Session Establishment Test   : passed
 Address Families Test        : passed
 Router ID Test               : passed
+Hold Time Test               : passed
+Keep Alive Interval Test     : passed
+Ipv4 Stale Path Time Test    : passed
+Ipv6 Stale Path Time Test    : passed
+Interface MTU Test           : passed
 ```
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check mlag
-clag check result summary:
+ubuntu@oob-mgmt-server:~$ netq check mlag
+mlag check result summary:
 
 Total nodes         : 6
 Checked nodes       : 6
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
+
 
 Peering Test             : passed
 Backup IP Test           : passed
@@ -1451,7 +1458,7 @@ SVI Test                 : passed
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check 
+ubuntu@oob-mgmt-server:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -1463,16 +1470,25 @@ ubuntu@oob-mgmt-server:mgmt:~$ netq check
     mtu         :  Link MTU
     ntp         :  NTP
     ospf        :  OSPF info
+    roce        :  RoCE
     sensors     :  Temperature/Fan/PSU sensors
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
 Network connectivity check (could take a few minutes):
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
+ubuntu@oob-mgmt-server:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
 Number of Paths: 8
 Number of Paths with Errors: 0
-Number of Paths with Warnings: 0
+Number of Paths with Warnings: 8
+  Path: 1 Underlay mtu 9216 at leaf02:swp54 not enough encap headroom
+  Path: 2 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
+  Path: 3 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
+  Path: 4 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
+  Path: 5 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
+  Path: 6 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
+  Path: 7 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
+  Path: 8 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
 Path mtu: 9216
 
 Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf         InVRF           OutRtrIf        OutVRF          OutTunnel             OutPort         OutVlan
@@ -1526,93 +1542,66 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```
-**Note:** Some checks (e.g. Link MTU Consistency, Autoneg) could fail between devices like the border leaves and the unconfigured servers/fws. 
-```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq check mtu
-mtu check result summary:
-
-Total nodes         : 21
-Checked nodes       : 21
-Failed nodes        : 6
-Rotten nodes        : 0
-Warning nodes       : 0
-Skipped Nodes       : 0
-
-Additional summary:
-Checked Links       : 219
-Failed Links        : 16
-Warn Links          : 0
-
-
-Link MTU Consistency Test   : 0 warnings, 16 errors
-VLAN interface Test         : passed
-Bridge interface Test       : passed
-
-
-Link MTU Consistency Test details:
-Hostname          Interface                 MTU    Peer              Peer Interface            Peer MTU Reason
------------------ ------------------------- ------ ----------------- ------------------------- -------- ---------------------------------------------
-border01          swp1                      9216   server07          eth1                      1500     MTU Mismatch
-border01          swp2                      9216   server08          eth1                      1500     MTU Mismatch
-border01          swp3                      9216   fw1               eth1                      1500     MTU Mismatch
-border01          swp4                      9216   fw2               eth1                      1500     MTU Mismatch
-border02          swp1                      9216   server07          eth2                      1500     MTU Mismatch
-border02          swp2                      9216   server08          eth2                      1500     MTU Mismatch
-border02          swp3                      9216   fw1               eth2                      1500     MTU Mismatch
-border02          swp4                      9216   fw2               eth2                      1500     MTU Mismatch
-fw1               eth1                      1500   border01          swp3                      9216     MTU Mismatch
-fw1               eth2                      1500   border02          swp3                      9216     MTU Mismatch
-fw2               eth1                      1500   border01          swp4                      9216     MTU Mismatch
-fw2               eth2                      1500   border02          swp4                      9216     MTU Mismatch
-server07          eth1                      1500   border01          swp1                      9216     MTU Mismatch
-server07          eth2                      1500   border02          swp1                      9216     MTU Mismatch
-server08          eth1                      1500   border01          swp2                      9216     MTU Mismatch
-server08          eth2                      1500   border02          swp2                      9216     MTU Mismatch
-```
+**Note:** The MTU warning `Underlay mtu 9216 at leaf02:swp54 not enough encap headroom` for all paths is to note that overlay jumbo packets won't pass in the network. 
 
 Overlay network monitoring:
 ```bash
-ubuntu@oob-mgmt-server:mgmt:~$ netq show vxlan
+ubuntu@oob-mgmt-server:~$ netq check vxlan
+vxlan check result summary:
+
+Total nodes         : 6
+Checked nodes       : 6
+Failed nodes        : 0
+Rotten nodes        : 0
+Warning nodes       : 0
+Skipped nodes       : 0
+
+
+Vlan Consistency Test   : passed
+BUM replication Test    : passed
+```
+```bash
+ubuntu@oob-mgmt-server:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
 ----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
-border01          20         EVPN         10.0.1.255       20     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:56:22 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border01          10         EVPN         10.0.1.255       10     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:56:22 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border01          30         EVPN         10.0.1.255       30     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:56:22 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          20         EVPN         10.0.1.255       20     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:46:38 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          10         EVPN         10.0.1.255       10     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:46:38 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-border02          30         EVPN         10.0.1.255       30     10.0.1.34(leaf03, leaf04),          Tue Jul  5 15:46:38 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf01            20         EVPN         10.0.1.12        20     10.0.1.255(border01, border02),     Tue Jul  5 15:39:00 2022
-                                                                  10.0.1.34(leaf03, leaf04)
-leaf01            10         EVPN         10.0.1.12        10     10.0.1.255(border01, border02),     Tue Jul  5 15:39:00 2022
-                                                                  10.0.1.34(leaf03, leaf04)
-leaf01            30         EVPN         10.0.1.12        30     10.0.1.255(border01, border02),     Tue Jul  5 15:39:00 2022
-                                                                  10.0.1.34(leaf03, leaf04)
-leaf02            20         EVPN         10.0.1.12        20     10.0.1.255(border01, border02),     Tue Jul  5 15:38:58 2022
-                                                                  10.0.1.34(leaf03, leaf04)
-leaf02            10         EVPN         10.0.1.12        10     10.0.1.255(border01, border02),     Tue Jul  5 15:38:58 2022
-                                                                  10.0.1.34(leaf03, leaf04)
-leaf02            30         EVPN         10.0.1.12        30     10.0.1.255(border01, border02),     Tue Jul  5 15:38:58 2022
-                                                                  10.0.1.34(leaf03, leaf04)
-leaf03            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jul  5 15:39:05 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf03            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jul  5 15:39:05 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf03            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jul  5 15:39:05 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            20         EVPN         10.0.1.34        20     10.0.1.255(border01, border02),     Tue Jul  5 15:38:54 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            10         EVPN         10.0.1.34        10     10.0.1.255(border01, border02),     Tue Jul  5 15:38:54 2022
-                                                                  10.0.1.12(leaf02, leaf01)
-leaf04            30         EVPN         10.0.1.34        30     10.0.1.255(border01, border02),     Tue Jul  5 15:38:54 2022
-                                                                  10.0.1.12(leaf02, leaf01)
+border01          10         EVPN         10.0.1.255       10     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:22:38 2023
+                                                                  10.0.1.34(leaf04, leaf03)
+border01          20         EVPN         10.0.1.255       20     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:22:38 2023
+                                                                  10.0.1.34(leaf04, leaf03)
+border01          30         EVPN                          30     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:22:38 2023
+                                                                  10.0.1.34(leaf04, leaf03)
+border02          10         EVPN         10.0.1.255       10     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:22:26 2023
+                                                                  10.0.1.34(leaf04, leaf03)
+border02          20         EVPN         10.0.1.255       20     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:22:26 2023
+                                                                  10.0.1.34(leaf04, leaf03)
+border02          30         EVPN                          30     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:22:26 2023
+                                                                  10.0.1.34(leaf04, leaf03)
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:21:40 2023
+                                                                  10.0.1.255(border01, border02)
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01),          Wed Mar 22 10:21:39 2023
+                                                                  10.0.1.255(border01, border02)
 ```
 
 <!-- AIR:page -->
@@ -1627,15 +1616,15 @@ In case you want to make configueration changes or re-apply all/partial original
 ```bash
 ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
 ```
-3. Make sure you are on the `evpn_demo_nvue` branch:
+3. Make sure you are on the `evpn_demo_nvue_5.4` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue
-On branch evpn_demo_nvue
-Your branch is up to date with 'origin/evpn_demo_nvue'.
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue_5.4
+On branch evpn_demo_nvue_5.4
+Your branch is up to date with 'origin/evpn_demo_nvue_5.4'.
 ```
-*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue` branch*
+*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.4` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash

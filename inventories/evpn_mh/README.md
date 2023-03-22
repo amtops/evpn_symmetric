@@ -209,10 +209,10 @@ Then follow the below steps from a shell session on the ansible server (`oob-mgm
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_demo_nvue` branch:
+2) Navigate to the `evpn_demo_nvue_5.4` branch:
 ```bash
 ubuntu@server:~$ cd cumulus_ansible_modules/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
 ```
 
 3) Test ansible server and topology devices connectivity using the ansible `ping` module:
@@ -2279,4 +2279,4 @@ ubuntu@server:mgmt:~$ netq check
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
-Network connectivity check using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited, incorrect or not functioanl in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 
+Network connectivity checks using `netq trace` and other validations (e.g. `netq check vxlan`) could be limited, incorrect or not functional in EVPN-MH scenarios. NetQ doesn't support EVPN-MH nor PIM BUM traffic replication yet. 

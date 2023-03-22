@@ -211,10 +211,10 @@ Then follow the below steps from a shell session on the ansible server (`oob-mgm
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_demo_nvue` branch:
+2) Navigate to the `evpn_demo_nvue_5.4` branch:
 ```bash
 ubuntu@server:~$ cd cumulus_ansible_modules/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
 ```
 
 3) Test ansible server and topology devices connectivity using the ansible `ping` module:
@@ -1538,14 +1538,15 @@ Interface MTU Test           : passed
 ```
 ```bash
 cumulus@server:mgmt:~$ netq check mlag
-clag check result summary:
+mlag check result summary:
 
 Total nodes         : 6
 Checked nodes       : 6
 Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
-Skipped Nodes       : 0
+Skipped nodes       : 0
+
 
 Peering Test             : passed
 Backup IP Test           : passed
@@ -1573,190 +1574,127 @@ cumulus@server:mgmt:~$ netq check
     mtu         :  Link MTU
     ntp         :  NTP
     ospf        :  OSPF info
+    roce        :  RoCE
     sensors     :  Temperature/Fan/PSU sensors
     vlan        :  VLAN
     vxlan       :  VxLAN
 ```
 Network connectivity check (could take a few minutes):
+
+**Note:** As the current NetQ AIR implementation doesn't support NetQ trace in VRF, we use the `default` VRF in this trace. In real deployment you can trace in VRF `RED` (`netq trace 10.1.20.105 from 10.1.10.101 vrf RED detail`). 
+
 ```bash
 cumulus@server:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
-Number of Paths: 16
+Number of Paths: 8
 Number of Paths with Errors: 0
-Number of Paths with Warnings: 0
-Path mtu: 9216
+Number of Paths with Warnings: 8
+  Path: 1 Underlay mtu 9216 at leaf02:swp54 not enough encap headroom
+  Path: 2 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
+  Path: 3 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
+  Path: 4 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
+  Path: 5 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
+  Path: 6 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
+  Path: 7 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
+  Path: 8 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
+Path MTU: 9216
 
 Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf         InVRF           OutRtrIf        OutVRF          OutTunnel             OutPort         OutVlan
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 1   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp54
+    2   leaf02          swp1            10                                                                                           vni: 20               swp54
     3   spine04         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp54                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 2   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp54
-    3   spine04         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
+    2   leaf02          swp1            10                                                                                           vni: 20               swp53
+    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
+    4   leaf03          swp53                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 3   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp53
-    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    2   leaf02          swp1            10                                                                                           vni: 20               swp52
+    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
+    4   leaf03          swp52                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 4   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp53
-    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-5   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp52
-    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-6   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp52
-    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-7   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp51
+    2   leaf02          swp1            10                                                                                           vni: 20               swp51
     3   spine01         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp51                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-8   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp51
-    3   spine01         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-9   1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp54
+5   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp54
     3   spine04         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp54                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-10  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp54
-    3   spine04         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-11  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp53
+6   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp53
     3   spine03         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp53                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-12  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp53
-    3   spine03         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-13  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp52
+7   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp52
     3   spine02         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp52                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-14  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp52
-    3   spine02         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-15  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 20               swp51
+8   1   server01                                                                                     uplink          default                               eth1
+    2   leaf01          swp1            10                                                                                           vni: 20               swp51
     3   spine01         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 20               vlan20          RED             vlan20          RED                                   swp2            20
-    5   server05        uplink
---- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-16  1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                           vlan10          RED             vlan4024_l3     RED             vni: 10               swp51
-    3   spine01         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 10               vlan10          RED             vlan20          RED                                   swp2            20
+    4   leaf03          swp51                  vni: 20                                                                                                     swp2            20
     5   server05        uplink
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```
-**Note:** Some checks (e.g. Link MTU Consistency, Autoneg) could fail between devices like the border leaves and the unconfigured servers/fws. 
-```bash
-cumulus@server:mgmt:~$ netq check mtu
-mtu check result summary:
+**Note:** The MTU warning `Underlay mtu 9216 at leaf02:swp54 not enough encap headroom` for all paths is to note that overlay jumbo packets won't pass in the network. 
 
-Total nodes         : 21
-Checked nodes       : 21
-Failed nodes        : 6
+Overlay network monitoring:
+```bash
+ubuntu@server:~$ netq check vxlan
+vxlan check result summary:
+
+Total nodes         : 6
+Checked nodes       : 6
+Failed nodes        : 0
 Rotten nodes        : 0
 Warning nodes       : 0
 Skipped nodes       : 0
 
-Additional summary:
-Checked Links       : 273
-Failed Links        : 16
-Warn Links          : 0
 
-
-Link MTU Consistency Test   : 0 warnings, 16 errors
-VLAN interface Test         : passed
-Bridge interface Test       : passed
-
-
-Link MTU Consistency Test details:
-Hostname          Interface                 MTU    Peer              Peer Interface            Peer MTU Reason
------------------ ------------------------- ------ ----------------- ------------------------- -------- ---------------------------------------------
-border01          swp1                      9216   server07          eth1                      1500     MTU Mismatch
-border01          swp2                      9216   server08          eth1                      1500     MTU Mismatch
-border01          swp3                      9216   fw1               eth1                      1500     MTU Mismatch
-border01          swp4                      9216   fw2               eth1                      1500     MTU Mismatch
-border02          swp1                      9216   server07          eth2                      1500     MTU Mismatch
-border02          swp2                      9216   server08          eth2                      1500     MTU Mismatch
-border02          swp3                      9216   fw1               eth2                      1500     MTU Mismatch
-border02          swp4                      9216   fw2               eth2                      1500     MTU Mismatch
-fw1               eth1                      1500   border01          swp3                      9216     MTU Mismatch
-fw1               eth2                      1500   border02          swp3                      9216     MTU Mismatch
-fw2               eth1                      1500   border01          swp4                      9216     MTU Mismatch
-fw2               eth2                      1500   border02          swp4                      9216     MTU Mismatch
-server07          eth1                      1500   border01          swp1                      9216     MTU Mismatch
-server07          eth2                      1500   border02          swp1                      9216     MTU Mismatch
-server08          eth1                      1500   border01          swp2                      9216     MTU Mismatch
-server08          eth2                      1500   border02          swp2                      9216     MTU Mismatch
+Vlan Consistency Test   : passed
+BUM replication Test    : passed
 ```
-
-Overlay network monitoring:
 ```bash
 cumulus@server:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
 ----------------- ---------- ------------ ---------------- ------ ----------------------------------- -------------------------
-border01          4001       EVPN         10.0.1.255       4024                                       Tue Jun  7 12:34:19 2022
-border01          4002       EVPN         10.0.1.255       4036                                       Tue Jun  7 12:34:19 2022
-border02          4001       EVPN         10.0.1.255       4024                                       Tue Jun  7 12:34:18 2022
-border02          4002       EVPN         10.0.1.255       4036                                       Tue Jun  7 10:20:27 2022
-leaf01            4001       EVPN         10.0.1.12        4024                                       Tue Jun  7 10:44:45 2022
-leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
-leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
-leaf01            4002       EVPN         10.0.1.12        4036                                       Tue Jun  7 10:44:45 2022
-leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:44:45 2022
-leaf02            4001       EVPN         10.0.1.12        4024                                       Tue Jun  7 10:32:50 2022
-leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
-leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
-leaf02            4002       EVPN         10.0.1.12        4036                                       Tue Jun  7 10:20:27 2022
-leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Tue Jun  7 10:32:50 2022
-leaf03            4001       EVPN         10.0.1.34        4024                                       Tue Jun  7 12:53:04 2022
-leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
-leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
-leaf03            4002       EVPN         10.0.1.34        4036                                       Tue Jun  7 10:20:27 2022
-leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf01, leaf02)           Tue Jun  7 12:53:04 2022
-leaf04            4001       EVPN         10.0.1.34        4024                                       Tue Jun  7 13:28:03 2022
-leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
-leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
-leaf04            4002       EVPN         10.0.1.34        4036                                       Tue Jun  7 10:20:27 2022
-leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf01, leaf02)           Tue Jun  7 13:28:03 2022
+border01          4001       EVPN         10.0.1.255       4024                                       Wed Mar 22 10:03:04 2023
+border01          4002       EVPN         10.0.1.255       4036                                       Wed Mar 22 10:03:04 2023
+border02          4001       EVPN         10.0.1.255       4024                                       Wed Mar 22 10:02:56 2023
+border02          4002       EVPN         10.0.1.255       4036                                       Wed Mar 22 10:02:56 2023
+leaf01            4001       EVPN         10.0.1.12        4024                                       Wed Mar 22 10:03:13 2023
+leaf01            4002       EVPN         10.0.1.12        4036                                       Wed Mar 22 10:03:13 2023
+leaf01            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Wed Mar 22 10:03:13 2023
+leaf01            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Wed Mar 22 10:03:13 2023
+leaf01            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Wed Mar 22 10:03:13 2023
+leaf02            4001       EVPN         10.0.1.12        4024                                       Wed Mar 22 10:02:54 2023
+leaf02            4002       EVPN         10.0.1.12        4036                                       Wed Mar 22 10:02:54 2023
+leaf02            10         EVPN         10.0.1.12        10     10.0.1.34(leaf04, leaf03)           Wed Mar 22 10:02:54 2023
+leaf02            20         EVPN         10.0.1.12        20     10.0.1.34(leaf04, leaf03)           Wed Mar 22 10:02:54 2023
+leaf02            30         EVPN         10.0.1.12        30     10.0.1.34(leaf04, leaf03)           Wed Mar 22 10:02:54 2023
+leaf03            4001       EVPN         10.0.1.34        4024                                       Wed Mar 22 10:03:13 2023
+leaf03            4002       EVPN         10.0.1.34        4036                                       Wed Mar 22 10:03:13 2023
+leaf03            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01)           Wed Mar 22 10:03:13 2023
+leaf03            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01)           Wed Mar 22 10:03:13 2023
+leaf03            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01)           Wed Mar 22 10:03:13 2023
+leaf04            4001       EVPN         10.0.1.34        4024                                       Wed Mar 22 10:03:23 2023
+leaf04            4002       EVPN         10.0.1.34        4036                                       Wed Mar 22 10:03:23 2023
+leaf04            10         EVPN         10.0.1.34        10     10.0.1.12(leaf02, leaf01)           Wed Mar 22 10:03:23 2023
+leaf04            20         EVPN         10.0.1.34        20     10.0.1.12(leaf02, leaf01)           Wed Mar 22 10:03:23 2023
+leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf02, leaf01)           Wed Mar 22 10:03:23 2023
 ```
