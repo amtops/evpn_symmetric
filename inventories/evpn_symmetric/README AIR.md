@@ -1246,6 +1246,9 @@ B>* 10.1.30.106/32 [20/0] via 10.0.1.34, vlan4036_l3 onlink, weight 1, 00:10:33
 ```
 
 Verify that the MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
+
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:8c:e6:24`.
+
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac 
                                                                                  

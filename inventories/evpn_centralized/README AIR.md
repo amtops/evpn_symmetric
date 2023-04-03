@@ -1291,6 +1291,9 @@ B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fec1:d3f, swp54, weight 1, 01:46:
 
 
 Verify that MAC addresses of the remote server and the gateway are being populated into EVPN (only VNI 10 is shown for reference):
+
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:8c:e6:24`.
+
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac 
                                                                                  
