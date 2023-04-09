@@ -1715,6 +1715,7 @@ Displayed 12 prefixes (39 paths) (of requested type)
 
 Verify PIm state:
 ```bash
+cumulus@leaf01:mgmt:~$ net show pim state
 Codes: J -> Pim Join, I -> IGMP Report, S -> Source, * -> Inherited from (*,G), V -> VxLAN, M -> Muted
 Active Source           Group            RPT  IIF               OIL
 1      *                224.1.1.10       y    swp51             pimreg(I    ), ipmr-lo(     )
@@ -1816,7 +1817,7 @@ Address         Interface        Nexthop
 10.10.10.2      swp51            10.10.10.101
 ```
 
-Verfiy the MSDP session state on the RP (border leaves):
+Verify the MSDP session state on the RP (border leaves):
 ```bash
 cumulus@border01:mgmt:~$ net show msdp mesh-group
 Mesh group : rpmesh

@@ -1542,6 +1542,7 @@ Displayed 12 prefixes (39 paths) (of requested type)
 
 Verify PIm state:
 ```bash
+cumulus@leaf01:mgmt:~$ net show pim state
 Codes: J -> Pim Join, I -> IGMP Report, S -> Source, * -> Inherited from (*,G), V -> VxLAN, M -> Muted
 Active Source           Group            RPT  IIF               OIL
 1      *                224.1.1.10       y    swp51             pimreg(I    ), ipmr-lo(     )
@@ -1643,7 +1644,7 @@ Address         Interface        Nexthop
 10.10.10.2      swp51            10.10.10.101
 ```
 
-Verfiy the MSDP session state on the RP (border leaves):
+Verify the MSDP session state on the RP (border leaves):
 ```bash
 cumulus@border01:mgmt:~$ net show msdp mesh-group
 Mesh group : rpmesh
@@ -1651,7 +1652,7 @@ Mesh group : rpmesh
   Member                 State
   10.10.10.64      established 
 ```
-Verify the only the border leaves are set as PIM RP:
+Verify only the border leaves are set as PIM RP:
 ```bash
 cumulus@border01:mgmt:~$ net show pim rp-info
 RP address       group/prefix-list   OIF               I am RP    Source
@@ -2117,7 +2118,7 @@ Network connectivity checks using `netq trace` and other validations (e.g. `netq
 
 ## Automation
 
-In case you want to make configueration changes or re-apply all/partial original demo configuration without rebuilding the simulation, you can use the `nvue.yaml` playbook (fully/specific roles) stored on the `oob-mgmt-server`. 
+In case you want to make configuration changes or re-apply all/partial original demo configuration without rebuilding the simulation, you can use the `nvue.yaml` playbook (fully/specific roles) stored on the `oob-mgmt-server`. 
 
 1. Login to the `oob-mgmt-server`
 2. Enter to the `cumulus_ansible_modules` folder:
@@ -2134,7 +2135,7 @@ Your branch is up to date with 'origin/evpn_demo_nvue_5.4'.
 ```bash
 ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
 ```
-4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
+4. Verify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
 ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_mh/hosts -m ping
 fw1 | SUCCESS => {
