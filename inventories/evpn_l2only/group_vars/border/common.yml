@@ -56,6 +56,8 @@ vlans:
 bgp:
   asn: "{{ bgp_asn_prefix }}{{ id }}"
   router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+  graceful_restart:
+    mode: "{{ graceful_restart.mode }}"
   peergroups:
     - {name: underlay, remote_as: external}
   neighbors:
@@ -72,3 +74,7 @@ bgp:
       neighbors:
         - {interface: underlay, activate: true}
       advertise_all_vni: true
+bfd:
+  detect_multiplier: "{{ bfd.detect_multiplier }}"
+  min_rx_interval: "{{ bfd.min_rx_interval }}"
+  min_tx_interval: "{{ bfd.min_tx_interval }}"

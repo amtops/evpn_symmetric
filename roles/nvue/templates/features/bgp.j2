@@ -19,6 +19,10 @@
     router:
       bgp:
         enable: on
+{% if graceful_restart is defined %}
+        graceful-restart:
+          mode: {{ graceful_restart.mode }}
+{%  endif %}
 {% if pim is defined %}
       pim:
         enable: on
@@ -41,6 +45,13 @@
 {% for peergroup in bgp.peergroups|default() %}
             peer-group:
               {{ peergroup.name }}:
+{% if bfd is defined %}
+                bfd:
+                  detect-multiplier: {{ bfd.detect_multiplier }}
+                  enable: on
+                  min-rx-interval: {{ bfd.min_rx_interval }}
+                  min-tx-interval: {{ bfd.min_tx_interval }}
+{%  endif %}
                 remote-as: {{ peergroup.remote_as }}
                 address-family:
 {% for address_family in bgp.address_family|default() %}

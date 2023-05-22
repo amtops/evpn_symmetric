@@ -95,6 +95,8 @@ vrfs:
 bgp:
   asn: "{{ bgp_asn_prefix }}0{{ id }}"
   router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+  graceful_restart:
+    mode: "{{ graceful_restart.mode }}"
   peergroups:
     - {name: underlay, remote_as: external}
   neighbors:
@@ -140,3 +142,7 @@ pim:
   keep_alive: 3600
   rp_mcast_range: 224.1.1.0/24
   rpaddr: 10.10.100.100/32
+bfd:
+  detect_multiplier: "{{ bfd.detect_multiplier }}"
+  min_rx_interval: "{{ bfd.min_rx_interval }}"
+  min_tx_interval: "{{ bfd.min_tx_interval }}"
