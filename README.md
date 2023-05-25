@@ -48,8 +48,8 @@ Included in this repository are 4 different demos each with its inventories:
 Run the `nvue.yaml` playbook with the `ansible-playbook` command and specify the desired inventory `hosts` file using the `-i` flag:
 ```bash
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git
-ubuntu@server:~$ cd cumulus_ansible_modules-nvue/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
+ubuntu@server:~$ cd cumulus_ansible_modules/
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.5
 ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts 
 ```
 
@@ -58,38 +58,41 @@ ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible-playbook playbooks/nvue.ym
 * NVIDIA Cumulus Linux Version
 
   ```bash
-  cumulus@leaf01:mgmt:~$ nv show system
+cumulus@leaf01:mgmt:~$ nv show system
           operational          applied
-  --------  -------------------  -------
-  hostname  leaf01               leaf01
-  build     Cumulus Linux 5.4.0
-  uptime    0:11:22
-  timezone  Etc/UTC              Etc/UTC
+--------  -------------------  -------
+hostname  leaf01               cumulus
+build     Cumulus Linux 5.5.0
+uptime    0:13:41
+timezone  Etc/UTC
   ```
   or
   ```bash
-  cumulus@leaf01:mgmt:~$ net show version
-  NCLU_VERSION=1.0-cl5.3.0u3
-  DISTRIB_ID="Cumulus Linux"
-  DISTRIB_RELEASE=5.4.0
-  DISTRIB_DESCRIPTION="Cumulus Linux 5.4.0"
+cumulus@leaf01:mgmt:~$ net show version
+NCLU_VERSION=1.0-cl5.5.0u2
+DISTRIB_ID="Cumulus Linux"
+DISTRIB_RELEASE=5.5.0
+DISTRIB_DESCRIPTION="Cumulus Linux 5.5.0"
   ```
 
 * Ansible Version
   ```bash
-  ubuntu@server:~/cumulus_ansible_modules-nvue$ ansible --version
-  ansible 2.9.27
-    config file = /home/ubuntu/cumulus_ansible_modules-nvue/ansible.cfg
-    configured module search path = [u'/home/ubuntu/.ansible/plugins/modules', u'/usr/share/ansible/plugins/modules']
-    ansible python module location = /usr/lib/python2.7/dist-packages/ansible
-    executable location = /usr/bin/ansible
-    python version = 2.7.17 (default, Mar 18 2022, 13:21:42) [GCC 7.5.0]
+ubuntu@server:~$ ansible --version
+ansible [core 2.14.3]
+  config file = /etc/ansible/ansible.cfg
+  configured module search path = ['/home/ubuntu/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/lib/python3/dist-packages/ansible
+  ansible collection location = /home/ubuntu/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/bin/ansible
+  python version = 3.10.6 (main, Nov 14 2022, 16:10:14) [GCC 11.3.0] (/usr/bin/python3)
+  jinja version = 3.0.3
+  libyaml = True
   ```
 * Ubuntu Version
   ```bash
   ubuntu@server:~/cumulus_ansible_modules-nvue$ cat /etc/lsb-release
-  DISTRIB_ID=Ubuntu
-  DISTRIB_RELEASE=18.04
-  DISTRIB_CODENAME=bionic
-  DISTRIB_DESCRIPTION="Ubuntu 18.04.6 LTS"
+DISTRIB_ID=Ubuntu
+DISTRIB_RELEASE=22.04
+DISTRIB_CODENAME=jammy
+DISTRIB_DESCRIPTION="Ubuntu 22.04.2 LTS"
   ```
