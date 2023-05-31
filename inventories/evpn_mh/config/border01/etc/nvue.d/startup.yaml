@@ -2,7 +2,7 @@
     model: VX
     nvue-api-version: nvue_v1
     rev-id: 1.0
-    version: Cumulus Linux 5.4.0
+    version: Cumulus Linux 5.5.0
 - set:
     bridge:
       domain:
@@ -107,6 +107,8 @@
     router:
       bgp:
         enable: on
+        graceful-restart:
+          mode: helper-only
       pim:
         enable: on
         timers:
@@ -154,7 +156,7 @@
           #######################################################################################
         pre-login: |-
           ####################################################################################### 
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.4                                              # 
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.5                                              # 
           #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed         # 
           #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.       # 
           #  For any questions or technical support, visit our community site at:               # 
@@ -229,6 +231,11 @@
                 address-family:
                   l2vpn-evpn:
                     enable: on
+                bfd:
+                  detect-multiplier: 3
+                  enable: on
+                  min-rx-interval: 300
+                  min-tx-interval: 300
                 remote-as: external
             router-id: 10.10.10.63
           pim:
