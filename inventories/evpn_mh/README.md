@@ -1,6 +1,6 @@
 # Distributed EVPN Symmetric Routing With Multi-Homing Inventory
 
-This repository holds the best-practice configuration for deployment of the distributed inter-subnet routing using [EVPN Symmetric](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) control plane with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the all-active server redundant environment with [EVPN Multihoming](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) configuration to present EVPN fabric with **standardized L2 redundancy** on the ToR switches. We use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to accomplish that.
+This repository holds the best-practice configuration for deployment of the distributed inter-subnet routing using [EVPN Symmetric](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) control plane with SVI as gateways on the leaf (ToR) switches. In this demo, we demonstrate the all-active server redundant environment with [EVPN Multihoming](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) configuration to present EVPN fabric with **standardized L2 redundancy** on the ToR switches. We use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to accomplish that.
 
 When using the symmetric model, each VTEP bridges and routes the traffic (ingress and egress). The layer 2 traffic is being bridged (VLAN-L2VNI) on the leaf ingress host port, then routed to special transit VNI which is used for all routed VXLAN traffic, called the L3VNI. All VXLAN traffic must be routed onto this L3VNI, tunneled across the layer 3 infrastructure, and routed off the L3VNI to the appropriate VLAN at the destination VTEP and ultimately bridged to the destination host.
 
@@ -8,11 +8,11 @@ In this model, the leaf switches only need to host the VLANs (mapped to VNIs) lo
 
 Multitenancy requires one L3VNI per VRF, and all switches participating in that VRF must be configured with the same L3VNI. The egress leaf uses the L3VNI to identify the VRF in which to route the packet.
 
-Check out [Cumulus Linux documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/) for more information and examples.
+Check out [Cumulus Linux documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/) for more information and examples.
 
 Check out this [blog](https://developer.nvidia.com/blog/looking-behind-the-curtain-of-evpn-traffic-flows/) to deeper understand the EVPN traffic flows in a virtualized environment.
 
-EVPN Multihoming [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) is the standards-based replacement for [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) to provide L2 server redundancy on to the Top-of-Rack level.
+EVPN Multihoming [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) is the standards-based replacement for [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) to provide L2 server redundancy on to the Top-of-Rack level.
 
 When using EVPN-MH you get these benefits:
  * No peerlink (ISL) is needed between the ToR switches
@@ -22,32 +22,34 @@ When using EVPN-MH you get these benefits:
 
 With EVPN-MH ToR switches are divided into Ethernet Segments (ES). All segment peers synchronize their MAC database based on their unique ES-ID to forward traffic to the connected servers. 
 
-Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
+Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
 
-Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
+Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
 
 ## Features and Services
 
 This demo includes the following features and services:
 
- * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundancy
- * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-50/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
- * [PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
- * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
- * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/) overlay encapsulation data plane
- * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
- * [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/)
- * [Distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing)
- * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
- * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
- * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
- * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
+ * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundancy
+ * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
+ * [Graceful-Restart](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Border-Gateway-Protocol-BGP/Optional-BGP-Configuration/#graceful-bgp-restart)
+ * [BFD](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Bidirectional-Forwarding-Detection-BFD/)
+ * [PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
+ * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
+ * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/) overlay encapsulation data plane
+ * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
+ * [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/)
+ * [Distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing)
+ * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
+ * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
+ * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
+ * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
 
 ## Demo Topology Information 
 
 ### Devices
 
-The topology consists of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+The topology consists of 10 switches running Cumulus Linux 5.5, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
 | __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
 | -------- | ---------- | --------- | ---------- | ------------ |
@@ -60,7 +62,7 @@ The topology consists of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BPG IPv4 and EVPN AF on the uplinks, and PIM-SM configuration to connect the rest of the topology. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
+**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BPG IPv4 and EVPN AF on the uplinks, and PIM-SM configuration to connect the rest of the topology. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
 
 ### IPAM
 
@@ -209,10 +211,10 @@ Then follow the below steps from a shell session on the ansible server (`oob-mgm
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_demo_nvue_5.4` branch:
+2) Navigate to the `evpn_demo_nvue_5.5` branch:
 ```bash
 ubuntu@server:~$ cd cumulus_ansible_modules/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.5
 ```
 
 3) Test ansible server and topology devices connectivity using the ansible `ping` module:
@@ -565,31 +567,37 @@ rtt min/avg/max/mdev = 1.918/2.350/3.133/0.557 ms
 
 ### Switches Configuration 
 
-Although Cumulus Linux 5.4 uses NVUE `configuration` commands, still not all `show` commands were implemented. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be available and will be replaced with the new NVUE commands.
+Although Cumulus Linux 5.5 uses NVUE `configuration` commands, still not all `show` commands were implemented. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be available and will be replaced with the new NVUE commands.
 
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on the `border01`.
 
 Login to `leaf01`:
 ```bash
 ubuntu@server:~$ ssh cumulus@leaf01
-##################################################################################### 
-#  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
-#  For any questions or technical support, visit our community site at:             # 
-#  https://www.nvidia.com/en-us/support                                             # 
 #####################################################################################
-Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.162-1+cl5.4.0u1 (2023-01-20) x86_64
-##################################################################################### 
-#                     You are successfully logged in to: leaf01                     # 
+#  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+#  For any questions or technical support, visit our community site at:             #
+#  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################
-Last login: Tue Mar 14 13:25:42 2023 from 192.168.200.1
+Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.162-1+cl5.5.0u31 (2023-05-02) x86_64
+#####################################################################################
+#                     You are successfully logged in to: leaf01                     #
+#####################################################################################
+Last login: Wed May 31 12:40:53 2023 from 192.168.200.1
+
 cumulus@leaf01:mgmt:~$
 ```
 
 Check switch `applied` configuration (running-config):
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show
+- header:
+    model: VX
+    nvue-api-version: nvue_v1
+    rev-id: 1.0
+    version: Cumulus Linux 5.5.0
 - set:
     bridge:
       domain:
@@ -755,6 +763,8 @@ cumulus@leaf01:mgmt:~$ nv config show
     router:
       bgp:
         enable: on
+        graceful-restart:
+          mode: helper-only
       pim:
         enable: on
         timers:
@@ -799,16 +809,16 @@ cumulus@leaf01:mgmt:~$ nv config show
       hostname: leaf01
       message:
         post-login: |-
-          ##################################################################################### 
-          #                     You are successfully logged in to: leaf01                     # 
+          #####################################################################################
+          #                     You are successfully logged in to: leaf01                     #
           #####################################################################################
         pre-login: |-
-          ##################################################################################### 
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
-          #  For any questions or technical support, visit our community site at:             # 
-          #  https://www.nvidia.com/en-us/support                                             # 
+          #####################################################################################
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+          #  For any questions or technical support, visit our community site at:             #
+          #  https://www.nvidia.com/en-us/support                                             #
           #####################################################################################
       timezone: Etc/UTC
     vrf:
@@ -879,6 +889,11 @@ cumulus@leaf01:mgmt:~$ nv config show
                 address-family:
                   l2vpn-evpn:
                     enable: on
+                bfd:
+                  detect-multiplier: 3
+                  enable: on
+                  min-rx-interval: 300
+                  min-tx-interval: 300
                 remote-as: external
             router-id: 10.10.10.1
           pim:
@@ -984,6 +999,7 @@ nv set nve vxlan arp-nd-suppress on
 nv set nve vxlan enable on
 nv set nve vxlan source address 10.10.10.1
 nv set router bgp enable on
+nv set router bgp graceful-restart mode helper-only
 nv set router pim enable on
 nv set router pim timers keep-alive 3600
 nv set router vrr enable on
@@ -1000,15 +1016,15 @@ nv set service snmp-server readonly-community public access any
 nv set service syslog mgmt server 192.168.200.1
 nv set system global anycast-mac 44:38:39:BE:EF:AA
 nv set system hostname leaf01
-nv set system message post-login '##################################################################################### 
-#                     You are successfully logged in to: leaf01                     # 
+nv set system message post-login '#####################################################################################
+#                     You are successfully logged in to: leaf01                     #
 #####################################################################################'
-nv set system message pre-login '##################################################################################### 
-#  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     # 
-#  For any questions or technical support, visit our community site at:             # 
-#  https://www.nvidia.com/en-us/support                                             # 
+nv set system message pre-login '#####################################################################################
+#  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     #
+#  For any questions or technical support, visit our community site at:             #
+#  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################'
 nv set system timezone Etc/UTC
 nv set vrf BLUE evpn enable on
@@ -1041,6 +1057,10 @@ nv set vrf default router bgp neighbor swp53 type unnumbered
 nv set vrf default router bgp neighbor swp54 peer-group underlay
 nv set vrf default router bgp neighbor swp54 type unnumbered
 nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
+nv set vrf default router bgp peer-group underlay bfd detect-multiplier 3
+nv set vrf default router bgp peer-group underlay bfd enable on
+nv set vrf default router bgp peer-group underlay bfd min-rx-interval 300
+nv set vrf default router bgp peer-group underlay bfd min-tx-interval 300
 nv set vrf default router bgp peer-group underlay remote-as external
 nv set vrf default router bgp router-id 10.10.10.1
 nv set vrf default router pim address-family ipv4-unicast rp 10.10.100.100 group-range 224.1.1.0/24
@@ -1061,33 +1081,34 @@ nv set interface lo ip address 10.10.100.100/32
 
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
-**Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
+**Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 
 ### Protocols State
 
 Verify bridge `br_default` is configured correctly:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
-                 operational  applied   
+                 operational  applied
 ---------------  -----------  ----------
-encap            802.1Q       802.1Q    
-mac-address                   auto      
+ageing           1800         1800
+encap            802.1Q       802.1Q
+mac-address                   auto
 type             vlan-aware   vlan-aware
-untagged                      1         
-vlan-vni-offset               0         
-multicast                               
-  snooping                              
-    enable       off          on        
-    querier                             
-      enable     off          off       
-stp                                     
-  priority       32768        32768     
-  state          up           up        
-[vlan]           10           10        
-[vlan]           20           20        
-[vlan]           30           30        
-[mdb]                                   
-[router-port]              
+untagged                      1
+vlan-vni-offset               0
+multicast
+  snooping
+    enable       off          on
+    querier
+      enable     off          off
+stp
+  priority       32768        32768
+  state          up           up
+[vlan]           10           10
+[vlan]           20           20
+[vlan]           30           30
+[mdb]
+[router-port]
 ```
 
 #### Ethernet Segments 
@@ -1101,42 +1122,66 @@ bond3       up     1G     9216   bond
 ```
 Verfify EVPN-MH is operational, and MH uplinks are set and active:
 ```bash
-cumulus@leaf01:mgmt:~$ nv show evpn multihoming 
+cumulus@leaf01:mgmt:~$ nv show evpn multihoming
                      operational  applied
 -------------------  -----------  -------
-enable                            on     
-mac-holdtime         1080         1080   
-neighbor-holdtime    1080         1080   
-startup-delay        10           10     
-ead-evi-route                            
-  rx                              on     
-  tx                              on     
-segment                                  
-  df-preference                   32767  
-startup-delay-timer  --:--:--            
-uplink-active        4                   
-uplink-count         4     
+enable                            on
+mac-holdtime         1080         1080
+neighbor-holdtime    1080         1080
+startup-delay        10           10
+ead-evi-route
+  rx                              on
+  tx                              on
+segment
+  df-preference                   32767
+startup-delay-timer  --:--:--
+uplink-active        4
+uplink-count         4
 ```
 Verify ESI (Ethernet Segment ID) assignment on the bonds:
 
 ```bash
-cumulus@leaf01:mgmt:~$ net show interface bond1 | grep EVPN-MH
-  EVPN-MH: ES id 1 ES sysmac 44:38:39:be:ef:aa
-cumulus@leaf01:mgmt:~$ net show interface bond2 | grep EVPN-MH
-  EVPN-MH: ES id 2 ES sysmac 44:38:39:be:ef:aa
-cumulus@leaf01:mgmt:~$ net show interface bond3 | grep EVPN-MH
-  EVPN-MH: ES id 3 ES sysmac 44:38:39:be:ef:aa
+cumulus@leaf01:mgmt:~$ nv show int bond1 evpn multihoming
+                 operational  applied
+---------------  -----------  -----------------
+uplink                        off
+segment
+  enable                      on
+  df-preference               50000
+  local-id                    1
+  mac-address                 44:38:39:BE:EF:AA
+cumulus@leaf01:mgmt:~$ nv show int bond2 evpn multihoming
+                 operational  applied
+---------------  -----------  -----------------
+uplink                        off
+segment
+  enable                      on
+  df-preference               50000
+  local-id                    2
+  mac-address                 44:38:39:BE:EF:AA
+cumulus@leaf01:mgmt:~$ nv show int bond3 evpn multihoming
+                 operational  applied
+---------------  -----------  -----------------
+uplink                        off
+segment
+  enable                      on
+  df-preference               50000
+  local-id                    3
+  mac-address                 44:38:39:BE:EF:AA
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show evpn es
-Type: B bypass, L local, R remote, N non-DF
-ESI                            Type ES-IF                 VTEPs
-03:44:38:39:be:ef:aa:00:00:01  LR   bond1                 10.10.10.2
-03:44:38:39:be:ef:aa:00:00:02  LR   bond2                 10.10.10.2
-03:44:38:39:be:ef:aa:00:00:03  LR   bond3                 10.10.10.2
-03:44:38:39:be:ef:bb:00:00:01  R    -                     10.10.10.3,10.10.10.4
-03:44:38:39:be:ef:bb:00:00:02  R    -                     10.10.10.3,10.10.10.4
-03:44:38:39:be:ef:bb:00:00:03  R    -                     10.10.10.3,10.10.10.4 
+cumulus@leaf01:mgmt:~$ nv show evpn multihoming esi
+                               df-preference  flags.bridge-port  flags.local  flags.nexthop-group-active  flags.oper-up  flags.ready-for-bgp  flags.remote  local-interface  mac-count  nexthop-group-id  vni-count  Summary
+-----------------------------  -------------  -----------------  -----------  --------------------------  -------------  -------------------  ------------  ---------------  ---------  ----------------  ---------  -----------------------
+03:44:38:39:be:ef:aa:00:00:01  50000          on                 on           on                          on             on                   on            bond1            3          536870913         1          remote-vtep: 10.10.10.2
+03:44:38:39:be:ef:aa:00:00:02  50000          on                 on           on                          on             on                   on            bond2            3          536870914         1          remote-vtep: 10.10.10.2
+03:44:38:39:be:ef:aa:00:00:03  50000          on                 on           on                          on             on                   on            bond3            3          536870915         1          remote-vtep: 10.10.10.2
+03:44:38:39:be:ef:bb:00:00:01  0                                              on                                                              on                             3          536870921         0          remote-vtep: 10.10.10.3
+                                                                                                                                                                                                                     remote-vtep: 10.10.10.4
+03:44:38:39:be:ef:bb:00:00:02  0                                              on                                                              on                             3          536870920         0          remote-vtep: 10.10.10.3
+                                                                                                                                                                                                                     remote-vtep: 10.10.10.4
+03:44:38:39:be:ef:bb:00:00:03  0                                              on                                                              on                             3          536870917         0          remote-vtep: 10.10.10.3
+                                                                                                                                                                                                                     remote-vtep: 10.10.10.4
 ```
 Verfify local VNI to ESI mapping:
 ```bash
@@ -1825,7 +1870,7 @@ Mesh group : rpmesh
   Member                 State
   10.10.10.64      established 
 ```
-Verify the only the border leaves are set as PIM RP:
+Verify only the border leaves are set as PIM RP:
 ```bash
 cumulus@border01:mgmt:~$ net show pim rp-info
 RP address       group/prefix-list   OIF               I am RP    Source
@@ -1837,7 +1882,7 @@ RP address       group/prefix-list   OIF               I am RP    Source
 10.10.100.100    224.1.1.0/24        swp52             no        Static
 ```
 
-For more information about PIM, show commands and troubleshooting, check out PIM [documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-3/Protocol-Independent-Multicast-PIM/#troubleshooting). 
+For more information about PIM, show commands and troubleshooting, check out PIM [documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Protocol-Independent-Multicast-PIM/#troubleshooting). 
 
 <!-- AIR:page -->
 
@@ -2163,14 +2208,14 @@ iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
 ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.5.0 (Linux Kernel 5.10.162-1+cl5.5.0u31)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
 ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.5.0 (Linux Kernel 5.10.162-1+cl5.5.0u31)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
-iso.3.6.1.2.1.1.3.0 = Timeticks: (183277) 0:30:32.77
+iso.3.6.1.2.1.1.3.0 = Timeticks: (1029673) 2:51:36.73
 iso.3.6.1.2.1.1.4.0 = STRING: "root"
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 iso.3.6.1.2.1.1.6.0 = STRING: "Unknown"
@@ -2179,21 +2224,20 @@ iso.3.6.1.2.1.1.8.0 = Timeticks: (5) 0:00:00.05
 iso.3.6.1.2.1.1.9.1.2.1 = OID: iso.3.6.1.6.3.10.3.1.1
 iso.3.6.1.2.1.1.9.1.2.2 = OID: iso.3.6.1.6.3.11.3.1.1
 ```
+Check out all Cumulus-supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
 
-Check out all Cumulus-supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
-
-You can use MIB names instead of OIDs, which greatly improves the readability of the snmpd.conf file. You enable this by installing the `snmp-mibs-downloader`, which downloads SNMP MIBs to the switch before enabling traps. Check out the [MIB to OID Translation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP-Traps/#enable-mib-to-oid-translation) tool for more information.
+You can use MIB names instead of OIDs, which greatly improves the readability of the snmpd.conf file. You enable this by installing the `snmp-mibs-downloader`, which downloads SNMP MIBs to the switch before enabling traps. Check out the [MIB to OID Translation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP-Traps/#enable-mib-to-oid-translation) tool for more information.
 
 ### Syslog
 
 Check that the switches send Syslog messages to the Syslog server (`server`):
 ```bash
 ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
-Mar 14 13:20:02 server dhcpd[1750]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
-Mar 14 13:20:02 server dhcpd[1750]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
-Mar 14 13:20:02 server dhcpd[1750]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+May 31 10:16:03 oob-mgmt-server dhcpd[970]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:a2:da:b6 via eth1
+May 31 10:16:03 oob-mgmt-server dhcpd[970]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:a2:da:b6 via eth1
+May 31 10:16:03 oob-mgmt-server dhcpd[970]: DHCPACK on 192.168.200.6 to 48:b0:2d:a2:da:b6 via eth1
 ```
-Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
+Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
 
 <!-- AIR:page -->
