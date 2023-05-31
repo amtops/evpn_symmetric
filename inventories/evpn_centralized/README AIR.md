@@ -36,7 +36,7 @@ This demo includes the following features and services:
 
 ### Devices
 
-The topology consist of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+The topology consist of 10 switches running Cumulus Linux 5.5, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
 | __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
 | -------- | ---------- | --------- | ---------- | ------------ |
@@ -712,7 +712,7 @@ To view the startup-configuration, you can print the `startup.yaml` file by `cat
 
 Verify bridge `br_default` is configured correctly:
 ```bash
-cumulus@leaf01:mgmt:~$ v show bridge domain br_default
+cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
                  operational  applied
 ---------------  -----------  ----------
 ageing           1800         1800
@@ -738,7 +738,7 @@ stp
 
 Verify MLAG operational state:
 ```bash
-cumulus@leaf01:mgmt:~$ v show mlag
+cumulus@leaf01:mgmt:~$ nv show mlag
                 operational                applied
 --------------  -------------------------  -----------------
 enable          on                         on
@@ -1435,9 +1435,10 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 Check that the switches send syslog messages to the syslog server (`oob-mgmt-server`):
 ```bash
 ubuntu@oob-mgmt-server:~$ cat /var/log/syslog | grep 192.168.200.6
-Mar 14 10:09:49 oob-mgmt-server dhcpd[1774]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
-Mar 14 10:09:49 oob-mgmt-server dhcpd[1774]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
-Mar 14 10:09:49 oob-mgmt-server dhcpd[1774]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:ab:a7:33 via eth1
+May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:ab:a7:33 via eth1
+May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPACK on 192.168.200.6 to 48:b0:2d:ab:a7:33 via eth1
+
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
@@ -1672,15 +1673,15 @@ In case you want to make configueration changes or re-apply all/partial original
 ```bash
 ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
 ```
-3. Make sure you are on the `evpn_demo_nvue_5.4` branch:
+3. Make sure you are on the `evpn_demo_nvue_5.5` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue_5.4
-On branch evpn_demo_nvue_5.4
-Your branch is up to date with 'origin/evpn_demo_nvue_5.4'.
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue_5.5
+On branch evpn_demo_nvue_5.5
+Your branch is up to date with 'origin/evpn_demo_nvue_5.5'.
 ```
-*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.4` branch*
+*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.5` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.5
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash

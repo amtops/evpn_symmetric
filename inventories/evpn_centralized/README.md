@@ -31,7 +31,7 @@ This repo includes the configuration of the following features and services:
 
 ### Devices
 
-The sample topology consists of 10 switches running Cumulus Linux 5.1, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+The sample topology consists of 10 switches running Cumulus Linux 5.5, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
 | __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
 | -------- | ---------- | --------- | ---------- | ------------ |
@@ -200,10 +200,10 @@ Then follow the below steps from a shell session on the ansible server (`oob-mgm
 ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
 ```
 
-2) Navigate to the `evpn_demo_nvue_5.4` branch:
+2) Navigate to the `evpn_demo_nvue_5.5` branch:
 ```bash
 ubuntu@server:~$ cd cumulus_ansible_modules/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.4
+ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.5
 ```
 
 3) Test ansible server and topology devices connectivity using the ansible `ping` module:
@@ -517,24 +517,29 @@ In the verification steps below, we use the combination of NVUE, Linux and NCLU 
 Login to `leaf01`:
 ```bash
 ubuntu@server:~$ ssh cumulus@leaf01
-##################################################################################### 
-#  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
-#  For any questions or technical support, visit our community site at:             # 
-#  https://www.nvidia.com/en-us/support                                             # 
 #####################################################################################
-Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.162-1+cl5.4.0u1 (2023-01-20) x86_64
-##################################################################################### 
-#                     You are successfully logged in to: leaf01                     # 
+#  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+#  For any questions or technical support, visit our community site at:             #
+#  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################
-Last login: Tue Mar 14 10:16:17 2023 from 192.168.200.1
+Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.162-1+cl5.5.0u31 (2023-05-02) x86_64
+#####################################################################################
+#                     You are successfully logged in to: leaf01                     #
+#####################################################################################
+Last login: Thu May 25 15:00:44 2023 from 192.168.200.1
 cumulus@leaf01:mgmt:~$
 ```
 
 Check switch `applied` configuration (running-config):
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show
+- header:
+    model: VX
+    nvue-api-version: nvue_v1
+    rev-id: 1.0
+    version: Cumulus Linux 5.5.0
 - set:
     bridge:
       domain:
@@ -647,6 +652,8 @@ cumulus@leaf01:mgmt:~$ nv config show
     router:
       bgp:
         enable: on
+        graceful-restart:
+          mode: helper-only
     service:
       dns:
         mgmt:
@@ -683,16 +690,16 @@ cumulus@leaf01:mgmt:~$ nv config show
       hostname: leaf01
       message:
         post-login: |-
-          ##################################################################################### 
-          #                     You are successfully logged in to: leaf01                     # 
+          #####################################################################################
+          #                     You are successfully logged in to: leaf01                     #
           #####################################################################################
         pre-login: |-
-          ##################################################################################### 
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
-          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     # 
-          #  For any questions or technical support, visit our community site at:             # 
-          #  https://www.nvidia.com/en-us/support                                             # 
+          #####################################################################################
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+          #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+          #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+          #  For any questions or technical support, visit our community site at:             #
+          #  https://www.nvidia.com/en-us/support                                             #
           #####################################################################################
       timezone: Etc/UTC
     vrf:
@@ -730,6 +737,11 @@ cumulus@leaf01:mgmt:~$ nv config show
                 address-family:
                   l2vpn-evpn:
                     enable: on
+                bfd:
+                  detect-multiplier: 3
+                  enable: on
+                  min-rx-interval: 300
+                  min-tx-interval: 300
                 remote-as: external
             router-id: 10.10.10.1
       mgmt:
@@ -839,6 +851,7 @@ nv set nve vxlan enable on
 nv set nve vxlan mlag shared-address 10.0.1.12
 nv set nve vxlan source address 10.10.10.1
 nv set router bgp enable on
+nv set router bgp graceful-restart mode helper-only
 nv set service dns mgmt server 1.1.1.1
 nv set service dns mgmt server 8.8.8.8
 nv set service ntp mgmt server 0.cumulusnetworks.pool.ntp.org iburst on
@@ -851,15 +864,15 @@ nv set service snmp-server listening-address all-v6 vrf mgmt
 nv set service snmp-server readonly-community public access any
 nv set service syslog mgmt server 192.168.200.1
 nv set system hostname leaf01
-nv set system message post-login '##################################################################################### 
-#                     You are successfully logged in to: leaf01                     # 
+nv set system message post-login '#####################################################################################
+#                     You are successfully logged in to: leaf01                     #
 #####################################################################################'
-nv set system message pre-login '##################################################################################### 
-#  Welcome to NVIDIA Cumulus VX (TM) 5.4                                            # 
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       # 
-#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     # 
-#  For any questions or technical support, visit our community site at:             # 
-#  https://www.nvidia.com/en-us/support                                             # 
+nv set system message pre-login '#####################################################################################
+#  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     #
+#  For any questions or technical support, visit our community site at:             #
+#  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################'
 nv set system timezone Etc/UTC
 nv set vrf default router bgp address-family ipv4-unicast enable on
@@ -878,6 +891,10 @@ nv set vrf default router bgp neighbor swp53 type unnumbered
 nv set vrf default router bgp neighbor swp54 peer-group underlay
 nv set vrf default router bgp neighbor swp54 type unnumbered
 nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
+nv set vrf default router bgp peer-group underlay bfd detect-multiplier 3
+nv set vrf default router bgp peer-group underlay bfd enable on
+nv set vrf default router bgp peer-group underlay bfd min-rx-interval 300
+nv set vrf default router bgp peer-group underlay bfd min-tx-interval 300
 nv set vrf default router bgp peer-group underlay remote-as external
 nv set vrf default router bgp router-id 10.10.10.1
 nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast
@@ -918,59 +935,60 @@ To view the startup-configuration, you can print the `startup.yaml` file by `cat
 Verify bridge `br_default` is configured correctly:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
-                 operational  applied                                                                                                                                                                                                        
----------------  -----------  ----------                                                                                                                                                                                                     
-encap            802.1Q       802.1Q                                                                                                                                                                                                         
-mac-address                   auto                                                                                                                                                                                                           
-type             vlan-aware   vlan-aware                                                                                                                                                                                                     
-untagged                      1                                                                                                                                                                                                              
-vlan-vni-offset               0                                                                                                                                                                                                              
-multicast                                                                                                                                                                                                                                    
-  snooping                                                                                                                                                                                                                                   
-    enable       off          on                                                                                                                                                                                                             
-    querier                                                                                                                                                                                                                                  
-      enable     off          off                                                                                                                                                                                                            
-stp                                                                                                                                                                                                                                          
-  priority       32768        32768                                                                                                                                                                                                          
-  state          up           up                                                                                                                                                                                                             
-[vlan]           10           10                                                                                                                                                                                                             
-[vlan]           20           20                                                                                                                                                                                                             
-[vlan]           30           30                                                                                                                                                                                                             
-[mdb]                                                                                                                                                                                                                                        
-[router-port] 
+                 operational  applied
+---------------  -----------  ----------
+ageing           1800         1800
+encap            802.1Q       802.1Q
+mac-address                   auto
+type             vlan-aware   vlan-aware
+untagged                      1
+vlan-vni-offset               0
+multicast
+  snooping
+    enable       off          on
+    querier
+      enable     off          off
+stp
+  priority       32768        32768
+  state          up           up
+[vlan]           10           10
+[vlan]           20           20
+[vlan]           30           30
+[mdb]
+[router-port]    1
 ```
 
 Verify MLAG operational state:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show mlag
-                operational                applied          
+                operational                applied
 --------------  -------------------------  -----------------
-enable                                     on               
-debug                                      off              
-init-delay                                 10               
+enable          on                         on
+debug           off                        off
+init-delay      10                         10
 mac-address     44:38:39:be:ef:aa          44:38:39:BE:EF:AA
-peer-ip         fe80::4ab0:2dff:fecb:7c42  linklocal        
-priority        1000                       1000             
-[backup]        10.10.10.2                 10.10.10.2       
-anycast-ip      10.0.1.12                                   
-backup-active   True                                        
-backup-reason                                               
-local-id        48:b0:2d:e1:48:77                           
-local-role      secondary                                   
-peer-alive      True                                        
-peer-id         48:b0:2d:cb:7c:42                           
-peer-interface  peerlink.4094                               
-peer-priority   1000                                        
-peer-role       primary   
+peer-ip         fe80::4ab0:2dff:fea7:1683  linklocal
+priority        1000                       1000
+[backup]        10.10.10.2                 10.10.10.2
+anycast-ip      10.0.1.12
+backup-active   True
+backup-reason
+local-id        48:b0:2d:71:b4:94
+local-role      primary
+peer-alive      True
+peer-id         48:b0:2d:a7:16:83
+peer-interface  peerlink.4094
+peer-priority   1000
+peer-role       secondary
 ```
 
 Verify MLAG interfaces state:
 ```bash
 cumulus@leaf01:mgmt:~$ net show clag
-he peer is alive
-     Our Priority, ID, and Role: 1000 48:b0:2d:e1:48:77 secondary
-    Peer Priority, ID, and Role: 1000 48:b0:2d:cb:7c:42 primary
-          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fecb:7c42 (linklocal)
+The peer is alive
+     Our Priority, ID, and Role: 1000 48:b0:2d:71:b4:94 primary
+    Peer Priority, ID, and Role: 1000 48:b0:2d:a7:16:83 secondary
+          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fea7:1683 (linklocal)
                VxLAN Anycast IP: 10.0.1.12
                       Backup IP: 10.10.10.2 (active)
                      System MAC: 44:38:39:be:ef:aa
@@ -978,18 +996,18 @@ he peer is alive
 CLAG Interfaces
 Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Down Reason
 ----------------   ----------------   -------   --------------------   -----------------
-           bond1   bond1              1         -                      -              
-           bond2   bond2              2         -                      -              
-           bond3   bond3              3         -                      -              
-         vxlan48   vxlan48            -         -                      -              
+           bond1   bond1              1         -                      -
+           bond2   bond2              2         -                      -
+           bond3   bond3              3         -                      -
+         vxlan48   vxlan48            -         -                      -
 ```
 
 ```bash
 cumulus@border01:mgmt:~$ net show clag
 The peer is alive
-     Our Priority, ID, and Role: 1000 48:b0:2d:0e:03:b5 primary
-    Peer Priority, ID, and Role: 32768 48:b0:2d:2a:e0:11 secondary
-          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe2a:e011 (linklocal)
+     Our Priority, ID, and Role: 1000 48:b0:2d:3c:ed:bd primary
+    Peer Priority, ID, and Role: 32768 48:b0:2d:89:1e:09 secondary
+          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe89:1e09 (linklocal)
                VxLAN Anycast IP: 10.0.1.255
                       Backup IP: 10.10.10.64 (active)
                      System MAC: 44:38:39:be:ef:ff
@@ -997,115 +1015,149 @@ The peer is alive
 CLAG Interfaces
 Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Down Reason
 ----------------   ----------------   -------   --------------------   -----------------
-         vxlan48   vxlan48            -         -                      -   
+         vxlan48   vxlan48            -         -                      -
 ```
 
 Verify that no configuration conflicts exist between the two MLAG peers:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show mlag consistency-checker global
-Parameter              LocalValue                 PeerValue                  Conflict  Summary
----------------------  -------------------------  -------------------------  --------  -------
-anycast-ip             10.0.1.12                  10.0.1.12                  -                
-bridge-priority        32768                      32768                      -                
-bridge-stp             on                         on                         -                
-bridge-type            vlan-aware                 vlan-aware                 -                
-clag-pkg-version       1.6.0-cl5.4.0u4            1.6.0-cl5.4.0u4            -                
-clag-protocol-version  1.6.0                      1.6.0                      -                
-peer-ip                fe80::4ab0:2dff:fecb:7c42  fe80::4ab0:2dff:fecb:7c42  -                
-peerlink-master        br_default                 NOT-SYNCED                 -                
-peerlink-mtu           9216                       9216                       -                
-peerlink-native-vlan   1                          1                          -                
-peerlink-vlans         1, 10, 20, 30              1, 10, 20, 30              -                
-redirect2-enable       yes                        yes                        -                
-system-mac             44:38:39:be:ef:aa          44:38:39:be:ef:aa          - 
+Parameter            LocalValue           PeerValue            Conflict  Summary
+------------------…  ------------------…  ------------------…  --------  -------
+anycast-ip           10.0.1.12            10.0.1.12            -
+bridge-priority      32768                32768                -
+bridge-stp           on                   on                   -
+bridge-type          vlan-aware           vlan-aware           -
+clag-pkg-version     1.6.0-cl5.5.0u4      1.6.0-cl5.5.0u4      -
+clag-protocol-vers…  1.6.0                1.6.0                -
+peer-ip              fe80::4ab0:2dff:fe…  fe80::4ab0:2dff:fe…  -
+peerlink-master      br_default           NOT-SYNCED           -
+peerlink-mtu         9216                 9216                 -
+peerlink-native-vl…  1                    1                    -
+peerlink-vlans       1, 10, 20, 30        1, 10, 20, 30        -
+redirect2-enable     yes                  yes                  -
+system-mac           44:38:39:be:ef:aa    44:38:39:be:ef:aa    -
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show interface --view=mlag-cc
+
 Interface  Parameter         LocalValue         PeerValue          Conflict
 ---------  ----------------  -----------------  -----------------  --------
-bond1      bridge-learning   yes                yes                -       
-           clag-id           1                  1                  -       
-           lacp-actor-mac    44:38:39:be:ef:aa  44:38:39:be:ef:aa  -       
-           lacp-partner-mac  48:b0:2d:90:7a:99  48:b0:2d:90:7a:99  -       
-           master            br_default         NOT-SYNCED         -       
-           mtu               9216               9216               -       
-           native-vlan       10                 10                 -       
-           vlan-id           10                 10                 -       
-bond2      bridge-learning   yes                yes                -       
-           clag-id           2                  2                  -       
-           lacp-actor-mac    44:38:39:be:ef:aa  44:38:39:be:ef:aa  -       
-           lacp-partner-mac  48:b0:2d:0a:05:1b  48:b0:2d:0a:05:1b  -       
-           master            br_default         NOT-SYNCED         -       
-           mtu               9216               9216               -       
-           native-vlan       20                 20                 -       
-           vlan-id           20                 20                 -       
-bond3      bridge-learning   yes                yes                -       
-           clag-id           3                  3                  -       
-           lacp-actor-mac    44:38:39:be:ef:aa  44:38:39:be:ef:aa  -       
-           lacp-partner-mac  48:b0:2d:2b:d7:fd  48:b0:2d:2b:d7:fd  -       
-           master            br_default         NOT-SYNCED         -       
-           mtu               9216               9216               -       
-           native-vlan       30                 30                 -       
-           vlan-id           30                 30                 -       
-vxlan48    master            br_default         NOT-SYNCED         -       
-           vlan              10, 20, 30         10, 20, 30         -       
-           vni               10, 20, 30         10, 20, 30         -       
-           vxlan-intf        vxlan48            vxlan48            -       
+bond1      bridge-learning   yes                yes                -
+           clag-id           1                  1                  -
+           lacp-actor-mac    44:38:39:be:ef:aa  44:38:39:be:ef:aa  -
+           lacp-partner-mac  48:b0:2d:b3:3c:70  48:b0:2d:b3:3c:70  -
+           master            br_default         NOT-SYNCED         -
+           mtu               9216               9216               -
+           native-vlan       10                 10                 -
+           vlan-id           10                 10                 -
+bond2      bridge-learning   yes                yes                -
+           clag-id           2                  2                  -
+           lacp-actor-mac    44:38:39:be:ef:aa  44:38:39:be:ef:aa  -
+           lacp-partner-mac  48:b0:2d:bc:ab:e8  48:b0:2d:bc:ab:e8  -
+           master            br_default         NOT-SYNCED         -
+           mtu               9216               9216               -
+           native-vlan       20                 20                 -
+           vlan-id           20                 20                 -
+bond3      bridge-learning   yes                yes                -
+           clag-id           3                  3                  -
+           lacp-actor-mac    44:38:39:be:ef:aa  44:38:39:be:ef:aa  -
+           lacp-partner-mac  48:b0:2d:c9:69:a6  48:b0:2d:c9:69:a6  -
+           master            br_default         NOT-SYNCED         -
+           mtu               9216               9216               -
+           native-vlan       30                 30                 -
+           vlan-id           30                 30                 -
+vxlan48    master            br_default         NOT-SYNCED         -
+           vlan              10, 20, 30         10, 20, 30         -
+           vni               10, 20, 30         10, 20, 30         -
+           vxlan-intf        vxlan48            vxlan48            -
 ```
 
 ```bash
-cumulus@border01:mgmt:~$  nv show interface --view=mlag-cc
+cumulus@border01:mgmt:~$   nv show interface --view=mlag-cc
 Interface  Parameter   LocalValue  PeerValue   Conflict
 ---------  ----------  ----------  ----------  --------
-vxlan48    master      br_default  NOT-SYNCED  -       
-           vlan        10, 20, 30  10, 20, 30  -       
-           vni         10, 20, 30  10, 20, 30  -       
-           vxlan-intf  vxlan48     vxlan48     -       
+vxlan48    master      br_default  NOT-SYNCED  -
+           vlan        10, 20, 30  10, 20, 30  -
+           vni         10, 20, 30  10, 20, 30  -
+           vxlan-intf  vxlan48     vxlan48     -
 ```
 On any MLAG configuration change, Cumulus Linux automatically validates the corresponding parameters on both MLAG peers and takes action based on the type of conflict it sees. For every conflict, the `/var/log/clagd.log` file records a log message. For more information about MLAG consistency-checker and other MLAG validations, check out the [MLAG Troubleshooting](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/#troubleshooting) section in Cumulus Linux documentation.
 
 Verify NVE interface (VTEP) state and configuration:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show nve vxlan
-                          operational  applied   
+                          operational  applied
 ------------------------  -----------  ----------
-enable                    on           on        
-arp-nd-suppress           on           on        
-mac-learning              off          off       
-mtu                       9216         9216      
-port                      4789         4789      
-decapsulation                                    
-  dscp                                           
-    action                derive       derive    
-encapsulation                                    
-  dscp                                           
-    action                derive       derive    
-flooding                                         
-  enable                  on           on        
-  [head-end-replication]  evpn         evpn      
-mlag                                             
-  shared-address          10.0.1.12    10.0.1.12 
-source                                           
+enable                    on           on
+arp-nd-suppress           on           on
+mac-learning              off          off
+mtu                       9216         9216
+port                      4789         4789
+decapsulation
+  dscp
+    action                derive       derive
+encapsulation
+  dscp
+    action                derive       derive
+flooding
+  enable                  on           on
+  [head-end-replication]  evpn         evpn
+mlag
+  shared-address          10.0.1.12    10.0.1.12
+source
   address                 10.10.10.1   10.10.10.1
 ```
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
+cumulus@leaf01:mgmt:~$  nv show vrf default router bgp neighbor
+
+AS - Remote Autonomous System, Afi-Safi - Address family, GracefulRestart -
+Graceful restart end of rib notification, PfxSent - Transmitted prefix counter,
+PfxRcvd - Recieved prefix counter
+
+Neighbor       AS     State        Uptime    ResetTime  ResetReason                     MsgRcvd  MsgSent  Afi-Safi      GracefulRestart  PfxSent  PfxRcvd
+-------------  -----  -----------  --------  ---------  ------------------------------  -------  -------  ------------  ---------------  -------  -------
+peerlink.4094  65102  established  00:33:27  2014000    Waiting for peer OPEN           926      923      ipv4-unicast  rx-eof-rib: on   16       15
+                                                                                                                        tx-eof-rib: on
+                                                                                                          ipv6-unicast
+                                                                                                          l2vpn-evpn    rx-eof-rib: on   72       60
+                                                                                                                        tx-eof-rib: on
+swp51          65100  established  00:33:30  2014000    No AFI/SAFI activated for peer  915      926      ipv4-unicast  rx-eof-rib: on   16       11
+                                                                                                                        tx-eof-rib: on
+                                                                                                          ipv6-unicast
+                                                                                                          l2vpn-evpn    rx-eof-rib: on   72       60
+                                                                                                                        tx-eof-rib: on
+swp52          65100  established  00:33:29  2014000    Waiting for peer OPEN           914      924      ipv4-unicast  rx-eof-rib: on   16       11
+                                                                                                                        tx-eof-rib: on
+                                                                                                          ipv6-unicast
+                                                                                                          l2vpn-evpn    rx-eof-rib: on   72       60
+                                                                                                                        tx-eof-rib: on
+swp53          65100  established  00:33:29  2014000    No AFI/SAFI activated for peer  914      925      ipv4-unicast  rx-eof-rib: on   16       11
+                                                                                                                        tx-eof-rib: on
+                                                                                                          ipv6-unicast
+                                                                                                          l2vpn-evpn    rx-eof-rib: on   72       60
+                                                                                                                        tx-eof-rib: on
+swp54          65100  established  00:33:29  2014000    No AFI/SAFI activated for peer  914      925      ipv4-unicast  rx-eof-rib: on   16       11
+                                                                                                                        tx-eof-rib: on
+                                                                                                          ipv6-unicast
+                                                                                                          l2vpn-evpn    rx-eof-rib: on   72       60
+                                                                                                                        tx-eof-rib: on
 cumulus@leaf01:mgmt:~$ net show bgp summary
 show bgp ipv4 unicast summary
 =============================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 22
+BGP table version 16
 RIB entries 31, using 6200 bytes of memory
-Peers 5, using 114 KiB of memory
+Peers 5, using 115 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102      1754      1756        0    0    0 01:23:08           15       16
-spine01(swp51)        4      65100      1764      1769        0    0    0 01:23:10           12       16
-spine02(swp52)        4      65100      1764      1769        0    0    0 01:23:11           12       16
-spine03(swp53)        4      65100      1764      1769        0    0    0 01:23:10           12       16
-spine04(swp54)        4      65100      1764      1769        0    0    0 01:23:10           12       16
+leaf02(peerlink.4094) 4      65102       928       925        0    0    0 00:33:34           15       16
+spine01(swp51)        4      65100       917       928        0    0    0 00:33:37           11       16
+spine02(swp52)        4      65100       917       927        0    0    0 00:33:36           11       16
+spine03(swp53)        4      65100       917       928        0    0    0 00:33:36           11       16
+spine04(swp54)        4      65100       917       928        0    0    0 00:33:36           11       16
 
 Total number of neighbors 5
 
@@ -1119,92 +1171,109 @@ show bgp l2vpn evpn summary
 ===========================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
 BGP table version 0
-RIB entries 35, using 7000 bytes of memory
-Peers 5, using 114 KiB of memory
+RIB entries 55, using 11000 bytes of memory
+Peers 5, using 115 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-leaf02(peerlink.4094) 4      65102      1754      1756        0    0    0 01:23:09           60       72
-spine01(swp51)        4      65100      1764      1769        0    0    0 01:23:11           60       72
-spine02(swp52)        4      65100      1764      1769        0    0    0 01:23:12           60       72
-spine03(swp53)        4      65100      1764      1769        0    0    0 01:23:11           60       72
-spine04(swp54)        4      65100      1764      1769        0    0    0 01:23:11           60       72
+leaf02(peerlink.4094) 4      65102       928       925        0    0    0 00:33:34           60       72
+spine01(swp51)        4      65100       917       928        0    0    0 00:33:37           60       72
+spine02(swp52)        4      65100       917       927        0    0    0 00:33:36           60       72
+spine03(swp53)        4      65100       917       928        0    0    0 00:33:36           60       72
+spine04(swp54)        4      65100       917       928        0    0    0 00:33:36           60       72
 
-Total number of neighbors 5 
+Total number of neighbors 5
 ```
 
 Verify EVPN VNI entries (use per VNI command):
 ```bash
-cumulus@leaf01:mgmt:~$ nv show evpn vni 10
+cumulus@leaf01:mgmt:~$  nv show evpn vni 10
                    operational  applied
 -----------------  -----------  -------
-route-advertise                        
-  default-gateway  on                 
-  svi-ip           on                 
-bridge-domain      br_default          
-host-count         6                   
-local-vtep         10.0.1.12           
-mac-count          9                   
-remote-vtep-count  2                   
-tenant-vrf         default             
-vlan               10                  
-vxlan-interface    vxlan48             
+route-advertise
+  default-gateway  off
+  svi-ip           off
+bridge-domain      br_default
+host-count         6
+local-vtep         10.0.1.12
+mac-count          9
+remote-vtep-count  5
+tenant-vrf         default
+vlan               10
+vxlan-interface    vxlan48
+
+
 
 remote-vtep
 ==============
                 flood
     ----------  -----
-    10.0.1.34   HER  
-    10.0.1.255  HER  
+    10.0.1.34   HER
+    10.0.1.255  HER
+    10.10.10.2  -
+    10.10.10.3  -
+    10.10.10.4  -
+
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 20
                    operational  applied
 -----------------  -----------  -------
-route-advertise                        
-  default-gateway  on                 
-  svi-ip           on                 
-bridge-domain      br_default          
-host-count         6                   
-local-vtep         10.0.1.12           
-mac-count          9                   
-remote-vtep-count  2                   
-tenant-vrf         default             
-vlan               20                  
-vxlan-interface    vxlan48             
+route-advertise
+  default-gateway  off
+  svi-ip           off
+bridge-domain      br_default
+host-count         6
+local-vtep         10.0.1.12
+mac-count          9
+remote-vtep-count  5
+tenant-vrf         default
+vlan               20
+vxlan-interface    vxlan48
+
+
 
 remote-vtep
 ==============
                 flood
     ----------  -----
-    10.0.1.34   HER  
-    10.0.1.255  HER  
+    10.0.1.34   HER
+    10.0.1.255  HER
+    10.10.10.2  -
+    10.10.10.3  -
+    10.10.10.4  -
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 30
                    operational  applied
 -----------------  -----------  -------
-route-advertise                        
-  default-gateway  on                 
-  svi-ip           on                 
-bridge-domain      br_default          
-host-count         6                   
-local-vtep         10.0.1.12           
-mac-count          9                   
-remote-vtep-count  2                   
-tenant-vrf         default             
-vlan               30                  
-vxlan-interface    vxlan48             
+route-advertise
+  default-gateway  off
+  svi-ip           off
+bridge-domain      br_default
+host-count         6
+local-vtep         10.0.1.12
+mac-count          9
+remote-vtep-count  5
+tenant-vrf         default
+vlan               30
+vxlan-interface    vxlan48
+
+
 
 remote-vtep
 ==============
                 flood
     ----------  -----
-    10.0.1.34   HER  
-    10.0.1.255  HER  
+    10.0.1.34   HER
+    10.0.1.255  HER
+    10.10.10.2  -
+    10.10.10.3  -
+    10.10.10.4  -
 ```
 Or using the NCLU commands:
 ```bash
+cumulus@leaf01:mgmt:~$ net show bgp evpn vni
 Advertise Gateway Macip: Disabled
 Advertise SVI Macip: Disabled
 Advertise All VNI flag: Enabled
@@ -1213,17 +1282,29 @@ VXLAN flooding: Enabled
 Number of L2 VNIs: 3
 Number of L3 VNIs: 0
 Flags: * - Kernel
-  VNI        Type RD                    Import RT                 Export RT                 Tenant VRF                           
-* 20         L2   10.10.10.1:2          65101:20                  65101:20                 default                              
-* 30         L2   10.10.10.1:3          65101:30                  65101:30                 default                              
-* 10         L2   10.10.10.1:4          65101:10                  65101:10                 default 
+  VNI        Type RD                    Import RT                 Export RT                 MAC-VRF Site-of-Origin    Tenant VRF
+* 20         L2   10.10.10.1:4          65101:20                  65101:20                                            default
+* 30         L2   10.10.10.1:5          65101:30                  65101:30                                            default
+* 10         L2   10.10.10.1:6          65101:10                  65101:10                                            default
+
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show evpn vni
-VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF                           
-10         L2   vxlan48               9        6        2               default                              
-30         L2   vxlan48               9        6        2               default                              
-20         L2   vxlan48               9        6        2               default 
+cumulus@leaf01:mgmt:~$  net show evpn vni
+VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
+10         L2   vxlan48               9        6        5               default
+30         L2   vxlan48               9        6        5               default
+20         L2   vxlan48               9        6        5               default
+cumulus@leaf01:mgmt:~$ nv show evpn vni
+
+NumMacs - Number of MACs (local and remote) known for this VNI, NumArps - Number
+of ARPs (IPv4 and IPv6, local and remote) known for this VNI
+, NumRemVteps - Number of Remote Vteps
+
+VNI  NumMacs  NumArps  NumRemVteps  TenantVrf
+---  -------  -------  -----------  ---------
+10   9        6        5            default
+20   9        6        5            default
+30   9        6        5            default
 ```
 
 Border leaves should advertise the `svi-ip` and `default-gateway`:
@@ -1265,72 +1346,86 @@ Advertise SVI Macip: Enabled
 
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
-cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
-    age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary               
+cumulus@leaf01:mgmt:~$  nv show bridge domain br_default mac-table
+    age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary
 --  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ----------------------
-0   6176  br_default     permanent   peerlink    6176         48:b0:2d:e1:48:77                                             
-1   6     br_default                 bond3       6009         4a:b0:2d:6a:76:52           30                                
-2   50    br_default                 bond3       6015         4a:b0:2d:2b:d7:fd           30                                
-3   17    br_default                 bond3       6025         48:b0:2d:2b:d7:fd           30                                
-4   6176  br_default     permanent   bond3       6176         48:b0:2d:c8:13:70                                             
-5   6008  br_default                 vxlan48     6008         4a:b0:2d:49:b3:1b           30    None  remote-dst:  10.0.1.34
-6   6008  br_default                 vxlan48     6008         4a:b0:2d:9d:63:0f           10    None  remote-dst:  10.0.1.34
-7   6008  br_default                 vxlan48     6008         4a:b0:2d:af:0c:b1           20    None  remote-dst:  10.0.1.34
-8   6015  br_default                 vxlan48     6015         4a:b0:2d:49:6b:67           20    None  remote-dst:  10.0.1.34
-9   6015  br_default                 vxlan48     6015         4a:b0:2d:8c:e6:24           10    None  remote-dst:  10.0.1.34
-10  6015  br_default                 vxlan48     6015         4a:b0:2d:7c:ed:fb           30    None  remote-dst:  10.0.1.34
-11  6027  br_default                 vxlan48     36           48:b0:2d:8c:e6:24           10    None  remote-dst:  10.0.1.34
-12  6027  br_default                 vxlan48     6027         48:b0:2d:7c:ed:fb           30    None  remote-dst:  10.0.1.34
-13  6027  br_default                 vxlan48     6027         48:b0:2d:49:6b:67           20    None  remote-dst:  10.0.1.34
-14  6164  br_default     static      vxlan48     29           00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
-15  6164  br_default     static      vxlan48     6164         48:b0:2d:f4:eb:d9           10    None  remote-dst: 10.0.1.255
-16  6161  br_default     static      vxlan48     44           48:b0:2d:77:0c:8e           10    None  remote-dst: 10.0.1.255
-17  6164  br_default     static      vxlan48     30           00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
-18  6164  br_default     static      vxlan48     32           00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
-19  6176  br_default     permanent   vxlan48     6176         ea:bf:19:d6:88:44                 None                        
-20  6164                 permanent   vxlan48     2282         00:00:00:00:00:00  30             None  remote-dst: 10.0.1.255
+0   59    br_default                 bond3       2150         4a:b0:2d:c9:69:a6           30
+1   29    br_default                 bond3       2150         4a:b0:2d:67:38:76           30
+2   108   br_default                 bond3       114          48:b0:2d:c9:69:a6           30
+3   2240  br_default     permanent   bond3       2240         48:b0:2d:48:98:fc
+4   2240  br_default     permanent   peerlink    2240         48:b0:2d:71:b4:94
+5   59    br_default                 bond2       2150         4a:b0:2d:bc:ab:e8           20
+6   29    br_default                 bond2       2150         4a:b0:2d:92:fa:21           20
+7   14    br_default                 bond2       20           48:b0:2d:bc:ab:e8           20
+8   2240  br_default     permanent   bond2       2240         48:b0:2d:4e:f8:5a
+9   59    br_default                 bond1       2150         4a:b0:2d:b3:3c:70           10
+10  29    br_default                 bond1       2150         4a:b0:2d:31:45:1f           10
+11  37    br_default                 bond1       44           48:b0:2d:b3:3c:70           10
+12  2240  br_default     permanent   bond1       2240         48:b0:2d:d0:d2:e0
+13  1954  br_default     static      vxlan48     1954         48:b0:2d:39:b7:55           30    None
+14  1954  br_default     static      vxlan48     1954         48:b0:2d:39:b7:55           20    None
+15  1955  br_default     static      vxlan48     1955         00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
+16  1954  br_default     static      vxlan48     1954         48:b0:2d:39:b7:55           10    None  remote-dst: 10.0.1.255
+17  1955  br_default     static      vxlan48     37           48:b0:2d:fb:3c:fe           10    None
+18  1955  br_default     static      vxlan48     1955         00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
+19  1954  br_default     static      vxlan48     14           48:b0:2d:fb:3c:fe           20    None
+20  1955  br_default     static      vxlan48     1955         00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
+21  1954  br_default     static      vxlan48     108          48:b0:2d:fb:3c:fe           30    None  remote-dst: 10.0.1.255
+22  2150  br_default                 vxlan48     2150         4a:b0:2d:58:d2:d3           30    None  remote-dst:  10.0.1.34
+23  2150  br_default                 vxlan48     2150         4a:b0:2d:2a:a0:d3           30    None  remote-dst:  10.0.1.34
+24  2150  br_default                 vxlan48     2150         4a:b0:2d:8c:46:9f           10    None  remote-dst:  10.0.1.34
+25  2150  br_default                 vxlan48     2150         4a:b0:2d:da:b0:82           10    None  remote-dst:  10.0.1.34
+26  2150  br_default                 vxlan48     2150         4a:b0:2d:36:2a:db           20    None  remote-dst:  10.0.1.34
+27  2150  br_default                 vxlan48     2150         4a:b0:2d:ec:d6:4b           20    None  remote-dst:  10.0.1.34
+28  2154  br_default                 vxlan48     2154         48:b0:2d:2a:a0:d3           30    None  remote-dst:  10.0.1.34
+29  2154  br_default                 vxlan48     2154         48:b0:2d:ec:d6:4b           20    None  remote-dst:  10.0.1.34
+30  2154  br_default                 vxlan48     2154         48:b0:2d:da:b0:82           10    None  remote-dst:  10.0.1.34
+31  2240  br_default     permanent   vxlan48     2240         52:c4:86:d1:c6:90                 None
+32  1955                 permanent   vxlan48     1955         00:00:00:00:00:00  20             None  remote-dst: 10.0.1.255
                                                                                                       remote-dst:  10.0.1.34
-21  6     br_default                 bond2       6009         4a:b0:2d:1c:95:64           20                                
-22  50    br_default                 bond2       6015         4a:b0:2d:0a:05:1b           20                                
-23  31    br_default                 bond2       6025         48:b0:2d:0a:05:1b           20                                
-24  6176  br_default     permanent   bond2       6176         48:b0:2d:73:8a:25                                             
-25  6     br_default                 bond1       6009         4a:b0:2d:11:42:0f           10                                
-26  50    br_default                 bond1       6015         4a:b0:2d:90:7a:99           10                                
-27  29    br_default                 bond1       6025         48:b0:2d:90:7a:99           10                                
-28  6176  br_default     permanent   bond1       6176         48:b0:2d:4d:c1:4d                                             
-29  6175  br_default     permanent   br_default  6175         48:b0:2d:3d:98:86           1   
+33  2240  br_default     permanent   br_default  2240         48:b0:2d:ab:a7:3d           1
+
 ```
 ```bash
-cumulus@border01:mgmt:~$ nv show bridge domain br_default mac-table 
-    age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary              
+cumulus@border01:mgmt:~$  nv show bridge domain br_default mac-table
+    age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary
 --  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
-0   6183  br_default     static      peerlink    12           48:b0:2d:77:0c:8e           30                               
-1   6196  br_default     permanent   peerlink    6196         48:b0:2d:0e:03:b5           1                                
-2   6030  br_default                 vxlan48     6030         4a:b0:2d:49:b3:1b           30    None  remote-dst: 10.0.1.34
-3   6030  br_default                 vxlan48     6030         4a:b0:2d:9d:63:0f           10    None  remote-dst: 10.0.1.34
-4   6030  br_default                 vxlan48     6030         4a:b0:2d:af:0c:b1           20    None  remote-dst: 10.0.1.34
-5   6031  br_default                 vxlan48     6031         4a:b0:2d:11:42:0f           10    None  remote-dst: 10.0.1.12
-6   6031  br_default                 vxlan48     6031         4a:b0:2d:6a:76:52           30    None  remote-dst: 10.0.1.12
-7   6031  br_default                 vxlan48     6031         4a:b0:2d:1c:95:64           20    None  remote-dst: 10.0.1.12
-8   6037  br_default                 vxlan48     6037         4a:b0:2d:49:6b:67           20    None  remote-dst: 10.0.1.34
-9   6037  br_default                 vxlan48     6037         4a:b0:2d:8c:e6:24           10    None  remote-dst: 10.0.1.34
-10  6037  br_default                 vxlan48     6037         4a:b0:2d:7c:ed:fb           30    None  remote-dst: 10.0.1.34
-11  6037  br_default                 vxlan48     6037         4a:b0:2d:90:7a:99           10    None  remote-dst: 10.0.1.12
-12  6037  br_default                 vxlan48     6037         4a:b0:2d:0a:05:1b           20    None  remote-dst: 10.0.1.12
-13  6037  br_default                 vxlan48     6037         4a:b0:2d:2b:d7:fd           30    None  remote-dst: 10.0.1.12
-14  6048  br_default                 vxlan48     6048         48:b0:2d:8c:e6:24           10    None  remote-dst: 10.0.1.34
-15  6048  br_default                 vxlan48     6048         48:b0:2d:7c:ed:fb           30    None  remote-dst: 10.0.1.34
-16  6048  br_default                 vxlan48     6048         48:b0:2d:49:6b:67           20    None  remote-dst: 10.0.1.34
-17  6049  br_default                 vxlan48     6049         48:b0:2d:0a:05:1b           20    None  remote-dst: 10.0.1.12
-18  6049  br_default                 vxlan48     6049         48:b0:2d:2b:d7:fd           30    None  remote-dst: 10.0.1.12
-19  6049  br_default                 vxlan48     6049         48:b0:2d:90:7a:99           10    None  remote-dst: 10.0.1.12
-20  6196  br_default     permanent   vxlan48     6196         76:a2:be:2b:16:7b                 None                       
-21  6186                 permanent   vxlan48     70           00:00:00:00:00:00  10             None  remote-dst: 10.0.1.12
+0   1984  br_default     static      peerlink    91           48:b0:2d:fb:3c:fe           30
+1   1984  br_default     static      peerlink    44           48:b0:2d:fb:3c:fe           20
+2   1985  br_default     static      peerlink    20           48:b0:2d:fb:3c:fe           10
+3   2268  br_default     permanent   peerlink    2268         48:b0:2d:3c:ed:bd           1
+4   1985  br_default                 vxlan48     1985         4a:b0:2d:58:d2:d3           30    None  remote-dst: 10.0.1.34
+5   1985  br_default                 vxlan48     1985         4a:b0:2d:2a:a0:d3           30    None  remote-dst: 10.0.1.34
+6   1985  br_default                 vxlan48     1985         48:b0:2d:2a:a0:d3           30    None  remote-dst: 10.0.1.34
+7   1985  br_default                 vxlan48     1985         4a:b0:2d:c9:69:a6           30    None  remote-dst: 10.0.1.12
+8   1985  br_default                 vxlan48     1985         4a:b0:2d:67:38:76           30    None  remote-dst: 10.0.1.12
+9   1985  br_default                 vxlan48     1985         48:b0:2d:c9:69:a6           30    None  remote-dst: 10.0.1.12
+10  1985  br_default                 vxlan48     1985         4a:b0:2d:ec:d6:4b           20    None  remote-dst: 10.0.1.34
+11  1985  br_default                 vxlan48     1985         4a:b0:2d:36:2a:db           20    None  remote-dst: 10.0.1.34
+12  1985  br_default                 vxlan48     1985         48:b0:2d:ec:d6:4b           20    None  remote-dst: 10.0.1.34
+13  1985  br_default                 vxlan48     1985         4a:b0:2d:bc:ab:e8           20    None  remote-dst: 10.0.1.12
+14  1985  br_default                 vxlan48     1985         4a:b0:2d:92:fa:21           20    None  remote-dst: 10.0.1.12
+15  1985  br_default                 vxlan48     1985         48:b0:2d:bc:ab:e8           20    None  remote-dst: 10.0.1.12
+16  1985  br_default                 vxlan48     1985         4a:b0:2d:da:b0:82           10    None  remote-dst: 10.0.1.34
+17  1985  br_default                 vxlan48     1985         4a:b0:2d:8c:46:9f           10    None  remote-dst: 10.0.1.34
+18  1985  br_default                 vxlan48     1985         48:b0:2d:da:b0:82           10    None  remote-dst: 10.0.1.34
+19  1985  br_default                 vxlan48     1985         4a:b0:2d:b3:3c:70           10    None  remote-dst: 10.0.1.12
+20  1985  br_default                 vxlan48     1985         4a:b0:2d:31:45:1f           10    None  remote-dst: 10.0.1.12
+21  1985  br_default                 vxlan48     1985         48:b0:2d:b3:3c:70           10    None  remote-dst: 10.0.1.12
+22  2268  br_default     permanent   vxlan48     2268         a6:fd:bc:63:c0:87                 None
+23  1985                 permanent   vxlan48     20           00:00:00:00:00:00  10             None  remote-dst: 10.0.1.12
                                                                                                       remote-dst: 10.0.1.34
-22                       permanent   br_default               00:00:00:00:00:10                                            
-23                       permanent   br_default               00:00:00:00:00:20                                            
-24                       permanent   br_default               00:00:00:00:00:30                                            
-25  6195  br_default     permanent   br_default  6195         48:b0:2d:f4:eb:d9           30         
+24                       permanent   br_default               00:00:00:00:00:10
+25                       permanent   br_default               00:00:00:00:00:20
+26                       permanent   br_default               00:00:00:00:00:30
+27  1985  br_default     permanent   br_default  1985         00:00:00:00:00:30           30
+28  1985  br_default     permanent   br_default  1985         48:b0:2d:39:b7:55           30
+29  1985  br_default     permanent   br_default  1985         00:00:00:00:00:20           20
+30  1985  br_default     permanent   br_default  1985         48:b0:2d:39:b7:55           20
+31  1985  br_default     permanent   br_default  1985         00:00:00:00:00:10           10
+32  1985  br_default     permanent   br_default  1985         48:b0:2d:39:b7:55           10
+33  2268  br_default     permanent   br_default  2268         48:b0:2d:39:b7:55           1
+
 ```
 
 Verify neighbor (ARP) entries are being learned on the border leaves:
@@ -1534,14 +1629,14 @@ iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
 ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.5.0 (Linux Kernel 5.10.162-1+cl5.5.0u31)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
 ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.4.0 (Linux Kernel 5.10.162-1+cl5.4.0u1)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.5.0 (Linux Kernel 5.10.162-1+cl5.5.0u31)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
-iso.3.6.1.2.1.1.3.0 = Timeticks: (672883) 1:52:08.83
+iso.3.6.1.2.1.1.3.0 = Timeticks: (1777064) 4:56:10.64
 iso.3.6.1.2.1.1.4.0 = STRING: "root"
 iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 iso.3.6.1.2.1.1.6.0 = STRING: "Unknown"
@@ -1559,9 +1654,10 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 Check that the switches send Syslog messages to the Syslog server (ansible-server):
 ```bash
 ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
-Mar 14 10:09:49 server dhcpd[1774]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
-Mar 14 10:09:49 server dhcpd[1774]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:3d:98:7c via eth1
-Mar 14 10:09:49 server dhcpd[1774]: DHCPACK on 192.168.200.6 to 48:b0:2d:3d:98:7c via eth1
+May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:ab:a7:33 via eth1
+May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:ab:a7:33 via eth1
+May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPACK on 192.168.200.6 to 48:b0:2d:ab:a7:33 via eth1
+
 ```
 Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
