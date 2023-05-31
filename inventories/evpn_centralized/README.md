@@ -1307,42 +1307,7 @@ VNI  NumMacs  NumArps  NumRemVteps  TenantVrf
 30   9        6        5            default
 ```
 
-Border leaves should advertise the `svi-ip` and `default-gateway`:
-```bash
-cumulus@border01:mgmt:~$ nv show evpn vni 10
-                   operational  applied
------------------  -----------  -------
-route-advertise                        
-  default-gateway  on                 
-  svi-ip           on
-...   
-```
-```bash
-cumulus@border01:mgmt:~$ nv show evpn vni 20
-                   operational  applied
------------------  -----------  -------
-route-advertise                        
-  default-gateway  on                 
-  svi-ip           on
-...   
-```
-```bash
-cumulus@border01:mgmt:~$ nv show evpn vni 30
-                   operational  applied
------------------  -----------  -------
-route-advertise                        
-  default-gateway  on                 
-  svi-ip           on
-...   
-```
-Or using the NCLU commands:
-```bash
-cumulus@border01:mgmt:~$ net show bgp evpn vni
-Advertise Gateway Macip: Enabled
-Advertise SVI Macip: Enabled
-...
-...
-```
+
 
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
