@@ -2071,8 +2071,10 @@ Protocols and services validations:
 
 **Note:** Depending on AIR platform usage, in some cases, you will see that NetQ agents are in a "rotten" state or have no information on the outputs below. If so, wait a few minutes to let NetQ get operational and collect all information and try again. 
 
+**Note:** Netq commands can be run from the switches (leaf, spine, border) and servers, with the exception of oobm-server
+
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check bgp
+cumulus@leaf01:mgmt:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -2097,7 +2099,7 @@ Ipv6 Stale Path Time Test    : passed
 Interface MTU Test           : passed
 ```
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check evpn
+cumulus@leaf01:mgmt:~$ netq check evpn
 evpn check result summary:
 
 Total nodes         : 6
@@ -2123,7 +2125,7 @@ Vrf Consistency Test             : passed
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check 
+cumulus@leaf01:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info

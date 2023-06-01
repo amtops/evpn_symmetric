@@ -1294,8 +1294,10 @@ Protocols and services validations:
 
 **Note:** Depending on AIR platform usage, in some cases, you will see that NetQ agents are in a "rotten" state or have no information on the outputs below. If so, wait a few minutes to let NetQ get operational and collect all information and try again. 
 
+**Note:** Netq commands can be run from the switches (leaf, spine, border) and servers, with the exception of oobm-server
+
 ```bash
-ubuntu@server:mgmt:~$ netq check bgp
+cumulus@leaf01:mgmt:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -1320,7 +1322,7 @@ Ipv6 Stale Path Time Test    : passed
 Interface MTU Test           : passed
 ```
 ```bash
-ubuntu@server:mgmt:~$ netq check mlag
+cumulus@leaf01:mgmt:~$  netq check mlag
 mlag check result summary:
 
 Total nodes         : 6
@@ -1345,7 +1347,7 @@ SVI Test                 : passed
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-ubuntu@server:mgmt:~$ netq check 
+cumulus@leaf01:mgmt:~$  netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -1364,7 +1366,7 @@ ubuntu@server:mgmt:~$ netq check
 ```
 Network connectivity check (could take a few minutes):
 ```bash
-ubuntu@server:mgmt:~$ netq trace 10.1.10.101 from 10.1.10.104 detail
+cumulus@leaf01:mgmt:~$  netq trace 10.1.10.101 from 10.1.10.104 detail
 Number of Paths: 8
 Number of Paths with Errors: 0
 Number of Paths with Warnings: 8
@@ -1433,7 +1435,7 @@ Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf    
 
 Overlay network monitoring:
 ```bash
-ubuntu@server:mgmt:~$ netq check vxlan
+cumulus@leaf01:mgmt:~$ netq check vxlan
 vxlan check result summary:
 
 Total nodes         : 6
@@ -1448,7 +1450,7 @@ Vlan Consistency Test   : passed
 BUM replication Test    : passed
 ```
 ```bash
-ubuntu@server:mgmt:~$ netq show vxlan
+cumulus@leaf01:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
