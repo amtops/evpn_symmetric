@@ -1095,7 +1095,7 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 
 Check that the switches send Syslog messages to the Syslog server (`oob-mgmt-server`):
 ```bash
-ubuntu@oob-mgmt-server:~$ cat /var/log/syslog | grep 192.168.200.6
+ubuntu@oob-mgmt-server:~$ sudo cat /var/log/syslog | grep 192.168.200.6
 May 31 11:38:27 oob-mgmt-server dhcpd[973]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:36:97:66 via eth1
 May 31 11:38:27 oob-mgmt-server dhcpd[973]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:36:97:66 via eth1
 May 31 11:38:27 oob-mgmt-server dhcpd[973]: DHCPACK on 192.168.200.6 to 48:b0:2d:36:97:66 via eth1

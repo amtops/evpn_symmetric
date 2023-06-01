@@ -1618,7 +1618,7 @@ You can use MIB names instead of OIDs, which greatly improves the readability of
 
 Check that the switches send Syslog messages to the Syslog server (ansible-server):
 ```bash
-ubuntu@server:~$ cat /var/log/syslog | grep 192.168.200.6
+ubuntu@server:~$ sudo cat /var/log/syslog | grep 192.168.200.6
 May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:ab:a7:33 via eth1
 May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:ab:a7:33 via eth1
 May 25 13:52:42 oob-mgmt-server dhcpd[974]: DHCPACK on 192.168.200.6 to 48:b0:2d:ab:a7:33 via eth1
