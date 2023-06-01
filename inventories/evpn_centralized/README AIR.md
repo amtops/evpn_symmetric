@@ -1430,8 +1430,10 @@ Protocols and services validations:
 
 **Note:** Depending on AIR platform usage, in some cases, you will see that NetQ agents are in a "rotten" state or have no information on the outputs below. If so, wait a few minutes to let NetQ get operational and collect all information and try again. 
 
+**Note:** Please run all netq commands from the switches (leaf, spine, border)
+
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check bgp
+cumulus@leaf01:mgmt:~$ netq check bgp
 bgp check result summary:
 
 Total nodes         : 10
@@ -1456,7 +1458,7 @@ Ipv6 Stale Path Time Test    : passed
 Interface MTU Test           : passed
 ```
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check mlag
+cumulus@leaf01:mgmt:~$ netq check mlag
 mlag check result summary:
 
 Total nodes         : 6
@@ -1481,7 +1483,7 @@ SVI Test                 : passed
 ```
 Check all available NetQ validations using the `netq check <tab>` command:
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check 
+cumulus@leaf01:mgmt:~$ netq check 
     addresses   :  IPv4/v6 addresses
     agents      :  Netq agent
     bgp         :  BGP info
@@ -1500,76 +1502,340 @@ ubuntu@oob-mgmt-server:~$ netq check
 ```
 Network connectivity check (could take a few minutes):
 ```bash
-ubuntu@oob-mgmt-server:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
-Number of Paths: 8
+cumulus@leaf01:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
+Number of Paths: 32
 Number of Paths with Errors: 0
-Number of Paths with Warnings: 8
+Number of Paths with Warnings: 32
   Path: 1 Underlay mtu 9216 at leaf02:swp54 not enough encap headroom
-  Path: 2 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
-  Path: 3 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
-  Path: 4 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
-  Path: 5 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
-  Path: 6 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
-  Path: 7 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
-  Path: 8 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
-Path mtu: 9216
+  Path: 1 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 2 Underlay mtu 9216 at leaf02:swp54 not enough encap headroom
+  Path: 2 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 3 Underlay mtu 9216 at leaf02:swp54 not enough encap headroom
+  Path: 3 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 4 Underlay mtu 9216 at leaf02:swp54 not enough encap headroom
+  Path: 4 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 5 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
+  Path: 5 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 6 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
+  Path: 6 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 7 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
+  Path: 7 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 8 Underlay mtu 9216 at leaf02:swp53 not enough encap headroom
+  Path: 8 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 9 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
+  Path: 9 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 10 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
+  Path: 10 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 11 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
+  Path: 11 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 12 Underlay mtu 9216 at leaf02:swp52 not enough encap headroom
+  Path: 12 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 13 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
+  Path: 13 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 14 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
+  Path: 14 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 15 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
+  Path: 15 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 16 Underlay mtu 9216 at leaf02:swp51 not enough encap headroom
+  Path: 16 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 17 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
+  Path: 17 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 18 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
+  Path: 18 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 19 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
+  Path: 19 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 20 Underlay mtu 9216 at leaf01:swp54 not enough encap headroom
+  Path: 20 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 21 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
+  Path: 21 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 22 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
+  Path: 22 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 23 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
+  Path: 23 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 24 Underlay mtu 9216 at leaf01:swp53 not enough encap headroom
+  Path: 24 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 25 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
+  Path: 25 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 26 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
+  Path: 26 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 27 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
+  Path: 27 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 28 Underlay mtu 9216 at leaf01:swp52 not enough encap headroom
+  Path: 28 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+  Path: 29 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
+  Path: 29 Underlay mtu 9216 at border01:swp54 not enough encap headroom
+  Path: 30 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
+  Path: 30 Underlay mtu 9216 at border01:swp53 not enough encap headroom
+  Path: 31 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
+  Path: 31 Underlay mtu 9216 at border01:swp52 not enough encap headroom
+  Path: 32 Underlay mtu 9216 at leaf01:swp51 not enough encap headroom
+  Path: 32 Underlay mtu 9216 at border01:swp51 not enough encap headroom
+Path MTU: 9216
 
 Id  Hop Hostname        InPort          InVlan InTunnel              InRtrIf         InVRF           OutRtrIf        OutVRF          OutTunnel             OutPort         OutVlan
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-1   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                                                                                           vni: 20               swp54
-    3   spine04         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+1   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-2   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                                                                                           vni: 20               swp53
-    3   spine03         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+2   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-3   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                                                                                           vni: 20               swp52
-    3   spine02         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+3   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-4   1   server01                                                                                     uplink          default                               eth2
-    2   leaf02          swp1            10                                                                                           vni: 20               swp51
-    3   spine01         swp2                                         swp2            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+4   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-5   1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                                                                                           vni: 20               swp54
-    3   spine04         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp54                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+5   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-6   1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                                                                                           vni: 20               swp53
-    3   spine03         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp53                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+6   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-7   1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                                                                                           vni: 20               swp52
-    3   spine02         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp52                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+7   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
-8   1   server01                                                                                     uplink          default                               eth1
-    2   leaf01          swp1            10                                                                                           vni: 20               swp51
-    3   spine01         swp1                                         swp1            default         swp3            default                               swp3
-    4   leaf03          swp51                  vni: 20                                                                                                     swp2            20
-    5   server05        uplink
+8   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+9   1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+10  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+11  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+12  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+13  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+14  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+15  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+16  1   server01                                                                                     uplink          default                               eth2              
+    2   leaf02          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp2                                         swp2            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+17  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+18  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+19  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+20  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp54             
+    3   spine04         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp54                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+21  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+22  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+23  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+24  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp53             
+    3   spine03         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp53                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+25  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+26  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+27  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+28  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp52             
+    3   spine02         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp52                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+29  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp54             
+    5   spine04         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp54                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+30  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp53             
+    5   spine03         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp53                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+31  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp52             
+    5   spine02         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp52                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
+--- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
+32  1   server01                                                                                     uplink          default                               eth1              
+    2   leaf01          swp1            10                                                                                           vni: 10               swp51             
+    3   spine01         swp1                                         swp1            default         swp5            default                               swp5              
+    4   border01        swp51                  vni: 10               vlan10          default         vlan20          default         vni: 20               swp51             
+    5   spine01         swp5                                         swp5            default         swp4            default                               swp4              
+    6   leaf04          swp51                  vni: 20                                                                                                     swp2            20
+    7   server05        uplink                                                                                                                                               
 --- --- --------------- --------------- ------ --------------------- --------------- --------------- --------------- --------------- --------------------- --------------- -------
 ```
 **Note:** The MTU warning `Underlay mtu 9216 at leaf02:swp54 not enough encap headroom` for all paths is to note that overlay jumbo packets won't pass in the network. 
 
 Overlay network monitoring:
 ```bash
-ubuntu@oob-mgmt-server:~$ netq check vxlan
+cumulus@leaf01:mgmt:~$ netq check vxlan
 vxlan check result summary:
 
 Total nodes         : 6
@@ -1584,7 +1850,7 @@ Vlan Consistency Test   : passed
 BUM replication Test    : passed
 ```
 ```bash
-ubuntu@oob-mgmt-server:~$ netq show vxlan
+cumulus@leaf01:mgmt:~$ netq show vxlan
 
 Matching vxlan records:
 Hostname          VNI        Protocol     VTEP IP          VLAN   Replication List                    Last Changed
