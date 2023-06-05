@@ -1187,7 +1187,7 @@ Total number of neighbors 5
 
 Verify EVPN VNI entries (use per VNI command):
 ```bash
-cumulus@leaf01:mgmt:~$  nv show evpn vni 10
+cumulus@leaf01:mgmt:~$ nv show evpn vni 10
                    operational  applied
 -----------------  -----------  -------
 route-advertise
@@ -1196,8 +1196,8 @@ route-advertise
 bridge-domain      br_default
 host-count         6
 local-vtep         10.0.1.12
-mac-count          9
-remote-vtep-count  5
+mac-count          11
+remote-vtep-count  2
 tenant-vrf         default
 vlan               10
 vxlan-interface    vxlan48
@@ -1210,10 +1210,6 @@ remote-vtep
     ----------  -----
     10.0.1.34   HER
     10.0.1.255  HER
-    10.10.10.2  -
-    10.10.10.3  -
-    10.10.10.4  -
-
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 20
@@ -1225,8 +1221,8 @@ route-advertise
 bridge-domain      br_default
 host-count         6
 local-vtep         10.0.1.12
-mac-count          9
-remote-vtep-count  5
+mac-count          11
+remote-vtep-count  2
 tenant-vrf         default
 vlan               20
 vxlan-interface    vxlan48
@@ -1239,9 +1235,6 @@ remote-vtep
     ----------  -----
     10.0.1.34   HER
     10.0.1.255  HER
-    10.10.10.2  -
-    10.10.10.3  -
-    10.10.10.4  -
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 30
@@ -1253,8 +1246,8 @@ route-advertise
 bridge-domain      br_default
 host-count         6
 local-vtep         10.0.1.12
-mac-count          9
-remote-vtep-count  5
+mac-count          11
+remote-vtep-count  2
 tenant-vrf         default
 vlan               30
 vxlan-interface    vxlan48
@@ -1267,9 +1260,6 @@ remote-vtep
     ----------  -----
     10.0.1.34   HER
     10.0.1.255  HER
-    10.10.10.2  -
-    10.10.10.3  -
-    10.10.10.4  -
 ```
 Or using the NCLU commands:
 ```bash
@@ -1289,11 +1279,11 @@ Flags: * - Kernel
 
 ```
 ```bash
-cumulus@leaf01:mgmt:~$  net show evpn vni
+cumulus@leaf01:mgmt:~$ net show evpn vni
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               9        6        5               default
-30         L2   vxlan48               9        6        5               default
-20         L2   vxlan48               9        6        5               default
+10         L2   vxlan48               11       6        2               default
+30         L2   vxlan48               11       6        2               default
+20         L2   vxlan48               11       6        2               default
 cumulus@leaf01:mgmt:~$ nv show evpn vni
 
 NumMacs - Number of MACs (local and remote) known for this VNI, NumArps - Number
@@ -1302,94 +1292,105 @@ of ARPs (IPv4 and IPv6, local and remote) known for this VNI
 
 VNI  NumMacs  NumArps  NumRemVteps  TenantVrf
 ---  -------  -------  -----------  ---------
-10   9        6        5            default
-20   9        6        5            default
-30   9        6        5            default
+10   11       6        2            default
+20   11       6        2            default
+30   11       6        2            default
 ```
-
 
 
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
-cumulus@leaf01:mgmt:~$  nv show bridge domain br_default mac-table
+cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
     age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary
 --  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ----------------------
-0   59    br_default                 bond3       2150         4a:b0:2d:c9:69:a6           30
-1   29    br_default                 bond3       2150         4a:b0:2d:67:38:76           30
-2   108   br_default                 bond3       114          48:b0:2d:c9:69:a6           30
-3   2240  br_default     permanent   bond3       2240         48:b0:2d:48:98:fc
-4   2240  br_default     permanent   peerlink    2240         48:b0:2d:71:b4:94
-5   59    br_default                 bond2       2150         4a:b0:2d:bc:ab:e8           20
-6   29    br_default                 bond2       2150         4a:b0:2d:92:fa:21           20
-7   14    br_default                 bond2       20           48:b0:2d:bc:ab:e8           20
-8   2240  br_default     permanent   bond2       2240         48:b0:2d:4e:f8:5a
-9   59    br_default                 bond1       2150         4a:b0:2d:b3:3c:70           10
-10  29    br_default                 bond1       2150         4a:b0:2d:31:45:1f           10
-11  37    br_default                 bond1       44           48:b0:2d:b3:3c:70           10
-12  2240  br_default     permanent   bond1       2240         48:b0:2d:d0:d2:e0
-13  1954  br_default     static      vxlan48     1954         48:b0:2d:39:b7:55           30    None
-14  1954  br_default     static      vxlan48     1954         48:b0:2d:39:b7:55           20    None
-15  1955  br_default     static      vxlan48     1955         00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
-16  1954  br_default     static      vxlan48     1954         48:b0:2d:39:b7:55           10    None  remote-dst: 10.0.1.255
-17  1955  br_default     static      vxlan48     37           48:b0:2d:fb:3c:fe           10    None
-18  1955  br_default     static      vxlan48     1955         00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
-19  1954  br_default     static      vxlan48     14           48:b0:2d:fb:3c:fe           20    None
-20  1955  br_default     static      vxlan48     1955         00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
-21  1954  br_default     static      vxlan48     108          48:b0:2d:fb:3c:fe           30    None  remote-dst: 10.0.1.255
-22  2150  br_default                 vxlan48     2150         4a:b0:2d:58:d2:d3           30    None  remote-dst:  10.0.1.34
-23  2150  br_default                 vxlan48     2150         4a:b0:2d:2a:a0:d3           30    None  remote-dst:  10.0.1.34
-24  2150  br_default                 vxlan48     2150         4a:b0:2d:8c:46:9f           10    None  remote-dst:  10.0.1.34
-25  2150  br_default                 vxlan48     2150         4a:b0:2d:da:b0:82           10    None  remote-dst:  10.0.1.34
-26  2150  br_default                 vxlan48     2150         4a:b0:2d:36:2a:db           20    None  remote-dst:  10.0.1.34
-27  2150  br_default                 vxlan48     2150         4a:b0:2d:ec:d6:4b           20    None  remote-dst:  10.0.1.34
-28  2154  br_default                 vxlan48     2154         48:b0:2d:2a:a0:d3           30    None  remote-dst:  10.0.1.34
-29  2154  br_default                 vxlan48     2154         48:b0:2d:ec:d6:4b           20    None  remote-dst:  10.0.1.34
-30  2154  br_default                 vxlan48     2154         48:b0:2d:da:b0:82           10    None  remote-dst:  10.0.1.34
-31  2240  br_default     permanent   vxlan48     2240         52:c4:86:d1:c6:90                 None
-32  1955                 permanent   vxlan48     1955         00:00:00:00:00:00  20             None  remote-dst: 10.0.1.255
+0   4189  br_default     permanent   peerlink    4189         48:b0:2d:3c:6f:64
+1   103   br_default                 bond2       4093         4a:b0:2d:e5:0d:c9           20
+2   8     br_default                 bond2       4093         4a:b0:2d:f5:14:9f           20
+3   103   br_default                 bond2       4094         48:b0:2d:f5:14:9f           20
+4   81    br_default                 bond2       2838         48:b0:2d:e5:0d:c9           20
+5   4189  br_default     permanent   bond2       4189         48:b0:2d:36:3f:6c
+6   1253  br_default     static      vxlan48     98           48:b0:2d:d5:3e:b1           10    None
+7   1253  br_default     static      vxlan48     1253         48:b0:2d:d5:3e:b1           30    None
+8   1253  br_default     static      vxlan48     81           48:b0:2d:d5:3e:b1           20    None  remote-dst: 10.0.1.255
+9   1252  br_default     static      vxlan48     1252         48:b0:2d:60:6a:bb           10    None
+10  1257  br_default     static      vxlan48     1257         00:00:00:00:00:10           10    None  remote-dst: 10.0.1.255
+11  1252  br_default     static      vxlan48     167          48:b0:2d:60:6a:bb           30    None
+12  1257  br_default     static      vxlan48     1257         00:00:00:00:00:30           30    None  remote-dst: 10.0.1.255
+13  1252  br_default     static      vxlan48     1252         48:b0:2d:60:6a:bb           20    None  remote-dst: 10.0.1.255
+14  1257  br_default     static      vxlan48     1257         00:00:00:00:00:20           20    None  remote-dst: 10.0.1.255
+15  2678  br_default                 vxlan48     2678         48:b0:2d:02:1b:e2           20    None  remote-dst:  10.0.1.34
+16  2678  br_default                 vxlan48     2678         48:b0:2d:8f:64:be           20    None  remote-dst:  10.0.1.34
+17  2678  br_default                 vxlan48     2678         4a:b0:2d:02:1b:e2           20    None  remote-dst:  10.0.1.34
+18  2678  br_default                 vxlan48     2678         4a:b0:2d:8f:64:be           20    None  remote-dst:  10.0.1.34
+19  2678  br_default                 vxlan48     2678         48:b0:2d:42:1c:19           30    None  remote-dst:  10.0.1.34
+20  2678  br_default                 vxlan48     2678         48:b0:2d:cf:c9:90           30    None  remote-dst:  10.0.1.34
+21  2678  br_default                 vxlan48     2678         4a:b0:2d:42:1c:19           30    None  remote-dst:  10.0.1.34
+22  2678  br_default                 vxlan48     2678         4a:b0:2d:cf:c9:90           30    None  remote-dst:  10.0.1.34
+23  2678  br_default                 vxlan48     2678         48:b0:2d:82:e0:7c           10    None  remote-dst:  10.0.1.34
+24  2678  br_default                 vxlan48     2678         48:b0:2d:9c:b3:8d           10    None  remote-dst:  10.0.1.34
+25  2678  br_default                 vxlan48     2678         4a:b0:2d:82:e0:7c           10    None  remote-dst:  10.0.1.34
+26  2678  br_default                 vxlan48     2678         4a:b0:2d:9c:b3:8d           10    None  remote-dst:  10.0.1.34
+27  4189  br_default     permanent   vxlan48     4189         fe:2f:dc:bb:45:25                 None
+28  1257                 permanent   vxlan48     182          00:00:00:00:00:00  10             None  remote-dst: 10.0.1.255
                                                                                                       remote-dst:  10.0.1.34
-33  2240  br_default     permanent   br_default  2240         48:b0:2d:ab:a7:3d           1
+29  103   br_default                 bond1       4093         4a:b0:2d:65:9e:93           10
+30  7     br_default                 bond1       4093         4a:b0:2d:a4:de:2a           10
+31  103   br_default                 bond1       4094         48:b0:2d:a4:de:2a           10
+32  98    br_default                 bond1       3030         48:b0:2d:65:9e:93           10
+33  4190  br_default     permanent   bond1       4190         48:b0:2d:78:6f:e8
+34  103   br_default                 bond3       4093         4a:b0:2d:29:a9:2e           30
+35  8     br_default                 bond3       4093         4a:b0:2d:d7:54:f8           30
+36  103   br_default                 bond3       4094         48:b0:2d:d7:54:f8           30
+37  167   br_default                 bond3       3065         48:b0:2d:29:a9:2e           30
+38  4189  br_default     permanent   bond3       4189         48:b0:2d:75:87:c5
+39  4189  br_default     permanent   br_default  4189         48:b0:2d:77:09:0a           1
 
 ```
 ```bash
-cumulus@border01:mgmt:~$  nv show bridge domain br_default mac-table
+cumulus@border01:mgmt:~$ nv show bridge domain br_default mac-table
     age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary
 --  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ---------------------
-0   1984  br_default     static      peerlink    91           48:b0:2d:fb:3c:fe           30
-1   1984  br_default     static      peerlink    44           48:b0:2d:fb:3c:fe           20
-2   1985  br_default     static      peerlink    20           48:b0:2d:fb:3c:fe           10
-3   2268  br_default     permanent   peerlink    2268         48:b0:2d:3c:ed:bd           1
-4   1985  br_default                 vxlan48     1985         4a:b0:2d:58:d2:d3           30    None  remote-dst: 10.0.1.34
-5   1985  br_default                 vxlan48     1985         4a:b0:2d:2a:a0:d3           30    None  remote-dst: 10.0.1.34
-6   1985  br_default                 vxlan48     1985         48:b0:2d:2a:a0:d3           30    None  remote-dst: 10.0.1.34
-7   1985  br_default                 vxlan48     1985         4a:b0:2d:c9:69:a6           30    None  remote-dst: 10.0.1.12
-8   1985  br_default                 vxlan48     1985         4a:b0:2d:67:38:76           30    None  remote-dst: 10.0.1.12
-9   1985  br_default                 vxlan48     1985         48:b0:2d:c9:69:a6           30    None  remote-dst: 10.0.1.12
-10  1985  br_default                 vxlan48     1985         4a:b0:2d:ec:d6:4b           20    None  remote-dst: 10.0.1.34
-11  1985  br_default                 vxlan48     1985         4a:b0:2d:36:2a:db           20    None  remote-dst: 10.0.1.34
-12  1985  br_default                 vxlan48     1985         48:b0:2d:ec:d6:4b           20    None  remote-dst: 10.0.1.34
-13  1985  br_default                 vxlan48     1985         4a:b0:2d:bc:ab:e8           20    None  remote-dst: 10.0.1.12
-14  1985  br_default                 vxlan48     1985         4a:b0:2d:92:fa:21           20    None  remote-dst: 10.0.1.12
-15  1985  br_default                 vxlan48     1985         48:b0:2d:bc:ab:e8           20    None  remote-dst: 10.0.1.12
-16  1985  br_default                 vxlan48     1985         4a:b0:2d:da:b0:82           10    None  remote-dst: 10.0.1.34
-17  1985  br_default                 vxlan48     1985         4a:b0:2d:8c:46:9f           10    None  remote-dst: 10.0.1.34
-18  1985  br_default                 vxlan48     1985         48:b0:2d:da:b0:82           10    None  remote-dst: 10.0.1.34
-19  1985  br_default                 vxlan48     1985         4a:b0:2d:b3:3c:70           10    None  remote-dst: 10.0.1.12
-20  1985  br_default                 vxlan48     1985         4a:b0:2d:31:45:1f           10    None  remote-dst: 10.0.1.12
-21  1985  br_default                 vxlan48     1985         48:b0:2d:b3:3c:70           10    None  remote-dst: 10.0.1.12
-22  2268  br_default     permanent   vxlan48     2268         a6:fd:bc:63:c0:87                 None
-23  1985                 permanent   vxlan48     20           00:00:00:00:00:00  10             None  remote-dst: 10.0.1.12
+0   1326  br_default     static      peerlink    1            48:b0:2d:d5:3e:b1           30
+1   1326  br_default     static      peerlink    5            48:b0:2d:d5:3e:b1           20
+2   1326  br_default     static      peerlink    162          48:b0:2d:d5:3e:b1           10
+3   4268  br_default     permanent   peerlink    4268         48:b0:2d:5b:79:e1           1
+4   1329  br_default                 vxlan48     1329         48:b0:2d:02:1b:e2           20    None  remote-dst: 10.0.1.34
+5   1329  br_default                 vxlan48     1329         4a:b0:2d:8f:64:be           20    None  remote-dst: 10.0.1.34
+6   1329  br_default                 vxlan48     1329         4a:b0:2d:02:1b:e2           20    None  remote-dst: 10.0.1.34
+7   1329  br_default                 vxlan48     1329         48:b0:2d:8f:64:be           20    None  remote-dst: 10.0.1.34
+8   1329  br_default                 vxlan48     1329         48:b0:2d:42:1c:19           30    None  remote-dst: 10.0.1.34
+9   1329  br_default                 vxlan48     1329         4a:b0:2d:cf:c9:90           30    None  remote-dst: 10.0.1.34
+10  1329  br_default                 vxlan48     1329         4a:b0:2d:42:1c:19           30    None  remote-dst: 10.0.1.34
+11  1329  br_default                 vxlan48     1329         48:b0:2d:cf:c9:90           30    None  remote-dst: 10.0.1.34
+12  1329  br_default                 vxlan48     1329         48:b0:2d:82:e0:7c           10    None  remote-dst: 10.0.1.34
+13  1329  br_default                 vxlan48     1329         4a:b0:2d:9c:b3:8d           10    None  remote-dst: 10.0.1.34
+14  1329  br_default                 vxlan48     1329         4a:b0:2d:82:e0:7c           10    None  remote-dst: 10.0.1.34
+15  1329  br_default                 vxlan48     1329         48:b0:2d:9c:b3:8d           10    None  remote-dst: 10.0.1.34
+16  1329  br_default                 vxlan48     1329         48:b0:2d:e5:0d:c9           20    None  remote-dst: 10.0.1.12
+17  1329  br_default                 vxlan48     1329         4a:b0:2d:f5:14:9f           20    None  remote-dst: 10.0.1.12
+18  1329  br_default                 vxlan48     1329         4a:b0:2d:e5:0d:c9           20    None  remote-dst: 10.0.1.12
+19  1329  br_default                 vxlan48     1329         48:b0:2d:f5:14:9f           20    None  remote-dst: 10.0.1.12
+20  1329  br_default                 vxlan48     1329         48:b0:2d:29:a9:2e           30    None  remote-dst: 10.0.1.12
+21  1329  br_default                 vxlan48     1329         4a:b0:2d:d7:54:f8           30    None  remote-dst: 10.0.1.12
+22  1329  br_default                 vxlan48     1329         4a:b0:2d:29:a9:2e           30    None  remote-dst: 10.0.1.12
+23  1329  br_default                 vxlan48     1329         48:b0:2d:d7:54:f8           30    None  remote-dst: 10.0.1.12
+24  1329  br_default                 vxlan48     1329         48:b0:2d:65:9e:93           10    None  remote-dst: 10.0.1.12
+25  1329  br_default                 vxlan48     1329         4a:b0:2d:a4:de:2a           10    None  remote-dst: 10.0.1.12
+26  1329  br_default                 vxlan48     1329         4a:b0:2d:65:9e:93           10    None  remote-dst: 10.0.1.12
+27  1329  br_default                 vxlan48     1329         48:b0:2d:a4:de:2a           10    None  remote-dst: 10.0.1.12
+28  4268  br_default     permanent   vxlan48     4268         aa:a7:df:66:20:2f                 None
+29  1329                 permanent   vxlan48     144          00:00:00:00:00:00  20             None  remote-dst: 10.0.1.12
                                                                                                       remote-dst: 10.0.1.34
-24                       permanent   br_default               00:00:00:00:00:10
-25                       permanent   br_default               00:00:00:00:00:20
-26                       permanent   br_default               00:00:00:00:00:30
-27  1985  br_default     permanent   br_default  1985         00:00:00:00:00:30           30
-28  1985  br_default     permanent   br_default  1985         48:b0:2d:39:b7:55           30
-29  1985  br_default     permanent   br_default  1985         00:00:00:00:00:20           20
-30  1985  br_default     permanent   br_default  1985         48:b0:2d:39:b7:55           20
-31  1985  br_default     permanent   br_default  1985         00:00:00:00:00:10           10
-32  1985  br_default     permanent   br_default  1985         48:b0:2d:39:b7:55           10
-33  2268  br_default     permanent   br_default  2268         48:b0:2d:39:b7:55           1
+30                       permanent   br_default               00:00:00:00:00:10
+31                       permanent   br_default               00:00:00:00:00:20
+32                       permanent   br_default               00:00:00:00:00:30
+33  4267  br_default     permanent   br_default  4267         00:00:00:00:00:30           30
+34  4267  br_default     permanent   br_default  4267         48:b0:2d:60:6a:bb           30
+35  4267  br_default     permanent   br_default  4267         00:00:00:00:00:20           20
+36  4267  br_default     permanent   br_default  4267         48:b0:2d:60:6a:bb           20
+37  4267  br_default     permanent   br_default  4267         00:00:00:00:00:10           10
+38  4267  br_default     permanent   br_default  4267         48:b0:2d:60:6a:bb           10
+39  4268  br_default     permanent   br_default  4268         48:b0:2d:60:6a:bb           1
 
 ```
 
@@ -1397,27 +1398,20 @@ Verify neighbor (ARP) entries are being learned on the border leaves:
 ```bash
 cumulus@border01:mgmt:~$ arp -n
 Address                  HWtype  HWaddress           Flags Mask            Iface
-10.1.20.102              ether   48:b0:2d:0a:05:1b   C                     vlan20
-169.254.0.1              ether   48:b0:2d:c7:9d:e9   CM                    swp52
-10.1.10.2                ether   48:b0:2d:77:0c:8e   C                     vlan10-v0
-10.1.30.106              ether   48:b0:2d:7c:ed:fb   C                     vlan30
-10.1.20.105              ether   48:b0:2d:49:6b:67   C                     vlan20-v0
-10.1.30.103              ether   48:b0:2d:2b:d7:fd   C                     vlan30-v0
-169.254.0.1              ether   48:b0:2d:2a:e0:11   CM                    peerlink.4094
-10.1.30.106              ether   48:b0:2d:7c:ed:fb   C                     vlan30-v0
-10.1.10.1                ether   00:00:00:00:00:10   C                     vlan10
-10.1.30.103              ether   48:b0:2d:2b:d7:fd   C                     vlan30
-10.1.20.102              ether   48:b0:2d:0a:05:1b   C                     vlan20-v0
-10.1.10.2                ether   48:b0:2d:77:0c:8e   CM                    vlan10
-192.168.200.1            ether   48:b0:2d:e4:3c:f5   C                     eth0
-169.254.0.1              ether   48:b0:2d:c1:0d:3f   CM                    swp54
-169.254.0.1              ether   48:b0:2d:da:d5:61   CM                    swp53
-10.1.20.2                ether   48:b0:2d:77:0c:8e   CM                    vlan20
-10.1.10.101              ether   48:b0:2d:90:7a:99   C                     vlan10
-10.1.30.2                ether   48:b0:2d:77:0c:8e   CM                    vlan30
-169.254.0.1              ether   48:b0:2d:a4:32:e5   CM                    swp51
-10.1.20.105              ether   48:b0:2d:49:6b:67   C                     vlan20
-10.1.10.101              ether   48:b0:2d:90:7a:99   C                     vlan10-v0
+10.1.10.101              ether   48:b0:2d:65:9e:93   C                     vlan10
+169.254.0.1              ether   48:b0:2d:45:33:0e   CM                    swp54
+169.254.0.1              ether   48:b0:2d:28:be:af   CM                    peerlink.4094
+192.168.200.250          ether   48:b0:2d:f6:c8:b5   C                     eth0
+10.1.20.105              ether   48:b0:2d:8f:64:be   C                     vlan20
+10.1.30.2                ether   48:b0:2d:d5:3e:b1   CM                    vlan30
+169.254.0.1              ether   48:b0:2d:c8:ae:1f   CM                    swp51
+169.254.0.1              ether   48:b0:2d:43:73:9f   CM                    swp53
+10.1.20.2                ether   48:b0:2d:d5:3e:b1   CM                    vlan20
+192.168.200.1            ether   48:b0:2d:36:2f:77   C                     eth0
+10.1.10.2                ether   48:b0:2d:d5:3e:b1   CM                    vlan10
+192.168.200.22           ether   48:b0:2d:00:00:01   C                     eth0
+169.254.0.1              ether   48:b0:2d:ac:57:17   CM                    swp52
+
 ```
 
 Verify routes are learned over the default VRF for inter-VLAN routed peers:
