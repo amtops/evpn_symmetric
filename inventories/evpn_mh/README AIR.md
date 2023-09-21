@@ -2,7 +2,7 @@
 
 # Distributed EVPN Symmetric Routing With Multi-Homing
 
-This environment demonstrates a best-practice configuration for deploying distributed inter-VLAN routing using [EVPN symmetric](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) model. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set all-active server redundant environment with [EVPN Multihoming](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) configuration to present EVPN fabric with **standardized L2 redundancy** on the ToR switches.
+This environment demonstrates a best-practice configuration for deploying distributed inter-VLAN routing using [EVPN symmetric](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing) model. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set all-active server redundant environment with [EVPN Multihoming](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) configuration to present EVPN fabric with **standardized L2 redundancy** on the ToR switches.
 
 When using the symmetric model, each VTEP bridges and routes the traffic (ingress and egress). The layer 2 traffic is being bridged (VLAN-L2VNI) on the leaf ingress host port, then routed to special transit VNI which is used for all routed VXLAN traffic, called the L3VNI. All VXLAN traffic must be routed onto this L3VNI, tunneled across the layer 3 infrastructure, and routed off the L3VNI to the appropriate VLAN at the destination VTEP and ultimately bridged to the destination host.
 
@@ -10,11 +10,11 @@ In this model, the leaf switches only need to host the VLANs (mapped to VNIs) lo
 
 Multitenancy requires one L3VNI per VRF, and all switches participating in that VRF must be configured with the same L3VNI. The egress leaf uses the L3VNI to identify the VRF in which to route the packet.
 
-Check out [Cumulus Linux documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/) for more information and examples.
+Check out [Cumulus Linux documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/) for more information and examples.
 
 Check out this [blog](https://developer.nvidia.com/blog/looking-behind-the-curtain-of-evpn-traffic-flows/) to deeper understand the EVPN traffic flows in a virtualized environment.
 
-EVPN Multihoming [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) is the standards-based replacement for [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) to provide L2 server redundancy on to the Top-of-Rack level.
+EVPN Multihoming [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/) is the standards-based replacement for [MLAG](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-2/Multi-Chassis-Link-Aggregation-MLAG/) to provide L2 server redundancy on to the Top-of-Rack level.
 
 When using EVPN-MH you get these benefits:
  * No peerlink (ISL) is needed between the ToR switches
@@ -24,28 +24,28 @@ When using EVPN-MH you get these benefits:
 
 With EVPN-MH ToR switches are divided into Ethernet Segments (ES). All segment peers synchronize their MAC database based on their unique ES-ID to forward traffic to the connected servers. 
 
-Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
+Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
 
-Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
+Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
 
 ## Features and Services
 
 This demo includes the following features and services:
 
- * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundancy
- * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
- * [Graceful-Restart](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Border-Gateway-Protocol-BGP/Optional-BGP-Configuration/#graceful-bgp-restart)
- * [BFD](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Bidirectional-Forwarding-Detection-BFD/)
- * [PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
- * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
- * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/) overlay encapsulation data plane
- * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
- * [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/)
- * [Distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing)
- * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
- * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
- * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
- * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
+ * [SVI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-2/Ethernet-Bridging-VLANs/VLAN-aware-Bridge-Mode/#vlan-layer-3-addressing) gateway and [VRR](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-2/Virtual-Router-Redundancy-VRR-and-VRRP/) for L3 server redundancy
+ * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
+ * [Graceful-Restart](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Border-Gateway-Protocol-BGP/Optional-BGP-Configuration/#graceful-bgp-restart)
+ * [BFD](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Bidirectional-Forwarding-Detection-BFD/)
+ * [PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
+ * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
+ * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/) overlay encapsulation data plane
+ * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
+ * [EVPN-MH](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-Multihoming/)
+ * [Distributed inter-subnet routing using EVPN Symmetric control plane](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#symmetric-routing)
+ * [SNMP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP/)
+ * [NTP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/System-Configuration/Date-and-Time/Network-Time-Protocol-NTP/) service
+ * [DNS](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/VRFs/Management-VRF/#management-vrf-and-dns) service
+ * [Syslog](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) service
 
 <!-- AIR:page -->
 
@@ -53,7 +53,7 @@ This demo includes the following features and services:
 
 ### Devices
 
-The topology consist of 10 switches running Cumulus Linux 5.5, 8 Ubuntu servers and 2 firewalls (Ubuntu).
+The topology consist of 10 switches running Cumulus Linux 5.6, 8 Ubuntu servers and 2 firewalls (Ubuntu).
 
 | __Leaf__ | __Border__ | __Spine__ | __Server__ | __Firewall__ | 
 | -------- | ---------- | --------- | ---------- | ------------ |
@@ -66,7 +66,7 @@ The topology consist of 10 switches running Cumulus Linux 5.5, 8 Ubuntu servers 
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BPG IPv4 and EVPN AF on the uplinks, and PIM-SM configuration to connect the rest of the topology. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
+**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BPG IPv4 and EVPN AF on the uplinks, and PIM-SM configuration to connect the rest of the topology. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
 
 <!-- AIR:page -->
 
@@ -392,18 +392,32 @@ rtt min/avg/max/mdev = 1.918/2.350/3.133/0.557 ms
 
 ### Switches Configuration 
 
-Although Cumulus Linux 5.5 uses NVUE `configuration` commands, still not all `show` commands were implemented. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be available and will be replaced with the new NVUE commands.
+Although Cumulus Linux 5.6 uses NVUE `configuration` commands, still not all `show` commands were implemented. Thus, as for now, to verify switch configuration, present states and get information, you can use the old NCLU `show` commands. In future Cumulus releases, NCLU `show` commands will no longer be available and will be replaced with the new NVUE commands.
 
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on `border01`.
 
 Login to `leaf01`:
 ```bash
+ubuntu@oob-mgmt-server:$ ssh cumulus@leaf01
+#####################################################################################
+#  Welcome to NVIDIA Cumulus VX (TM) 5.6                                            #
+#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+#  For any questions or technical support, visit our community site at:             #
+#  https://www.nvidia.com/en-us/support                                             #
+#####################################################################################
+Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.179-1+cl5.6.0u25 (2023-08-04) x86_64
+#####################################################################################
+#                     You are successfully logged in to: leaf01                     #
+#####################################################################################
+Last login: Thu Sep 21 10:18:34 2023 from 192.168.200.1
+
 cumulus@leaf01:mgmt:~$ nv config show
 - header:
     model: VX
     nvue-api-version: nvue_v1
     rev-id: 1.0
-    version: Cumulus Linux 5.5.0
+    version: Cumulus Linux 5.6.0
 - set:
     bridge:
       domain:
@@ -620,7 +634,7 @@ cumulus@leaf01:mgmt:~$ nv config show
           #####################################################################################
         pre-login: |-
           #####################################################################################
-          #  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+          #  Welcome to NVIDIA Cumulus VX (TM) 5.6                                            #
           #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
           #  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
           #  For any questions or technical support, visit our community site at:             #
@@ -826,7 +840,7 @@ nv set system message post-login '##############################################
 #                     You are successfully logged in to: leaf01                     #
 #####################################################################################'
 nv set system message pre-login '#####################################################################################
-#  Welcome to NVIDIA Cumulus VX (TM) 5.5                                            #
+#  Welcome to NVIDIA Cumulus VX (TM) 5.6                                            #
 #  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
 #  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     #
 #  For any questions or technical support, visit our community site at:             #
@@ -887,7 +901,7 @@ nv set interface lo ip address 10.10.100.100/32
 
 To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
 
-**Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
+**Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 
 <!-- AIR:page -->
 
@@ -902,21 +916,35 @@ ageing           1800         1800
 encap            802.1Q       802.1Q
 mac-address                   auto
 type             vlan-aware   vlan-aware
-untagged                      1
+untagged         1            1
 vlan-vni-offset               0
 multicast
   snooping
-    enable       off          on
+    enable       off          off
     querier
-      enable     off          off
+      enable     off
 stp
+  mode           rstp         rstp
   priority       32768        32768
   state          up           up
+  [vlan]         0
+  [counters]     bond1
+  [counters]     bond2
+  [counters]     bond3
+  [counters]     vxlan48
+  [port]         bond1
+  [port]         bond2
+  [port]         bond3
+  [port]         vxlan48
 [vlan]           10           10
 [vlan]           20           20
 [vlan]           30           30
 [mdb]
-[router-port]
+[port]           bond1
+[port]           bond2
+[port]           bond3
+[port]           vxlan48
+[router-port]    1
 ```
 
 #### Ethernet Segments 
@@ -924,9 +952,9 @@ stp
 Verify bonds operational state:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show interface | grep bond
-bond1       up     1G     9216   bond                                                                      
-bond2       up     1G     9216   bond                                                                      
-bond3       up     1G     9216   bond     
+bond1       up     1G     9216   bond
+bond2       up     1G     9216   bond
+bond3       up     1G     9216   bond 
 ```
 Verfify EVPN-MH is operational, and MH uplinks are set and active:
 ```bash
@@ -979,26 +1007,30 @@ segment
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn multihoming esi
-                               df-preference  flags.bridge-port  flags.local  flags.nexthop-group-active  flags.oper-up  flags.ready-for-bgp  flags.remote  local-interface  mac-count  nexthop-group-id  vni-count  Summary
------------------------------  -------------  -----------------  -----------  --------------------------  -------------  -------------------  ------------  ---------------  ---------  ----------------  ---------  -----------------------
-03:44:38:39:be:ef:aa:00:00:01  50000          on                 on           on                          on             on                   on            bond1            3          536870913         1          remote-vtep: 10.10.10.2
-03:44:38:39:be:ef:aa:00:00:02  50000          on                 on           on                          on             on                   on            bond2            3          536870914         1          remote-vtep: 10.10.10.2
-03:44:38:39:be:ef:aa:00:00:03  50000          on                 on           on                          on             on                   on            bond3            3          536870915         1          remote-vtep: 10.10.10.2
-03:44:38:39:be:ef:bb:00:00:01  0                                              on                                                              on                             3          536870921         0          remote-vtep: 10.10.10.3
-                                                                                                                                                                                                                     remote-vtep: 10.10.10.4
-03:44:38:39:be:ef:bb:00:00:02  0                                              on                                                              on                             3          536870920         0          remote-vtep: 10.10.10.3
-                                                                                                                                                                                                                     remote-vtep: 10.10.10.4
-03:44:38:39:be:ef:bb:00:00:03  0                                              on                                                              on                             3          536870917         0          remote-vtep: 10.10.10.3
-                                                                                                                                                                                                                     remote-vtep: 10.10.10.4
+ESInterface - Local interface, NHG - Nexthop group ID, DFPref - Designated
+forwarder preference, VNICnt - ESI EVPN instances, MacCnt - Mac entries using
+this ES as destination, RemoteVTEPs - Remote tunnel Endpoint
+
+ESI                            ESInterface  NHG        DFPref  VNICnt  MacCnt  Flags                 RemoteVTEPs
+-----------------------------  -----------  ---------  ------  ------  ------  --------------------  -----------
+03:44:38:39:be:ef:aa:00:00:01  bond1        5.369e+08  50000   1       3       bridge-port           10.10.10.2
+03:44:38:39:be:ef:aa:00:00:02  bond2        5.369e+08  50000   1       3       bridge-port           10.10.10.2
+03:44:38:39:be:ef:aa:00:00:03  bond3        5.369e+08  50000   1       3       bridge-port           10.10.10.2
+03:44:38:39:be:ef:bb:00:00:01               5.369e+08  0       0       3       nexthop-group-active  10.10.10.3
+                                                                                                     10.10.10.4
+03:44:38:39:be:ef:bb:00:00:02               5.369e+08  0       0       3       nexthop-group-active  10.10.10.3
+                                                                                                     10.10.10.4
+03:44:38:39:be:ef:bb:00:00:03               5.369e+08  0       0       3       nexthop-group-active  10.10.10.3
+                                                                                                     10.10.10.4
 ```
 Verfify local VNI to ESI mapping:
 ```bash
 cumulus@leaf01:mgmt:~$ net show evpn es-evi
 Type: L local, R remote
 VNI      ESI                            Type
-10       03:44:38:39:be:ef:aa:00:00:01  L   
-30       03:44:38:39:be:ef:aa:00:00:03  L   
-20       03:44:38:39:be:ef:aa:00:00:02  L 
+10       03:44:38:39:be:ef:aa:00:00:01  L
+30       03:44:38:39:be:ef:aa:00:00:03  L
+20       03:44:38:39:be:ef:aa:00:00:02  L
 ```
 Verfify ES per VNI information learned via EVPN type-1 and type-4 routes:
 ```bash
@@ -1011,27 +1043,27 @@ VNI      ESI                            Flags VTEPs
 30       03:44:38:39:be:ef:aa:00:00:03  LR    10.10.10.2(EV)
 30       03:44:38:39:be:ef:bb:00:00:03  R     10.10.10.3(EV),10.10.10.4(EV)
 10       03:44:38:39:be:ef:aa:00:00:01  LR    10.10.10.2(EV)
-10       03:44:38:39:be:ef:bb:00:00:01  R     10.10.10.3(EV),10.10.10.4(EV) 
+10       03:44:38:39:be:ef:bb:00:00:01  R     10.10.10.3(EV),10.10.10.4(EV)
 ```
 Verfify ESI to VRF information:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn es-vrf
 ES-VRF Flags: A Active
 ESI                            VRF             Flags IPv4-NHG IPv6-NHG Ref
-03:44:38:39:be:ef:aa:00:00:01  VRF RED         A     72580649 72580650 1
-03:44:38:39:be:ef:aa:00:00:02  VRF RED         A     72580647 72580648 1
-03:44:38:39:be:ef:aa:00:00:03  VRF BLUE        A     72580645 72580646 1
-03:44:38:39:be:ef:bb:00:00:01  VRF RED         A     72580655 72580656 1
-03:44:38:39:be:ef:bb:00:00:02  VRF RED         A     72580651 72580652 1
-03:44:38:39:be:ef:bb:00:00:03  VRF BLUE        A     72580653 72580654 1 
+03:44:38:39:be:ef:aa:00:00:01  VRF RED         A     70312505 70312506 1
+03:44:38:39:be:ef:aa:00:00:02  VRF RED         A     70312503 70312504 1
+03:44:38:39:be:ef:aa:00:00:03  VRF BLUE        A     70312501 70312502 1
+03:44:38:39:be:ef:bb:00:00:01  VRF RED         A     70312507 70312508 1
+03:44:38:39:be:ef:bb:00:00:02  VRF RED         A     70312511 70312512 1
+03:44:38:39:be:ef:bb:00:00:03  VRF BLUE        A     70312509 70312510 1
 ```
 Verify EVPN type-1 and type-4 routes learned:
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn route type ead
-BGP table version is 14, local router ID is 10.10.10.1
+BGP table version is 15, local router ID is 10.10.10.1
 Status codes: s suppressed, d damped, h history, * valid, > best, i - internal
 Origin codes: i - IGP, e - EGP, ? - incomplete
-EVPN type-1 prefix: [1]:[ESI]:[EthTag]:[IPlen]:[VTEP-IP]:[Frag-id]
+EVPN type-1 prefix: [1]:[EthTag]:[ESI]:[IPlen]:[VTEP-IP]:[Frag-id]
 EVPN type-2 prefix: [2]:[EthTag]:[MAClen]:[MAC]:[IPlen]:[IP]
 EVPN type-3 prefix: [3]:[EthTag]:[IPlen]:[OrigIP]
 EVPN type-4 prefix: [4]:[ESI]:[IPlen]:[OrigIP]
@@ -1040,36 +1072,40 @@ EVPN type-5 prefix: [5]:[EthTag]:[IPlen]:[IP]
    Network          Next Hop            Metric LocPrf Weight Path
                     Extended Community
 Route Distinguisher: 10.10.10.1:4
-*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[128]:[0.0.0.0]:[0] RD 10.10.10.1:4
+*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[128]:[::]:[0] RD 10.10.10.1:4
                     10.10.10.1 (leaf01)
                                                        32768 i
                     ET:8 RT:65101:20
 Route Distinguisher: 10.10.10.1:5
-*> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[128]:[0.0.0.0]:[0] RD 10.10.10.1:5
+*> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[128]:[::]:[0] RD 10.10.10.1:5
                     10.10.10.1 (leaf01)
                                                        32768 i
                     ET:8 ESI-label-Rt:AA RT:65101:10
 Route Distinguisher: 10.10.10.1:6
-*> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[128]:[0.0.0.0]:[0] RD 10.10.10.1:6
+*> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[128]:[::]:[0] RD 10.10.10.1:6
                     10.10.10.1 (leaf01)
                                                        32768 i
                     ET:8 ESI-label-Rt:AA RT:65101:20
 Route Distinguisher: 10.10.10.1:7
-*> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[128]:[0.0.0.0]:[0] RD 10.10.10.1:7
+*> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[128]:[::]:[0] RD 10.10.10.1:7
                     10.10.10.1 (leaf01)
                                                        32768 i
                     ET:8 ESI-label-Rt:AA RT:65101:30
 Route Distinguisher: 10.10.10.1:8
-*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:03]:[128]:[0.0.0.0]:[0] RD 10.10.10.1:8
+*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:03]:[128]:[::]:[0] RD 10.10.10.1:8
                     10.10.10.1 (leaf01)
                                                        32768 i
                     ET:8 RT:65101:30
 Route Distinguisher: 10.10.10.1:9
-*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[128]:[0.0.0.0]:[0] RD 10.10.10.1:9
+*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[128]:[::]:[0] RD 10.10.10.1:9
                     10.10.10.1 (leaf01)
                                                        32768 i
                     ET:8 RT:65101:10
 Route Distinguisher: 10.10.10.2:4
+*  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:4
+                    10.10.10.2 (spine01)
+                                                           0 65100 65102 i
+                    RT:65102:20 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:4
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
@@ -1078,55 +1114,47 @@ Route Distinguisher: 10.10.10.2:4
                     10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     RT:65102:20 ET:8
-*  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:4
+*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:4
                     10.10.10.2 (spine04)
                                                            0 65100 65102 i
                     RT:65102:20 ET:8
-*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:4
-                    10.10.10.2 (spine01)
-                                                           0 65100 65102 i
-                    RT:65102:20 ET:8
 Route Distinguisher: 10.10.10.2:5
+*  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:5
+                    10.10.10.2 (spine04)
+                                                           0 65100 65102 i
+                    RT:65102:10 ET:8 ESI-label-Rt:AA
 *  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:5
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     RT:65102:10 ET:8 ESI-label-Rt:AA
 *  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:5
-                    10.10.10.2 (spine04)
+                    10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     RT:65102:10 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:5
                     10.10.10.2 (spine01)
                                                            0 65100 65102 i
                     RT:65102:10 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:5
-                    10.10.10.2 (spine02)
-                                                           0 65100 65102 i
-                    RT:65102:10 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.2:6
+*  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:6
+                    10.10.10.2 (spine04)
+                                                           0 65100 65102 i
+                    RT:65102:20 ET:8 ESI-label-Rt:AA
 *  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:6
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     RT:65102:20 ET:8 ESI-label-Rt:AA
 *  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:6
-                    10.10.10.2 (spine04)
+                    10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     RT:65102:20 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:6
                     10.10.10.2 (spine01)
                                                            0 65100 65102 i
                     RT:65102:20 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:6
-                    10.10.10.2 (spine02)
-                                                           0 65100 65102 i
-                    RT:65102:20 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.2:7
 *  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:7
-                    10.10.10.2 (spine03)
-                                                           0 65100 65102 i
-                    RT:65102:30 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:7
-                    10.10.10.2 (spine04)
+                    10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     RT:65102:30 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:7
@@ -1134,11 +1162,19 @@ Route Distinguisher: 10.10.10.2:7
                                                            0 65100 65102 i
                     RT:65102:30 ET:8 ESI-label-Rt:AA
 *  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:7
-                    10.10.10.2 (spine02)
+                    10.10.10.2 (spine04)
+                                                           0 65100 65102 i
+                    RT:65102:30 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:7
+                    10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     RT:65102:30 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.2:8
 *  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:8
+                    10.10.10.2 (spine01)
+                                                           0 65100 65102 i
+                    RT:65102:30 ET:8
+*  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:8
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     RT:65102:30 ET:8
@@ -1146,16 +1182,16 @@ Route Distinguisher: 10.10.10.2:8
                     10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     RT:65102:30 ET:8
-*  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:8
-                    10.10.10.2 (spine04)
-                                                           0 65100 65102 i
-                    RT:65102:30 ET:8
 *> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:8
-                    10.10.10.2 (spine01)
+                    10.10.10.2 (spine04)
                                                            0 65100 65102 i
                     RT:65102:30 ET:8
 Route Distinguisher: 10.10.10.2:9
 *  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:9
+                    10.10.10.2 (spine01)
+                                                           0 65100 65102 i
+                    RT:65102:10 ET:8
+*  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:9
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     RT:65102:10 ET:8
@@ -1163,25 +1199,21 @@ Route Distinguisher: 10.10.10.2:9
                     10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     RT:65102:10 ET:8
-*  [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:9
+*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:9
                     10.10.10.2 (spine04)
                                                            0 65100 65102 i
                     RT:65102:10 ET:8
-*> [1]:[0]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.2:9
-                    10.10.10.2 (spine01)
-                                                           0 65100 65102 i
-                    RT:65102:10 ET:8
 Route Distinguisher: 10.10.10.3:4
+*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:4
+                    10.10.10.3 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:4
                     10.10.10.3 (spine03)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:4
                     10.10.10.3 (spine04)
-                                                           0 65100 65103 i
-                    RT:65103:20 ET:8
-*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:4
-                    10.10.10.3 (spine01)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:4
@@ -1189,14 +1221,6 @@ Route Distinguisher: 10.10.10.3:4
                                                            0 65100 65103 i
                     RT:65103:20 ET:8
 Route Distinguisher: 10.10.10.3:5
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:5
-                    10.10.10.3 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:10 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:5
-                    10.10.10.3 (spine04)
-                                                           0 65100 65103 i
-                    RT:65103:10 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:5
                     10.10.10.3 (spine01)
                                                            0 65100 65103 i
@@ -1205,15 +1229,15 @@ Route Distinguisher: 10.10.10.3:5
                     10.10.10.3 (spine02)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8 ESI-label-Rt:AA
-Route Distinguisher: 10.10.10.3:6
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:6
-                    10.10.10.3 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:20 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:6
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:5
                     10.10.10.3 (spine04)
                                                            0 65100 65103 i
-                    RT:65103:20 ET:8 ESI-label-Rt:AA
+                    RT:65103:10 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:5
+                    10.10.10.3 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8 ESI-label-Rt:AA
+Route Distinguisher: 10.10.10.3:6
 *> [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:6
                     10.10.10.3 (spine01)
                                                            0 65100 65103 i
@@ -1222,15 +1246,15 @@ Route Distinguisher: 10.10.10.3:6
                     10.10.10.3 (spine02)
                                                            0 65100 65103 i
                     RT:65103:20 ET:8 ESI-label-Rt:AA
-Route Distinguisher: 10.10.10.3:7
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:7
-                    10.10.10.3 (spine03)
-                                                           0 65100 65103 i
-                    RT:65103:30 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:7
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:6
                     10.10.10.3 (spine04)
                                                            0 65100 65103 i
-                    RT:65103:30 ET:8 ESI-label-Rt:AA
+                    RT:65103:20 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:6
+                    10.10.10.3 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:20 ET:8 ESI-label-Rt:AA
+Route Distinguisher: 10.10.10.3:7
 *> [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:7
                     10.10.10.3 (spine01)
                                                            0 65100 65103 i
@@ -1239,17 +1263,25 @@ Route Distinguisher: 10.10.10.3:7
                     10.10.10.3 (spine02)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:7
+                    10.10.10.3 (spine04)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:7
+                    10.10.10.3 (spine03)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.3:8
+*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:8
+                    10.10.10.3 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:30 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:8
                     10.10.10.3 (spine03)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:8
                     10.10.10.3 (spine04)
-                                                           0 65100 65103 i
-                    RT:65103:30 ET:8
-*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:8
-                    10.10.10.3 (spine01)
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:8
@@ -1257,16 +1289,16 @@ Route Distinguisher: 10.10.10.3:8
                                                            0 65100 65103 i
                     RT:65103:30 ET:8
 Route Distinguisher: 10.10.10.3:9
+*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:9
+                    10.10.10.3 (spine01)
+                                                           0 65100 65103 i
+                    RT:65103:10 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:9
                     10.10.10.3 (spine03)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:9
                     10.10.10.3 (spine04)
-                                                           0 65100 65103 i
-                    RT:65103:10 ET:8
-*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:9
-                    10.10.10.3 (spine01)
                                                            0 65100 65103 i
                     RT:65103:10 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.3:9
@@ -1275,6 +1307,10 @@ Route Distinguisher: 10.10.10.3:9
                     RT:65103:10 ET:8
 Route Distinguisher: 10.10.10.4:4
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:4
+                    10.10.10.4 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8
+*  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:4
                     10.10.10.4 (spine03)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
@@ -1282,23 +1318,11 @@ Route Distinguisher: 10.10.10.4:4
                     10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
-*  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:4
-                    10.10.10.4 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:20 ET:8
 *> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:4
-                    10.10.10.4 (spine01)
+                    10.10.10.4 (spine04)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8
 Route Distinguisher: 10.10.10.4:5
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:5
-                    10.10.10.4 (spine03)
-                                                           0 65100 65104 i
-                    RT:65104:10 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:5
-                    10.10.10.4 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:10 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:5
                     10.10.10.4 (spine01)
                                                            0 65100 65104 i
@@ -1307,32 +1331,32 @@ Route Distinguisher: 10.10.10.4:5
                     10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:5
+                    10.10.10.4 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:5
+                    10.10.10.4 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.4:6
 *  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:6
-                    10.10.10.4 (spine03)
+                    10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8 ESI-label-Rt:AA
 *  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:6
                     10.10.10.4 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:20 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:6
+                    10.10.10.4 (spine03)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:6
                     10.10.10.4 (spine01)
                                                            0 65100 65104 i
                     RT:65104:20 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:6
-                    10.10.10.4 (spine02)
-                                                           0 65100 65104 i
-                    RT:65104:20 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.4:7
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:7
-                    10.10.10.4 (spine03)
-                                                           0 65100 65104 i
-                    RT:65104:30 ET:8 ESI-label-Rt:AA
-*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:7
-                    10.10.10.4 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:30 ET:8 ESI-label-Rt:AA
 *> [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:7
                     10.10.10.4 (spine01)
                                                            0 65100 65104 i
@@ -1341,7 +1365,19 @@ Route Distinguisher: 10.10.10.4:7
                     10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:7
+                    10.10.10.4 (spine04)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8 ESI-label-Rt:AA
+*  [1]:[4294967295]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:7
+                    10.10.10.4 (spine03)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8 ESI-label-Rt:AA
 Route Distinguisher: 10.10.10.4:8
+*  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:8
+                    10.10.10.4 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:30 ET:8
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:8
                     10.10.10.4 (spine03)
                                                            0 65100 65104 i
@@ -1350,16 +1386,16 @@ Route Distinguisher: 10.10.10.4:8
                     10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
-*  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:8
-                    10.10.10.4 (spine04)
-                                                           0 65100 65104 i
-                    RT:65104:30 ET:8
 *> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:8
-                    10.10.10.4 (spine01)
+                    10.10.10.4 (spine04)
                                                            0 65100 65104 i
                     RT:65104:30 ET:8
 Route Distinguisher: 10.10.10.4:9
 *  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:9
+                    10.10.10.4 (spine01)
+                                                           0 65100 65104 i
+                    RT:65104:10 ET:8
+*  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:9
                     10.10.10.4 (spine03)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
@@ -1367,23 +1403,19 @@ Route Distinguisher: 10.10.10.4:9
                     10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
-*  [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:9
+*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:9
                     10.10.10.4 (spine04)
                                                            0 65100 65104 i
                     RT:65104:10 ET:8
-*> [1]:[0]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[0.0.0.0]:[0] RD 10.10.10.4:9
-                    10.10.10.4 (spine01)
-                                                           0 65100 65104 i
-                    RT:65104:10 ET:8
 
-Displayed 24 prefixes (78 paths) (of requested type) 
+Displayed 24 prefixes (78 paths) (of requested type)
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp evpn route type es
 BGP table version is 2, local router ID is 10.10.10.1
 Status codes: s suppressed, d damped, h history, * valid, > best, i - internal
 Origin codes: i - IGP, e - EGP, ? - incomplete
-EVPN type-1 prefix: [1]:[ESI]:[EthTag]:[IPlen]:[VTEP-IP]:[Frag-id]
+EVPN type-1 prefix: [1]:[EthTag]:[ESI]:[IPlen]:[VTEP-IP]:[Frag-id]
 EVPN type-2 prefix: [2]:[EthTag]:[MAClen]:[MAC]:[IPlen]:[IP]
 EVPN type-3 prefix: [3]:[EthTag]:[IPlen]:[OrigIP]
 EVPN type-4 prefix: [4]:[ESI]:[IPlen]:[OrigIP]
@@ -1408,45 +1440,41 @@ Route Distinguisher: 10.10.10.1:7
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 50000)
 Route Distinguisher: 10.10.10.2:5
 *  [4]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[10.10.10.2] RD 10.10.10.2:5
+                    10.10.10.2 (spine04)
+                                                           0 65100 65102 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[10.10.10.2] RD 10.10.10.2:5
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 *  [4]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[10.10.10.2] RD 10.10.10.2:5
-                    10.10.10.2 (spine04)
+                    10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 *> [4]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[10.10.10.2] RD 10.10.10.2:5
                     10.10.10.2 (spine01)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
-*  [4]:[03:44:38:39:be:ef:aa:00:00:01]:[32]:[10.10.10.2] RD 10.10.10.2:5
-                    10.10.10.2 (spine02)
+Route Distinguisher: 10.10.10.2:6
+*  [4]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[10.10.10.2] RD 10.10.10.2:6
+                    10.10.10.2 (spine04)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
-Route Distinguisher: 10.10.10.2:6
 *  [4]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[10.10.10.2] RD 10.10.10.2:6
                     10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 *  [4]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[10.10.10.2] RD 10.10.10.2:6
-                    10.10.10.2 (spine04)
+                    10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 *> [4]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[10.10.10.2] RD 10.10.10.2:6
                     10.10.10.2 (spine01)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
-*  [4]:[03:44:38:39:be:ef:aa:00:00:02]:[32]:[10.10.10.2] RD 10.10.10.2:6
-                    10.10.10.2 (spine02)
-                                                           0 65100 65102 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 Route Distinguisher: 10.10.10.2:7
 *  [4]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[10.10.10.2] RD 10.10.10.2:7
-                    10.10.10.2 (spine03)
-                                                           0 65100 65102 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
-*  [4]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[10.10.10.2] RD 10.10.10.2:7
-                    10.10.10.2 (spine04)
+                    10.10.10.2 (spine02)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 *> [4]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[10.10.10.2] RD 10.10.10.2:7
@@ -1454,18 +1482,14 @@ Route Distinguisher: 10.10.10.2:7
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 *  [4]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[10.10.10.2] RD 10.10.10.2:7
-                    10.10.10.2 (spine02)
+                    10.10.10.2 (spine04)
+                                                           0 65100 65102 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:aa:00:00:03]:[32]:[10.10.10.2] RD 10.10.10.2:7
+                    10.10.10.2 (spine03)
                                                            0 65100 65102 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:aa DF: (alg: 2, pref: 32767)
 Route Distinguisher: 10.10.10.3:5
-*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.3] RD 10.10.10.3:5
-                    10.10.10.3 (spine03)
-                                                           0 65100 65103 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
-*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.3] RD 10.10.10.3:5
-                    10.10.10.3 (spine04)
-                                                           0 65100 65103 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
 *> [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.3] RD 10.10.10.3:5
                     10.10.10.3 (spine01)
                                                            0 65100 65103 i
@@ -1474,15 +1498,15 @@ Route Distinguisher: 10.10.10.3:5
                     10.10.10.3 (spine02)
                                                            0 65100 65103 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
-Route Distinguisher: 10.10.10.3:6
-*  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.3] RD 10.10.10.3:6
-                    10.10.10.3 (spine03)
-                                                           0 65100 65103 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
-*  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.3] RD 10.10.10.3:6
+*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.3] RD 10.10.10.3:5
                     10.10.10.3 (spine04)
                                                            0 65100 65103 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.3] RD 10.10.10.3:5
+                    10.10.10.3 (spine03)
+                                                           0 65100 65103 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
+Route Distinguisher: 10.10.10.3:6
 *> [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.3] RD 10.10.10.3:6
                     10.10.10.3 (spine01)
                                                            0 65100 65103 i
@@ -1491,15 +1515,15 @@ Route Distinguisher: 10.10.10.3:6
                     10.10.10.3 (spine02)
                                                            0 65100 65103 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
-Route Distinguisher: 10.10.10.3:7
-*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.3] RD 10.10.10.3:7
-                    10.10.10.3 (spine03)
-                                                           0 65100 65103 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
-*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.3] RD 10.10.10.3:7
+*  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.3] RD 10.10.10.3:6
                     10.10.10.3 (spine04)
                                                            0 65100 65103 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.3] RD 10.10.10.3:6
+                    10.10.10.3 (spine03)
+                                                           0 65100 65103 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
+Route Distinguisher: 10.10.10.3:7
 *> [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.3] RD 10.10.10.3:7
                     10.10.10.3 (spine01)
                                                            0 65100 65103 i
@@ -1508,15 +1532,15 @@ Route Distinguisher: 10.10.10.3:7
                     10.10.10.3 (spine02)
                                                            0 65100 65103 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.3] RD 10.10.10.3:7
+                    10.10.10.3 (spine04)
+                                                           0 65100 65103 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.3] RD 10.10.10.3:7
+                    10.10.10.3 (spine03)
+                                                           0 65100 65103 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 50000)
 Route Distinguisher: 10.10.10.4:5
-*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.4] RD 10.10.10.4:5
-                    10.10.10.4 (spine03)
-                                                           0 65100 65104 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
-*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.4] RD 10.10.10.4:5
-                    10.10.10.4 (spine04)
-                                                           0 65100 65104 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 *> [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.4] RD 10.10.10.4:5
                     10.10.10.4 (spine01)
                                                            0 65100 65104 i
@@ -1525,38 +1549,46 @@ Route Distinguisher: 10.10.10.4:5
                     10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.4] RD 10.10.10.4:5
+                    10.10.10.4 (spine04)
+                                                           0 65100 65104 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:01]:[32]:[10.10.10.4] RD 10.10.10.4:5
+                    10.10.10.4 (spine03)
+                                                           0 65100 65104 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 Route Distinguisher: 10.10.10.4:6
 *  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.4] RD 10.10.10.4:6
-                    10.10.10.4 (spine03)
+                    10.10.10.4 (spine02)
                                                            0 65100 65104 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 *  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.4] RD 10.10.10.4:6
                     10.10.10.4 (spine04)
+                                                           0 65100 65104 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.4] RD 10.10.10.4:6
+                    10.10.10.4 (spine03)
                                                            0 65100 65104 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 *> [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.4] RD 10.10.10.4:6
                     10.10.10.4 (spine01)
                                                            0 65100 65104 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
-*  [4]:[03:44:38:39:be:ef:bb:00:00:02]:[32]:[10.10.10.4] RD 10.10.10.4:6
-                    10.10.10.4 (spine02)
-                                                           0 65100 65104 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 Route Distinguisher: 10.10.10.4:7
-*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.4] RD 10.10.10.4:7
-                    10.10.10.4 (spine03)
-                                                           0 65100 65104 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
-*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.4] RD 10.10.10.4:7
-                    10.10.10.4 (spine04)
-                                                           0 65100 65104 i
-                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 *> [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.4] RD 10.10.10.4:7
                     10.10.10.4 (spine01)
                                                            0 65100 65104 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 *  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.4] RD 10.10.10.4:7
                     10.10.10.4 (spine02)
+                                                           0 65100 65104 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.4] RD 10.10.10.4:7
+                    10.10.10.4 (spine04)
+                                                           0 65100 65104 i
+                    ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
+*  [4]:[03:44:38:39:be:ef:bb:00:00:03]:[32]:[10.10.10.4] RD 10.10.10.4:7
+                    10.10.10.4 (spine03)
                                                            0 65100 65104 i
                     ET:8 ES-Import-Rt:44:38:39:be:ef:bb DF: (alg: 2, pref: 32767)
 
@@ -1571,80 +1603,84 @@ Verify PIm state:
 cumulus@leaf01:mgmt:~$ net show pim state
 Codes: J -> Pim Join, I -> IGMP Report, S -> Source, * -> Inherited from (*,G), V -> VxLAN, M -> Muted
 Active Source           Group            RPT  IIF               OIL
-1      *                224.1.1.10       y    swp51             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.10       n    lo                pimreg( J  M), ipmr-lo(   *M), swp54( J   )
-1      10.10.10.2       224.1.1.10       n    swp53             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.10       n    swp52             ipmr-lo(   * )
-1      *                224.1.1.20       y    swp53             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.20       n    lo                ipmr-lo(   *M), swp51( J   ), swp54( J   )
+1      *                224.1.1.10       y    swp54             pimreg(I    ), ipmr-lo(     )
+1      10.10.10.1       224.1.1.10       n    lo                ipmr-lo(   *M), swp54( J   ), swp53( J   ), swp52( J   )
+1      10.10.10.2       224.1.1.10       n    swp51             ipmr-lo(   * )
+1      10.10.10.3       224.1.1.10       n    swp53             ipmr-lo(   * )
+1      10.10.10.4       224.1.1.10       n    swp51             ipmr-lo(   * )
+1      *                224.1.1.20       y    swp54             pimreg(I    ), ipmr-lo(     )
+1      10.10.10.1       224.1.1.20       n    lo                ipmr-lo(   *M), swp54( J   ), swp51( J   ), swp52( J   )
 1      10.10.10.2       224.1.1.20       n    swp53             ipmr-lo(   * )
 1      10.10.10.3       224.1.1.20       n    swp51             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.20       n    swp51             ipmr-lo(   * )
-1      *                224.1.1.30       y    swp51             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.30       n    lo                ipmr-lo(   *M), swp53( J   ), swp51( J   ), swp54( J   )
-1      10.10.10.2       224.1.1.30       n    swp53             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.30       n    swp54             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.30       n    swp51             ipmr-lo(   * ) 
+1      10.10.10.4       224.1.1.20       n    swp53             ipmr-lo(   * )
+1      *                224.1.1.30       y    swp54             pimreg(I    ), ipmr-lo(     )
+1      10.10.10.1       224.1.1.30       n    lo                ipmr-lo(   *M), swp54( J   ), swp51( J   )
+1      10.10.10.2       224.1.1.30       n    swp54             ipmr-lo(   * )
+1      10.10.10.3       224.1.1.30       n    swp52             ipmr-lo(   * )
+1      10.10.10.4       224.1.1.30       n    swp54             ipmr-lo(   * )
 ```
 Verify PIM multicast routing table:
 ```bash
 cumulus@leaf01:mgmt:~$ net show mroute
 IP Multicast Routing Table
 Flags: S - Sparse, C - Connected, P - Pruned
-       R - RP-bit set, F - Register flag, T - SPT-bit set
-
-Source          Group           Flags    Proto  Input            Output           TTL  Uptime
-*               224.1.1.10      S        IGMP   swp51            pimreg           1    00:20:55
-                                                                 ipmr-lo          1            
-10.10.10.1      224.1.1.10      SFT      PIM    lo               swp54            1    00:20:58
-10.10.10.2      224.1.1.10      ST       STAR   swp53            ipmr-lo          1    00:18:20
-10.10.10.4      224.1.1.10      ST       STAR   swp52            ipmr-lo          1    00:18:20
-*               224.1.1.20      S        IGMP   swp53            pimreg           1    00:20:55
-                                                                 ipmr-lo          1            
-10.10.10.1      224.1.1.20      SFT      PIM    lo               swp51            1    00:20:58
-                                         PIM                     swp54            1            
-10.10.10.2      224.1.1.20      ST       STAR   swp53            ipmr-lo          1    00:18:20
-10.10.10.3      224.1.1.20      ST       STAR   swp51            ipmr-lo          1    00:18:15
-10.10.10.4      224.1.1.20      ST       STAR   swp51            ipmr-lo          1    00:18:20
-*               224.1.1.30      S        IGMP   swp51            pimreg           1    00:20:55
-                                                                 ipmr-lo          1            
-10.10.10.1      224.1.1.30      SFT      PIM    lo               swp53            1    00:20:58
-                                         PIM                     swp51            1            
-                                         PIM                     swp54            1            
-10.10.10.2      224.1.1.30      ST       STAR   swp53            ipmr-lo          1    00:18:20
-10.10.10.3      224.1.1.30      S        STAR   swp54            ipmr-lo          1    00:18:14
-10.10.10.4      224.1.1.30      ST       STAR   swp51            ipmr-lo          1    00:18:20 
+       R - SGRpt Pruned, F - Register flag, T - SPT-bit set
+ Source      Group       Flags  Proto  Input  Output   TTL  Uptime
+ *           224.1.1.10  S      IGMP   swp54  pimreg   1    00:30:41
+                                              ipmr-lo  1
+ 10.10.10.1  224.1.1.10  SFT    PIM    lo     swp54    1    00:30:45
+                                PIM           swp53    1
+                                PIM           swp52    1
+ 10.10.10.2  224.1.1.10  ST     STAR   swp51  ipmr-lo  1    00:29:15
+ 10.10.10.3  224.1.1.10  ST     STAR   swp53  ipmr-lo  1    00:29:29
+ 10.10.10.4  224.1.1.10  ST     STAR   swp51  ipmr-lo  1    00:29:45
+ *           224.1.1.20  S      IGMP   swp54  pimreg   1    00:30:41
+                                              ipmr-lo  1
+ 10.10.10.1  224.1.1.20  SFT    PIM    lo     swp54    1    00:30:45
+                                PIM           swp51    1
+                                PIM           swp52    1
+ 10.10.10.2  224.1.1.20  ST     STAR   swp53  ipmr-lo  1    00:29:21
+ 10.10.10.3  224.1.1.20  ST     STAR   swp51  ipmr-lo  1    00:29:15
+ 10.10.10.4  224.1.1.20  ST     STAR   swp53  ipmr-lo  1    00:29:45
+ *           224.1.1.30  S      IGMP   swp54  pimreg   1    00:30:41
+                                              ipmr-lo  1
+ 10.10.10.1  224.1.1.30  SFT    PIM    lo     swp54    1    00:30:45
+                                PIM           swp51    1
+ 10.10.10.2  224.1.1.30  ST     STAR   swp54  ipmr-lo  1    00:29:37
+ 10.10.10.3  224.1.1.30  ST     STAR   swp52  ipmr-lo  1    00:29:16
+ 10.10.10.4  224.1.1.30  ST     STAR   swp54  ipmr-lo  1    00:29:36
 ```
 Verify all PIM interfaces:
 ```bash
 cumulus@leaf01:mgmt:~$ net show pim interface
-Interface         State          Address  PIM Nbrs           PIM DR  FHR IfChannels
-ipmr-lo              up       10.10.10.1         0            local    0          3
-lo                   up       10.10.10.1         0            local    0          0
-pimreg               up          0.0.0.0         0            local    0          0
-swp51                up       10.10.10.1         1     10.10.10.101    0          2
-swp52                up       10.10.10.1         1     10.10.10.102    0          0
-swp53                up       10.10.10.1         1     10.10.10.103    0          1
-swp54                up       10.10.10.1         1     10.10.10.104    0          3 
+Interface  State  Address     PIM Nbrs  PIM DR        FHR  IfChannels
+ ipmr-lo    up     10.10.10.1  0         local         0    3
+ lo         up     10.10.10.1  0         local         0    0
+ pimreg     up     0.0.0.0     0         local         0    0
+ swp51      up     10.10.10.1  1         10.10.10.101  0    2
+ swp52      up     10.10.10.1  1         10.10.10.102  0    2
+ swp53      up     10.10.10.1  1         10.10.10.103  0    1
+ swp54      up     10.10.10.1  1         10.10.10.104  0    3
 ```
 Check the active multicast source interface on the switch:
 ```bash
 cumulus@leaf01:mgmt:~$ net show pim upstream
-Iif             Source          Group           State       Uptime   JoinTimer RSTimer   KATimer   RefCnt
-swp51           *               224.1.1.10      J           00:21:35 00:00:24  --:--:--  --:--:--       2
-lo              10.10.10.1      224.1.1.10      J,RegJ      00:21:38 --:--:--  --:--:--  00:39:23       3
-swp53           10.10.10.2      224.1.1.10      J           00:19:00 00:00:24  --:--:--  00:51:09       2
-swp52           10.10.10.4      224.1.1.10      J           00:19:00 00:00:24  --:--:--  00:58:24       2
-swp53           *               224.1.1.20      J           00:21:35 00:00:24  --:--:--  --:--:--       2
-lo              10.10.10.1      224.1.1.20      J,RegP      00:21:38 --:--:--  00:00:49  00:58:31       4
-swp53           10.10.10.2      224.1.1.20      J           00:19:00 00:00:24  --:--:--  00:42:22       2
-swp51           10.10.10.3      224.1.1.20      J           00:18:55 00:00:24  --:--:--  00:58:50       2
-swp51           10.10.10.4      224.1.1.20      J           00:19:00 00:00:24  --:--:--  00:41:34       2
-swp51           *               224.1.1.30      J           00:21:35 00:00:24  --:--:--  --:--:--       2
-lo              10.10.10.1      224.1.1.30      J,RegP      00:21:38 --:--:--  00:00:10  00:58:30       5
-swp53           10.10.10.2      224.1.1.30      J           00:19:00 00:00:24  --:--:--  00:43:36       2
-swp54           10.10.10.3      224.1.1.30      J           00:18:54 00:00:24  --:--:--  00:41:06       1
-swp51           10.10.10.4      224.1.1.30      J           00:19:00 00:00:24  --:--:--  00:57:51       2 
+Iif    Source      Group       State   Uptime    JoinTimer  RSTimer   KATimer   RefCnt
+ swp54  *           224.1.1.10  J       00:32:52  00:00:07   --:--:--  --:--:--  2
+ lo     10.10.10.1  224.1.1.10  J,RegP  00:32:56  --:--:--   00:00:37  00:59:56  5
+ swp51  10.10.10.2  224.1.1.10  J       00:31:26  00:00:08   --:--:--  00:59:30  1
+ swp53  10.10.10.3  224.1.1.10  J       00:31:40  00:00:07   --:--:--  00:59:32  1
+ swp51  10.10.10.4  224.1.1.10  J       00:31:56  00:00:08   --:--:--  00:59:57  1
+ swp54  *           224.1.1.20  J       00:32:52  00:00:07   --:--:--  --:--:--  2
+ lo     10.10.10.1  224.1.1.20  J,RegP  00:32:56  --:--:--   00:00:29  00:59:30  5
+ swp53  10.10.10.2  224.1.1.20  J       00:31:32  00:00:07   --:--:--  00:59:31  1
+ swp51  10.10.10.3  224.1.1.20  J       00:31:26  00:00:08   --:--:--  00:59:32  1
+ swp53  10.10.10.4  224.1.1.20  J       00:31:56  00:00:07   --:--:--  00:59:32  1
+ swp54  *           224.1.1.30  J       00:32:52  00:00:07   --:--:--  --:--:--  2
+ lo     10.10.10.1  224.1.1.30  J,RegP  00:32:56  --:--:--   00:00:11  00:59:56  4
+ swp54  10.10.10.2  224.1.1.30  J       00:31:48  00:00:07   --:--:--  00:59:31  1
+ swp52  10.10.10.3  224.1.1.30  J       00:31:27  00:00:08   --:--:--  00:59:39  1
+ swp54  10.10.10.4  224.1.1.30  J       00:31:47  00:00:07   --:--:--  00:59:53  1
 ``` 
 Check PIM next hops using the `show ip pim nexthop` command in `vtysh` mode:
 ```bash
@@ -1652,22 +1688,22 @@ cumulus@leaf01:mgmt:~$ sudo vtysh -c "show ip pim nexthop"
 Number of registered addresses: 4
 Address         Interface        Nexthop
 ---------------------------------------------
-10.10.10.3      swp53            10.10.10.103 
-10.10.10.3      swp52            10.10.10.102 
-10.10.10.3      swp54            10.10.10.104 
-10.10.10.3      swp51            10.10.10.101 
-10.10.100.100   swp53            10.10.10.103 
-10.10.100.100   swp52            10.10.10.102 
-10.10.100.100   swp54            10.10.10.104 
-10.10.100.100   swp51            10.10.10.101 
-10.10.10.4      swp53            10.10.10.103 
-10.10.10.4      swp52            10.10.10.102 
-10.10.10.4      swp54            10.10.10.104 
-10.10.10.4      swp51            10.10.10.101 
-10.10.10.2      swp53            10.10.10.103 
-10.10.10.2      swp52            10.10.10.102 
-10.10.10.2      swp54            10.10.10.104 
+10.10.10.3      swp52            10.10.10.102
+10.10.10.3      swp53            10.10.10.103
+10.10.10.3      swp51            10.10.10.101
+10.10.10.3      swp54            10.10.10.104
+10.10.100.100   swp52            10.10.10.102
+10.10.100.100   swp53            10.10.10.103
+10.10.100.100   swp51            10.10.10.101
+10.10.100.100   swp54            10.10.10.104
+10.10.10.4      swp52            10.10.10.102
+10.10.10.4      swp53            10.10.10.103
+10.10.10.4      swp51            10.10.10.101
+10.10.10.4      swp54            10.10.10.104
+10.10.10.2      swp52            10.10.10.102
+10.10.10.2      swp53            10.10.10.103
 10.10.10.2      swp51            10.10.10.101
+10.10.10.2      swp54            10.10.10.104
 ```
 
 Verify the MSDP session state on the RP (border leaves):
@@ -1676,21 +1712,21 @@ cumulus@border01:mgmt:~$ net show msdp mesh-group
 Mesh group : rpmesh
   Source : 10.10.10.63
   Member                 State
-  10.10.10.64      established 
+  10.10.10.64      established
 ```
 Verify only the border leaves are set as PIM RP:
 ```bash
 cumulus@border01:mgmt:~$ net show pim rp-info
-RP address       group/prefix-list   OIF               I am RP    Source
-10.10.100.100    224.1.1.0/24        lo                yes        Static 
+RP address     group/prefix-list  OIF  I am RP  Source  Group-Type
+ 10.10.100.100  224.1.1.0/24       lo   yes      Static  ASM
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ net show pim rp-info
-RP address       group/prefix-list   OIF               I am RP    Source
-10.10.100.100    224.1.1.0/24        swp52             no        Static
+RP address     group/prefix-list  OIF    I am RP  Source  Group-Type
+ 10.10.100.100  224.1.1.0/24       swp54  no       Static  ASM
 ```
 
-For more information about PIM, show commands and troubleshooting, check out PIM [documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Layer-3/Protocol-Independent-Multicast-PIM/#troubleshooting). 
+For more information about PIM, show commands and troubleshooting, check out PIM [documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Layer-3/Protocol-Independent-Multicast-PIM/#troubleshooting). 
 
 <!-- AIR:page -->
 
@@ -1699,144 +1735,127 @@ For more information about PIM, show commands and troubleshooting, check out PIM
 Verify NVE interface (VTEP) state and configuration:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show nve vxlan
-                          operational  applied   
+                          operational  applied
 ------------------------  -----------  ----------
-enable                    on           on        
-arp-nd-suppress           on           on        
-mac-learning              off          off       
-mtu                       9216         9216      
-port                      4789         4789      
-decapsulation                                    
-  dscp                                           
-    action                derive       derive    
-encapsulation                                    
-  dscp                                           
-    action                derive       derive    
-flooding                                         
-  enable                  on           on        
-  [head-end-replication]  evpn         evpn      
-mlag                                             
-  shared-address          none         none      
-source                                           
+enable                    on           on
+arp-nd-suppress           on           on
+mac-learning              off          off
+mtu                       9216         9216
+port                      4789         4789
+decapsulation
+  dscp
+    action                derive       derive
+encapsulation
+  dscp
+    action                derive       derive
+flooding
+  enable                  on           on
+  [head-end-replication]  evpn         evpn
+mlag
+  shared-address          none         none
+source
   address                 10.10.10.1   10.10.10.1
 ```
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
 cumulus@leaf01:mgmt:~$ net show bgp summary
-show bgp ipv4 unicast summary
-=============================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 11
-RIB entries 21, using 4200 bytes of memory
-Peers 4, using 91 KiB of memory
+BGP table version 16
+RIB entries 21, using 4032 bytes of memory
+Peers 4, using 79 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
-Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-spine01(swp51)  4      65100       647       654        0    0    0 00:23:55            9       11
-spine02(swp52)  4      65100       647       654        0    0    0 00:23:55            9       11
-spine03(swp53)  4      65100       647       654        0    0    0 00:23:55            9       11
-spine04(swp54)  4      65100       647       654        0    0    0 00:23:55            9       11
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+spine01(swp51)  4      65100       887       895        0    0    0 00:37:37           10       11 N/A
+spine02(swp52)  4      65100       887       895        0    0    0 00:37:37           10       11 N/A
+spine03(swp53)  4      65100       887       895        0    0    0 00:37:38           10       11 N/A
+spine04(swp54)  4      65100       887       895        0    0    0 00:37:38           10       11 N/A
 
 Total number of neighbors 4
 
 
 show bgp ipv6 unicast summary
 =============================
-% No BGP neighbors found
+% No BGP neighbors found in VRF default
 
 
 show bgp l2vpn evpn summary
 ===========================
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
 BGP table version 0
-RIB entries 47, using 9400 bytes of memory
-Peers 4, using 91 KiB of memory
+RIB entries 47, using 9024 bytes of memory
+Peers 4, using 79 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
-Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt
-spine01(swp51)  4      65100       647       654        0    0    0 00:23:55           99      132
-spine02(swp52)  4      65100       647       654        0    0    0 00:23:55           99      132
-spine03(swp53)  4      65100       647       654        0    0    0 00:23:55           99      132
-spine04(swp54)  4      65100       647       654        0    0    0 00:23:55           99      132
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+spine01(swp51)  4      65100       887       895        0    0    0 00:37:37           99      132 N/A
+spine02(swp52)  4      65100       887       895        0    0    0 00:37:37           99      132 N/A
+spine03(swp53)  4      65100       887       895        0    0    0 00:37:38           99      132 N/A
+spine04(swp54)  4      65100       887       895        0    0    0 00:37:38           99      132 N/A
 
-Total number of neighbors 4 
+Total number of neighbors 4
 ```
 Verify EVPN VNI entries (use per VNI command):
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10
                    operational  applied
 -----------------  -----------  -------
-route-advertise                        
-  default-gateway  off                 
-  svi-ip           on                 
-bridge-domain      br_default          
-host-count         12                  
-local-vtep         10.10.10.1          
-mac-count          10                  
-multicast-group    224.1.1.10          
-remote-vtep-count  3                   
-tenant-vrf         RED                 
-vlan               10                  
-vxlan-interface    vxlan48             
-
-remote-vtep
-==============
-                flood
-    ----------  -----
-    10.10.10.2  -    
-    10.10.10.3  -    
-    10.10.10.4  -    
+route-advertise
+  default-gateway  off
+  svi-ip           off
+[remote-vtep]      10.10.10.2
+[remote-vtep]      10.10.10.3
+[remote-vtep]      10.10.10.4
+bridge-domain      br_default
+host-count         12
+local-vtep         10.10.10.1
+mac-count          10
+multicast-group    224.1.1.10
+remote-vtep-count  3
+tenant-vrf         RED
+vlan               10
+vxlan-interface    vxlan48 
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 20
                    operational  applied
 -----------------  -----------  -------
-route-advertise                        
-  default-gateway  off                 
-  svi-ip           on                 
-bridge-domain      br_default          
-host-count         12                  
-local-vtep         10.10.10.1          
-mac-count          10                  
-multicast-group    224.1.1.20          
-remote-vtep-count  3                   
-tenant-vrf         RED                 
-vlan               20                  
-vxlan-interface    vxlan48             
-
-remote-vtep
-==============
-                flood
-    ----------  -----
-    10.10.10.2  -    
-    10.10.10.3  -    
-    10.10.10.4  -    
+route-advertise
+  default-gateway  off
+  svi-ip           off
+[remote-vtep]      10.10.10.2
+[remote-vtep]      10.10.10.3
+[remote-vtep]      10.10.10.4
+bridge-domain      br_default
+host-count         12
+local-vtep         10.10.10.1
+mac-count          10
+multicast-group    224.1.1.20
+remote-vtep-count  3
+tenant-vrf         RED
+vlan               20
+vxlan-interface    vxlan48  
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 30
                    operational  applied
 -----------------  -----------  -------
-route-advertise                        
-  default-gateway  off                 
-  svi-ip           on                 
-bridge-domain      br_default          
-host-count         12                  
-local-vtep         10.10.10.1          
-mac-count          10                  
-multicast-group    224.1.1.30          
-remote-vtep-count  3                   
-tenant-vrf         BLUE                
-vlan               30                  
-vxlan-interface    vxlan48             
-
-remote-vtep
-==============
-                flood
-    ----------  -----
-    10.10.10.2  -    
-    10.10.10.3  -    
-    10.10.10.4  -    
+route-advertise
+  default-gateway  off
+  svi-ip           off
+[remote-vtep]      10.10.10.2
+[remote-vtep]      10.10.10.3
+[remote-vtep]      10.10.10.4
+bridge-domain      br_default
+host-count         12
+local-vtep         10.10.10.1
+mac-count          10
+multicast-group    224.1.1.30
+remote-vtep-count  3
+tenant-vrf         BLUE
+vlan               30
+vxlan-interface    vxlan48  
 ```
 Or using the NCLU commands:
 ```bash
@@ -1849,80 +1868,110 @@ VXLAN flooding: Enabled
 Number of L2 VNIs: 3
 Number of L3 VNIs: 2
 Flags: * - Kernel
-  VNI        Type RD                    Import RT                 Export RT                 Tenant VRF                           
-* 20         L2   10.10.10.1:4          65101:20                  65101:20                 RED                                  
-* 30         L2   10.10.10.1:8          65101:30                  65101:30                 BLUE                                 
-* 10         L2   10.10.10.1:9          65101:10                  65101:10                 RED                                  
-* 4002       L3   10.10.10.1:2          65101:4002                65101:4002               BLUE                                 
-* 4001       L3   10.10.10.1:3          65101:4001                65101:4001               RED 
+  VNI        Type RD                    Import RT                 Export RT                 MAC-VRF Site-of-Origin    Tenant VRF
+* 20         L2   10.10.10.1:4          65101:20                  65101:20                                            RED
+* 30         L2   10.10.10.1:8          65101:30                  65101:30                                            BLUE
+* 10         L2   10.10.10.1:9          65101:10                  65101:10                                            RED
+* 4002       L3   10.10.10.1:2          65101:4002                65101:4002                                          BLUE
+* 4001       L3   10.10.10.1:3          65101:4001                65101:4001                                          RED 
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ net show evpn vni
-VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF                           
-10         L2   vxlan48               10       12       3               RED                                  
-30         L2   vxlan48               10       12       3               BLUE                                 
-20         L2   vxlan48               10       12       3               RED                                  
-4001       L3   vxlan99               3        3        n/a             RED                                  
-4002       L3   vxlan99               3        3        n/a             BLUE 
+VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
+10         L2   vxlan48               10       12       3               RED
+30         L2   vxlan48               10       12       3               BLUE
+20         L2   vxlan48               10       12       3               RED
+4001       L3   vxlan99               3        3        n/a             RED
+4002       L3   vxlan99               3        3        n/a             BLUE
 ```
 
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
-    age   bridge-domain  entry-type  interface   last-update  MAC address        src-vni  vlan  vni   Summary               
---  ----  -------------  ----------  ----------  -----------  -----------------  -------  ----  ----  ----------------------
-0   9     br_default     static      bond1       1383         48:b0:2d:90:7a:99           10                                
-1   1440  br_default     static      bond1       1440         4a:b0:2d:90:7a:99           10                                
-2   27    br_default     static      bond1       1440         4a:b0:2d:11:42:0f           10                                
-3   1602  br_default     permanent   bond1       1602         48:b0:2d:4d:c1:4d                                             
-4   61    br_default     static      bond2       1433         48:b0:2d:0a:05:1b           20                                
-5   1440  br_default     static      bond2       1440         4a:b0:2d:0a:05:1b           20                                
-6   27    br_default     static      bond2       1440         4a:b0:2d:1c:95:64           20                                
-7   1602  br_default     permanent   bond2       1602         48:b0:2d:73:8a:25                                             
-8   1437  br_default                 vxlan48     1383         48:b0:2d:8c:e6:24           10    None                        
-9   1438  br_default                 vxlan48     1438         48:b0:2d:7c:ed:fb           30    None                        
-10  1439  br_default                 vxlan48     1439         48:b0:2d:49:6b:67           20    None                        
-11  1439  br_default                 vxlan48     1439         4a:b0:2d:8c:e6:24           10    None                        
-12  1439  br_default                 vxlan48     1439         4a:b0:2d:7c:ed:fb           30    None                        
-13  1439  br_default                 vxlan48     1439         4a:b0:2d:49:6b:67           20    None                        
-14  1440  br_default                 vxlan48     1440         4a:b0:2d:9d:63:0f           10    None                        
-15  1440  br_default                 vxlan48     1440         4a:b0:2d:49:b3:1b           30    None                        
-16  1440  br_default                 vxlan48     1440         4a:b0:2d:af:0c:b1           20    None                        
-17  1597  br_default                 vxlan48     1597         48:b0:2d:36:d3:86           10    None  remote-dst: 10.10.10.4
-18  1597  br_default                 vxlan48     9            48:b0:2d:23:75:ec           10    None  remote-dst: 10.10.10.2
-19  1598  br_default                 vxlan48     1598         48:b0:2d:2c:b1:0d           10    None  remote-dst: 10.10.10.3
-20  1602  br_default     permanent   vxlan48     1602         f6:b9:70:ca:b8:14                 None                        
-21  1602                 permanent   vxlan48     1599         00:00:00:00:00:00  10             None  remote-dst: 224.1.1.10
-                                                                                                      remote-dst: 224.1.1.20
-                                                                                                      remote-dst: 224.1.1.30
-22  44    br_default     static      bond3       1291         48:b0:2d:2b:d7:fd           30                                
-23  1440  br_default     static      bond3       1440         4a:b0:2d:2b:d7:fd           30                                
-24  27    br_default     static      bond3       1440         4a:b0:2d:6a:76:52           30                                
-25  1602  br_default     permanent   bond3       1602         48:b0:2d:c8:13:70                                             
-26                       permanent   br_default               00:00:00:00:00:30                                             
-27                       permanent   br_default               00:00:00:00:00:10                                             
-28                       permanent   br_default               00:00:00:00:00:20                                             
-29  1601  br_default     permanent   br_default  1601         48:b0:2d:3d:98:86           20                                
+entry-id  age   bridge-domain  entry-type    interface   last-update  MAC address        remote-dst       src-vni  vlan
+--------  ----  -------------  ------------  ----------  -----------  -----------------  ---------------  -------  ----
+1         2352  br_default     static        bond1       2352         4a:b0:2d:c1:44:f1                            10
+2         148   br_default     static        bond1       1576         48:b0:2d:c1:44:f1                            10
+3         8     br_default     static        bond1       2358         4a:b0:2d:d2:3c:d9                            10
+4         2483  br_default     permanent     bond1       2483         48:b0:2d:6d:1f:50
+5         2350  br_default     extern_learn  vxlan48     2350         4a:b0:2d:dd:41:43                            20
+6         2350  br_default     extern_learn  vxlan48     2350         4a:b0:2d:6e:44:7f                            30
+7         2350  br_default     extern_learn  vxlan48     2350         4a:b0:2d:82:8e:93                            10
+8         2352  br_default     extern_learn  vxlan48     2352         4a:b0:2d:ec:33:58                            30
+9         2352  br_default     extern_learn  vxlan48     2352         4a:b0:2d:46:22:11                            10
+10        2352  br_default     extern_learn  vxlan48     2352         4a:b0:2d:55:fc:e8                            20
+11        2355  br_default     extern_learn  vxlan48     2355         48:b0:2d:46:22:11                            10
+12        2355  br_default     extern_learn  vxlan48     2355         48:b0:2d:55:fc:e8                            20
+13        2358  br_default     extern_learn  vxlan48     2358         48:b0:2d:ec:33:58                            30
+14        2477  br_default     extern_learn  vxlan48     2349         44:38:39:22:01:0d                            10
+15        2477  br_default     extern_learn  vxlan48     2477         44:38:39:22:01:0d                            30
+16        2477  br_default     extern_learn  vxlan48     2350         44:38:39:22:01:0d                            20
+17        2480  br_default     extern_learn  vxlan48     2480         44:38:39:22:01:0e                            20
+18        2480  br_default     extern_learn  vxlan48     2349         44:38:39:22:01:0e                            30
+19        2480  br_default     extern_learn  vxlan48     2480         44:38:39:22:01:0e                            10
+20        2480  br_default     extern_learn  vxlan48     1            44:38:39:22:01:0c                            20
+21        2480  br_default     extern_learn  vxlan48     2480         44:38:39:22:01:0c                            30
+22        2480  br_default     extern_learn  vxlan48     148          44:38:39:22:01:0c                            10
+23        2483  br_default     permanent     vxlan48     2483         fe:d8:0f:48:7f:4f
+24        2352                 extern_learn  vxlan48     2352         4a:b0:2d:55:fc:e8  nhid: 536870917  20
+25        2355                 extern_learn  vxlan48     1491         48:b0:2d:55:fc:e8  nhid: 536870917  20
+26        2484                 permanent     vxlan48     2            00:00:00:00:00:00  224.1.1.20       20
+27        2477                 extern_learn  vxlan48     2355         44:38:39:22:01:0d  10.10.10.3       20
+28        2352                 extern_learn  vxlan48     2352         4a:b0:2d:46:22:11  nhid: 536870920  10
+29        2355                 extern_learn  vxlan48     2355         48:b0:2d:46:22:11  nhid: 536870920  10
+30        2480                 extern_learn  vxlan48     148          44:38:39:22:01:0c  10.10.10.2       10
+31        2350                 extern_learn  vxlan48     2350         4a:b0:2d:6e:44:7f  nhid: 536870921  30
+32        2480                 extern_learn  vxlan48     2354         44:38:39:22:01:0e  10.10.10.4       30
+33        2480                 extern_learn  vxlan48     2480         44:38:39:22:01:0e  10.10.10.4       10
+34        2480                 extern_learn  vxlan48     6            44:38:39:22:01:0c  10.10.10.2       20
+35        2350                 extern_learn  vxlan48     2350         4a:b0:2d:dd:41:43  nhid: 536870917  20
+36        2352                 extern_learn  vxlan48     2352         4a:b0:2d:ec:33:58  nhid: 536870921  30
+37        2358                 extern_learn  vxlan48     2358         48:b0:2d:ec:33:58  nhid: 536870921  30
+38        2477                 extern_learn  vxlan48     2354         44:38:39:22:01:0d  10.10.10.3       10
+39        2484                 permanent     vxlan48     24           00:00:00:00:00:00  224.1.1.30       30
+40        2477                 extern_learn  vxlan48     2477         44:38:39:22:01:0d  10.10.10.3       30
+41        2480                 extern_learn  vxlan48     2480         44:38:39:22:01:0e  10.10.10.4       20
+42        2350                 extern_learn  vxlan48     2350         4a:b0:2d:82:8e:93  nhid: 536870920  10
+43        2480                 extern_learn  vxlan48     2480         44:38:39:22:01:0c  10.10.10.2       30
+44        2484                 permanent     vxlan48     24           00:00:00:00:00:00  224.1.1.10       10
+45        7     br_default     static        bond2       2350         4a:b0:2d:96:45:80                            20
+46        2352  br_default     static        bond2       2352         4a:b0:2d:bf:e0:93                            20
+47        1     br_default     static        bond2       2355         48:b0:2d:bf:e0:93                            20
+48        2483  br_default     permanent     bond2       2483         48:b0:2d:18:92:c1
+49        7     br_default     static        bond3       2350         4a:b0:2d:02:31:28                            30
+50        2352  br_default     static        bond3       2352         4a:b0:2d:2d:51:76                            30
+51        40    br_default     static        bond3       1432         48:b0:2d:2d:51:76                            30
+52        2483  br_default     permanent     bond3       2483         48:b0:2d:3a:04:a8
+53                             permanent     br_default               00:00:00:00:00:30
+54                             permanent     br_default               00:00:00:00:00:10
+55                             permanent     br_default               00:00:00:00:00:20
+56        2482  br_default     permanent     br_default  2482         00:00:00:00:00:20                            20
+57        2482  br_default     permanent     br_default  2482         44:38:39:22:01:0b                            20
+58        2482  br_default     permanent     br_default  2482         00:00:00:00:00:10                            10
+59        2482  br_default     permanent     br_default  2482         44:38:39:22:01:0b                            10
+60        2482  br_default     permanent     br_default  2482         00:00:00:00:00:30                            30
+61        2483  br_default     permanent     br_default  2483         44:38:39:22:01:0b                            30
+62        2483  br_default     permanent     br_default  2483         44:38:39:22:01:0b                            1
+63        2483  br_default     permanent     br_default  2483         44:38:39:22:01:0b                            
 ```
 Verify that `zero MAC` address is present for each L2-VNI and pointing to its BUM flooding multicast group:
 ```bash
 cumulus@leaf01:mgmt:~$ bridge fdb show | grep 00:00:00:00:00:00
-00:00:00:00:00:00 dev vxlan48 dst 224.1.1.10 vni 10 src_vni 10 via lo self permanent
 00:00:00:00:00:00 dev vxlan48 dst 224.1.1.20 vni 20 src_vni 20 via lo self permanent
 00:00:00:00:00:00 dev vxlan48 dst 224.1.1.30 vni 30 src_vni 30 via lo self permanent
+00:00:00:00:00:00 dev vxlan48 dst 224.1.1.10 vni 10 src_vni 10 via lo self permanent
 ```
 Verify neighbor (ARP) entries are being learned on the border leaves:
 ```bash
-cumulus@leaf01:mgmt:~$ arp -n
+cumulus@border01:mgmt:~$ arp -n
 Address                  HWtype  HWaddress           Flags Mask            Iface
-169.254.0.1              ether   48:b0:2d:07:92:be   CM                    swp52
-169.254.0.1              ether   48:b0:2d:04:95:9d   CM                    swp53
-169.254.0.1              ether   48:b0:2d:56:11:cc   CM                    swp54
-192.168.200.1            ether   48:b0:2d:e4:3c:f5   C                     eth0
-169.254.0.1              ether   48:b0:2d:98:b8:91   CM                    swp51
-10.1.30.103              ether   48:b0:2d:2b:d7:fd   C                     vlan30
-10.1.20.102              ether   48:b0:2d:0a:05:1b   C                     vlan20
-10.1.10.101              ether   48:b0:2d:90:7a:99   C                     vlan10
+169.254.0.1              ether   48:b0:2d:b5:63:6e   CM                    swp52
+192.168.200.250          ether   44:38:39:33:01:05   C                     eth0
+169.254.0.1              ether   48:b0:2d:80:77:16   CM                    swp51
+192.168.200.1            ether   48:b0:2d:59:b0:38   C                     eth0
+169.254.0.1              ether   48:b0:2d:1f:8d:09   CM                    swp54
+192.168.200.251          ether   48:b0:2d:00:00:01   C                     eth0
+169.254.0.1              ether   48:b0:2d:95:17:2f   CM                    swp53
 ```
 
 Verify routes are learned over L3VNI for inter-VLAN routed peers on VRFs RED and BLUE:
@@ -1930,81 +1979,81 @@ Verify routes are learned over L3VNI for inter-VLAN routed peers on VRFs RED and
 cumulus@leaf01:mgmt:~$ net show route vrf RED ipv4
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
-       T - Table, v - VNC, V - VNC-Direct, A - Babel, D - SHARP,
-       F - PBR, f - OpenFabric, Z - FRR,
+       T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
+       Z - FRR,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
 
 VRF RED:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:27:53
-C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:27:53
-C>* 10.1.10.0/24 is directly connected, vlan10, 00:27:53
-B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan220_l3 onlink, weight 1, 00:27:49
-B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:27:49
-B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:27:49
-B>* 10.1.10.104/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:24:19
-  *                       via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:24:19
-C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:27:53
-C>* 10.1.20.0/24 is directly connected, vlan20, 00:27:53
-B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan220_l3 onlink, weight 1, 00:27:49
-B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:27:49
-B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:27:49
-B>* 10.1.20.105/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:24:03
-  *                       via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:24:03 
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:44:17
+C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:44:17
+C>* 10.1.10.0/24 is directly connected, vlan10, 00:44:17
+B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan220_l3 onlink, weight 1, 00:44:14
+B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:44:12
+B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:44:14
+B>* 10.1.10.104/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:29:10
+  *                       via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:29:10
+C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:44:16
+C>* 10.1.20.0/24 is directly connected, vlan20, 00:44:17
+B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan220_l3 onlink, weight 1, 00:44:14
+B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:44:12
+B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:44:14
+B>* 10.1.20.105/32 [20/0] via 10.10.10.3, vlan220_l3 onlink, weight 1, 00:27:44
+  *                       via 10.10.10.4, vlan220_l3 onlink, weight 1, 00:27:44
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ net show route vrf BLUE ipv4
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
-       T - Table, v - VNC, V - VNC-Direct, A - Babel, D - SHARP,
-       F - PBR, f - OpenFabric, Z - FRR,
+       T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
+       Z - FRR,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
 
 VRF BLUE:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:28:15
-C * 10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 00:28:14
-C>* 10.1.30.0/24 is directly connected, vlan30, 00:28:14
-B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan297_l3 onlink, weight 1, 00:28:10
-B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan297_l3 onlink, weight 1, 00:28:10
-B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan297_l3 onlink, weight 1, 00:28:10
-B>* 10.1.30.106/32 [20/0] via 10.10.10.3, vlan297_l3 onlink, weight 1, 00:23:05
-  *                       via 10.10.10.4, vlan297_l3 onlink, weight 1, 00:23:05 
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:44:52
+C * 10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 00:44:52
+C>* 10.1.30.0/24 is directly connected, vlan30, 00:44:52
+B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan297_l3 onlink, weight 1, 00:44:49
+B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan297_l3 onlink, weight 1, 00:44:47
+B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan297_l3 onlink, weight 1, 00:44:49
+B>* 10.1.30.106/32 [20/0] via 10.10.10.3, vlan297_l3 onlink, weight 1, 00:27:22
+  *                       via 10.10.10.4, vlan297_l3 onlink, weight 1, 00:27:22
 ```
 
 Verify that the MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
 
-**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:8c:e6:24`.
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:46:22:11`.
 
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac 
-                                                                                 
-LocMobSeq - local mobility sequence, RemMobSeq - remote mobility sequence,       
-RemoteVtep - Remote Vtep address, Esi - Remote Esi                               
-                                                                                 
-MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi                          
+
+LocMobSeq - local mobility sequence, RemMobSeq - remote mobility sequence,
+RemoteVtep - Remote Vtep address, Esi - Remote Esi
+
+MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi
 -----------------  ------  -----  ---------  ---------  ---------  ----------  -----------------------------
-4a:b0:2d:8c:e6:24  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
-4a:b0:2d:9d:63:0f  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
-4a:b0:2d:11:42:0f  local          0          0          bond1                                               
-4a:b0:2d:90:7a:99  local          0          0          bond1                                               
-48:b0:2d:2c:b1:0d  remote         0          0                     10.10.10.3                               
-48:b0:2d:3d:98:86  local          0          0          vlan10                                              
-48:b0:2d:8c:e6:24  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
-48:b0:2d:23:75:ec  remote         0          0                     10.10.10.2                               
-48:b0:2d:36:d3:86  remote         0          0                     10.10.10.4                               
-48:b0:2d:90:7a:99  local          0          0          bond1       
+4a:b0:2d:46:22:11  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
+4a:b0:2d:82:8e:93  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
+4a:b0:2d:c1:44:f1  local          0          0          bond1
+4a:b0:2d:d2:3c:d9  local          0          0          bond1
+44:38:39:22:01:0b  local          0          0          vlan10
+44:38:39:22:01:0c  remote         0          0                     10.10.10.2
+44:38:39:22:01:0d  remote         0          0                     10.10.10.3
+44:38:39:22:01:0e  remote         0          0                     10.10.10.4
+48:b0:2d:46:22:11  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
+48:b0:2d:c1:44:f1  local          0          0          bond1     
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:8c:e6:24
-*  [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.3:9
-*  [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.3:9
-*> [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.3:9
-*  [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.3:9
-*  [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.4:9
-*  [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.4:9
-*> [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.4:9
-*  [2]:[0]:[48]:[4a:b0:2d:8c:e6:24] RD 10.10.10.4:9
+cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:46:22:11
+*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
+*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
+*> [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
+*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
+*> [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
+*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
+*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
+*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
 ```
 
 <!-- AIR:page -->
@@ -2018,12 +2067,12 @@ iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
 ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.5.0 (Linux Kernel 5.10.162-1+cl5.5.0u31)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.6.0 (Linux Kernel 5.10.179-1+cl5.6.0u25)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
 ubuntu@oob-mgmt-server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.5.0 (Linux Kernel 5.10.162-1+cl5.5.0u31)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.6.0 (Linux Kernel 5.10.179-1+cl5.6.0u25)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
 iso.3.6.1.2.1.1.3.0 = Timeticks: (1029673) 2:51:36.73
 iso.3.6.1.2.1.1.4.0 = STRING: "root"
@@ -2034,20 +2083,20 @@ iso.3.6.1.2.1.1.8.0 = Timeticks: (5) 0:00:00.05
 iso.3.6.1.2.1.1.9.1.2.1 = OID: iso.3.6.1.6.3.10.3.1.1
 iso.3.6.1.2.1.1.9.1.2.2 = OID: iso.3.6.1.6.3.11.3.1.1
 ```
-Check out all Cumulus-supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
+Check out all Cumulus-supported [MIBs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Supported-MIBs/).  
 
-You can use MIB names instead of OIDs, which greatly improves the readability of the snmpd.conf file. You enable this by installing the `snmp-mibs-downloader`, which downloads SNMP MIBs to the switch before enabling traps. Check out the [MIB to OID Translation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP-Traps/#enable-mib-to-oid-translation) tool for more information.
+You can use MIB names instead of OIDs, which greatly improves the readability of the snmpd.conf file. You enable this by installing the `snmp-mibs-downloader`, which downloads SNMP MIBs to the switch before enabling traps. Check out the [MIB to OID Translation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Monitoring-and-Troubleshooting/Simple-Network-Management-Protocol-SNMP/Configure-SNMP-Traps/#enable-mib-to-oid-translation) tool for more information.
 
 ### Syslog
 
 Check that the switches send Syslog messages to the Syslog server (`oob-mgmt-server`):
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo cat /var/log/syslog | grep 192.168.200.6
-May 31 10:16:03 oob-mgmt-server dhcpd[970]: DHCPOFFER on 192.168.200.6 to 48:b0:2d:a2:da:b6 via eth1
-May 31 10:16:03 oob-mgmt-server dhcpd[970]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 48:b0:2d:a2:da:b6 via eth1
-May 31 10:16:03 oob-mgmt-server dhcpd[970]: DHCPACK on 192.168.200.6 to 48:b0:2d:a2:da:b6 via eth1
+Sep 21 09:54:45 oob-mgmt-server dhcpd[2583]: DHCPOFFER on 192.168.200.6 to 44:38:39:22:01:01 via eth1
+Sep 21 09:54:45 oob-mgmt-server dhcpd[2583]: DHCPREQUEST for 192.168.200.6 (192.168.200.1) from 44:38:39:22:01:01 via eth1
+Sep 21 09:54:45 oob-mgmt-server dhcpd[2583]: DHCPACK on 192.168.200.6 to 44:38:39:22:01:01 via eth1
 ```
-Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-55/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
+Cumulus Linux sends logs through `rsyslog`, which writes them to files in the local `/var/log` directory. There are default rules in the `/etc/rsyslog.d/` directory such as `10-rules.conf`, `20-clagd.conf`, `22-linkstate.conf` and more. Check out [Syslog documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-56/Monitoring-and-Troubleshooting/#send-log-files-to-a-syslog-server) for more information.
 For Syslog server configuration, you can check out the [RSyslog official documentation](https://www.rsyslog.com/doc/master/).
 
 <!-- AIR:page -->
@@ -2156,15 +2205,15 @@ In case you want to make configuration changes or re-apply all/partial original 
 ```bash
 ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
 ```
-3. Make sure you are on the `evpn_demo_nvue_5.5` branch:
+3. Make sure you are on the `evpn_demo_nvue_5.6` branch:
 ```bash
 ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue_5.4
-On branch evpn_demo_nvue_5.5
-Your branch is up to date with 'origin/evpn_demo_nvue_5.5'.
+On branch evpn_demo_nvue_5.6
+Your branch is up to date with 'origin/evpn_demo_nvue_5.6'.
 ```
-*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.5` branch*
+*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.6` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.5
+ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.6
 ```
 4. Verify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
