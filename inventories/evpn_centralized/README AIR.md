@@ -1442,7 +1442,7 @@ For more information, features and usage, check out the [NetQ CLI Reference](htt
 
 Protocols and services validations:
 
-**Note:** Depending on AIR platform usage, in some cases, you will see that NetQ agents are in a "rotten" state or have no information on the outputs below. If so, wait a few minutes to let NetQ get operational and collect all information and try again. 
+**Note:** Depending on AIR platform usage, in some cases, you will see that NetQ agents are in a "rotten" state or have no information on the outputs below. If so, wait a few minutes (or much longer) to let NetQ get operational and collect all information and try again. 
 
 **Note:** Netq commands can be run from the switches (leaf, spine, border) and servers, with the exception of oobm-server
 
