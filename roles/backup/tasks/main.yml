@@ -13,7 +13,7 @@
 - name: Fetch config from remote switch and save to the config directory
   fetch:
     src: "{{ item }}"
-    dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/" + inventory_hostname ) }}{{ item }}'
+    dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/backup/" + inventory_hostname ) }}{{ item }}'
     fail_on_missing: false
     flat: true
   loop: '{{ backup_switch.files|default( [ "/etc/nvue.d/startup.yaml" ] ) }}'
