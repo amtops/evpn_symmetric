@@ -1598,7 +1598,7 @@ Displayed 12 prefixes (39 paths) (of requested type)
 
 #### PIM
 
-Verify PIm state:
+Verify PIM state:
 ```bash
 cumulus@leaf01:mgmt:~$ net show pim state
 Codes: J -> Pim Join, I -> IGMP Report, S -> Source, * -> Inherited from (*,G), V -> VxLAN, M -> Muted
