@@ -8,8 +8,8 @@
 - name: Force all notified handlers to run at this point, not waiting for normal sync points
   meta: flush_handlers
 
-- name: Set password expiry for ubuntu user
-  ansible.builtin.shell: passwd ubuntu --expire
-  args:
-    executable: /bin/bash
+#- name: Set password expiry for ubuntu user
+#  ansible.builtin.shell: passwd ubuntu --expire
+#  args:
+#    executable: /bin/bash
 
