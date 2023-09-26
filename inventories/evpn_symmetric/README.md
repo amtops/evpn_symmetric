@@ -208,20 +208,20 @@ __Hostname__| __Local Port__ | __Remote Port__ | __Remote Device__ |
 To configure the topology to EVPN Symmetric inter-subnet routing make sure to start the Cumulus Linux Reference Topology.<br>
 Then follow the below steps from a shell session on the ansible server (`oob-mgmt-server` if in NVIDIA Air)
 
-1) Clone the `cumulus_ansible_modules` repo:
+1) Clone the `cumulus_ansible_modules` repo into `Cumulus-Linux-demo` folder:
 ```
-ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules
+ubuntu@server:~$ git clone https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules /home/ubuntu/Cumulus-Linux-demo
 ```
 
 2) Navigate to the `evpn_demo_nvue_5.6` branch:
 ```bash
-ubuntu@server:~$ cd cumulus_ansible_modules/
-ubuntu@server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.6
+ubuntu@server:~$ cd Cumulus-Linux-demo/
+ubuntu@server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.6
 ```
 
 3) Test ansible server and topology devices connectivity using the ansible `ping` module:
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
+ubuntu@server:~/Cumulus-Linux-demo$ ansible pod1 -i inventories/evpn_symmetric/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -366,7 +366,7 @@ server07 | SUCCESS => {
 
 3) Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
+ubuntu@server:~/Cumulus-Linux-demo$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_symmetric/hosts --diff
 ```
 
 ### Playbook Structure
@@ -375,7 +375,7 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in the `config``/` folder of the inventory 
 ```bash
-ubuntu@server:~/cumulus_ansible_modules$ cd inventories/evpn_symmetric/config
+ubuntu@server:~/Cumulus-Linux-demo$ cd inventories/evpn_symmetric/config
 ```
 
 ## Network Configuration and Connectivity Validation

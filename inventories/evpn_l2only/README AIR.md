@@ -1348,23 +1348,23 @@ leaf04            30         EVPN         10.0.1.34        30     10.0.1.12(leaf
 In case you want to make configueration changes or re-apply all/partial original demo configuration without rebuilding the simulation, you can use the `nvue.yaml` playbook (fully/specific roles) stored on the `oob-mgmt-server`. 
 
 1. Login to the `oob-mgmt-server`
-2. Enter to the `cumulus_ansible_modules` folder:
+2. Enter to the `Cumulus-Linux-demo` folder:
 ```bash
-ubuntu@oob-mgmt-server:~$ cd cumulus_ansible_modules/
+ubuntu@oob-mgmt-server:~$ cd Cumulus-Linux-demo/
 ```
 3. Make sure you are on the `evpn_demo_nvue_5.6` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git status | grep evpn_demo_nvue_5.6
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git status | grep evpn_demo_nvue_5.6
 On branch evpn_demo_nvue_5.6
 Your branch is up to date with 'origin/evpn_demo_nvue_5.6'.
 ```
 *In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.6` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ git checkout evpn_demo_nvue_5.6
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.6
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible pod1 -i inventories/evpn_l2only/hosts -m ping
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible pod1 -i inventories/evpn_l2only/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -1508,7 +1508,7 @@ server07 | SUCCESS => {
 ```
 5. Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_l2only/hosts
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_l2only/hosts
 ```
 
 ### Playbook Structure
@@ -1517,7 +1517,7 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in the `config/` folder of the inventory 
 ```bash
-ubuntu@oob-mgmt-server:~/cumulus_ansible_modules$ cd inventories/evpn_l2only/config
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ cd inventories/evpn_l2only/config
 ```
 
 <!-- AIR:tour -->
