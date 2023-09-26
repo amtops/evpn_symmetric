@@ -15,8 +15,10 @@ if __name__ == '__main__':
     print ("Trying to connect air environment")
     AIR = AirApi(api_url='https://air.nvidia.com/api/', username=env_username, password=env_user_token)
 
+    SIMULATION = AIR.simulations.get(env_sim_id)
+
     # call action to store the simulation
-    RESPONSE = env_sim_id.control(action='store')
+    RESPONSE = SIMULATION.control(action='store')
 
     # get job by id
     STORE_JOB = AIR.jobs.get(RESPONSE["jobs"][0])
