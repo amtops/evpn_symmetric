@@ -17,13 +17,22 @@
     - {role: backup, tags: ["backup"]}
     - {role: motd, tags: ["motd"]}
     - {role: ssh, tags: ["ssh"]}
+    
 
 - hosts: localhost
   become: true
   gather_facts: false
   roles:
     - {role: snmp, tags: ["snmp"]}
+    
+- hosts: localhost
+  become: false
+  gather_facts: false
+  roles:
+    - {role: sim_store, tags: ["sim_store"]}
   vars:
     env_username:     "{{ lookup('ansible.builtin.env','username') }}"
     env_user_token: "{{ lookup('ansible.builtin.env','user_token') }}"
     env_sim_id:      "{{ lookup('ansible.builtin.env','sim_id') }}"
+
+  
