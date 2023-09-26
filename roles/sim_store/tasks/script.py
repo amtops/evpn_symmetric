@@ -5,7 +5,7 @@
 """
 import os
 from air_sdk import AirApi
-from helpers import *
+#from helpers import *
 
 if __name__ == '__main__':
     env_username = os.getenv('username')
