@@ -14,6 +14,6 @@
     executable: /bin/bash
 
 - name: Turn off the simulation as TASKS are complete
-  ansible.builtin.script: roles/snmp/tasks/script.py
+  ansible.builtin.script: /home/ubuntu/Cumulus-Linux-demo/roles/snmp/tasks/script.py
   args:
     executable: python3
