@@ -25,7 +25,7 @@ if __name__ == '__main__':
 
     print("Simulation Storing. Waiting for store to complete")
 
-    wait_for_job(STORE_JOB)
+#    wait_for_job(STORE_JOB)
 
     print("Simulation Stored.")
 
