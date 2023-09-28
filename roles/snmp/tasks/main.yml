@@ -13,3 +13,9 @@
 #  args:
 #    executable: /bin/bash
 
+
+#- name: Remove /home/ubuntu/.sim_store file
+#  ansible.builtin.shell: rm /home/ubuntu/.sim_store
+#  args:
+#    executable: /bin/bash
+

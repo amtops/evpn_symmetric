@@ -1,5 +1,5 @@
 ---
-- name: Turn off the simulation as TASKS are complete
-  ansible.builtin.script: /home/ubuntu/Cumulus-Linux-demo/roles/sim_store/tasks/script.py
-  args:
-    executable: python3
+#- name: Turn off the simulation as TASKS are complete
+#  ansible.builtin.script: /home/ubuntu/Cumulus-Linux-demo/roles/sim_store/tasks/script.py
+#  args:
+#    executable: python3
