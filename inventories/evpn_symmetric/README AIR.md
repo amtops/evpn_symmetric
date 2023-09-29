@@ -1525,7 +1525,7 @@ Network connectivity check (could take a few minutes):
 **Note:** As the current NetQ AIR implementation doesn't support NetQ trace in VRF, we use the `default` VRF in this trace. In real deployment you can trace in VRF `RED` (`netq trace 10.1.20.105 from 10.1.10.101 vrf RED detail`).  
 
 ```bash
-cumulus@leaf01:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 detail
+cumulus@leaf01:mgmt:~$ netq trace 10.1.20.105 from 10.1.10.101 vrf RED detail
 Number of Paths: 8
 Number of Paths with Errors: 0
 Number of Paths with Warnings: 8
