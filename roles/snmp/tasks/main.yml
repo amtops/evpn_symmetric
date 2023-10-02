@@ -17,7 +17,7 @@
 #- name: Remove previously stored ssh authorized_keys
 #  ansible.builtin.command: rm /home/ubuntu/.ssh/authorized_keys
 
-- name: Turn off the simulation as TASKS are complete
+- name: Remove previously stored ssh authorized_keys
   ansible.builtin.script: /home/ubuntu/Cumulus-Linux-demo/roles/snmp/tasks/script1.sh
   args:
     executable: /bin/bash
