@@ -1046,7 +1046,7 @@ B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:17
 
 Verify that the MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
 
-**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:29:8f:80`.
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:29:ff:1b`.
 
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac
@@ -1055,25 +1055,27 @@ RemoteVtep - Remote Vtep address, Esi - Remote Esi
 
 MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi
 -----------------  ------  -----  ---------  ---------  ---------  ----------  ---
-4a:b0:2d:4f:f8:39  local          0          0          bond1
-4a:b0:2d:29:8f:80  remote         0          0                     10.0.1.34
-4a:b0:2d:d3:83:08  local          0          0          bond1
-4a:b0:2d:e7:32:46  remote         0          0                     10.0.1.34
-48:b0:2d:4f:f8:39  local          0          0          bond1
-48:b0:2d:29:8f:80  remote         0          0                     10.0.1.34
+4a:b0:2d:11:7a:95  local          0          0          bond1
+4a:b0:2d:29:ff:1b  remote         0          0                     10.0.1.34
+4a:b0:2d:46:b3:13  remote         0          0                     10.0.1.34
+4a:b0:2d:a8:e8:66  local          0          0          bond1
+48:b0:2d:11:7a:95  local          0          0          bond1
+48:b0:2d:29:ff:1b  remote         0          0                     10.0.1.34
+48:b0:2d:46:b3:13  remote         0          0                     10.0.1.34
+48:b0:2d:a8:e8:66  local          0          0          bond1
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:29:8f:80
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.3:2
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.3:2
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.3:2
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.3:2
-*> [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.3:2
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.4:4
-*> [2]:[0]:[48]:[4a:b0:2d:29:8f:80] RD 10.10.10.4:4
+cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:29:ff:1b
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
+*> [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
+*> [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
 ```
 
 <!-- AIR:page -->
