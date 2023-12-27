@@ -70,6 +70,7 @@ def replace(filePath, text, subs, flags=0):
 file1 = f"inventories/{evpn_demo_env}/README.md"
 file2 = f"inventories/{evpn_demo_env}/group_vars/all/common.yml"
 file3 = f"inventories/{evpn_demo_env}/README AIR.md"
+DOT_file = "topology.dot"
 
 in1 = f"{CL_Version_old}"
 out1 = f"{CL_Version}"
@@ -84,4 +85,5 @@ replace(file1, in2, out2)
 replace(file2, in1, out1)
 replace(file3, in1, out1)
 replace(file3, in2, out2)
+replace(DOT_file, in1, out1)
 print(file1)
