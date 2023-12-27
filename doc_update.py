@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+""" Python script updating documents with latest version and playbook file for CL banner conf"""
+
+import re
+import os
 
 """
 import os
@@ -48,34 +52,35 @@ print("########################")
 
 """
 
-import re
-import os
-
 evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
+
 #defining the replace method
 def replace(filePath, text, subs, flags=0):
-    
+    """ Function replaces a specific text in a entire document"""
+
    #open the file
-   with open(filePath, "r+") as file:
+    with open(filePath, "r+") as file:
        #read the file contents
-       file_contents = file.read()
-       text_pattern = re.compile(re.escape(text), flags)
-       file_contents = text_pattern.sub(subs, file_contents)
-       file.seek(0)
-       file.truncate()
-       file.write(file_contents)
-       
+        file_contents = file.read()
+        text_pattern = re.compile(re.escape(text), flags)
+        file_contents = text_pattern.sub(subs, file_contents)
+        file.seek(0)
+        file.truncate()
+        file.write(file_contents)
+
 file1 = f"inventories/{evpn_demo_env}/README.md"
 file2 = f"inventories/{evpn_demo_env}/group_vars/all/common.yml"
 file3 = f"inventories/{evpn_demo_env}/README AIR.md"
+
 in1 = f"{CL_Version_old}"
 out1 = f"{CL_Version}"
 CL_Version_old1=CL_Version_old.replace(".","")
 in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
+
 #calling the replace method
 replace(file1, in1, out1)
 replace(file1, in2, out2)
