@@ -53,7 +53,7 @@ import re
 def replace(filePath, text, subs, flags=0):
     
    #open the file
-   with open(file_path, "r+") as file:
+   with open(filePath, "r+") as file:
        #read the file contents
        file_contents = file.read()
        text_pattern = re.compile(re.escape(text), flags)
@@ -62,11 +62,16 @@ def replace(filePath, text, subs, flags=0):
        file.truncate()
        file.write(file_contents)
        
-file_path="inventories/evpn_symmetric/README.md"
-in1="5.6"
-out1="5.7"
-in2="-56"
-out2="-57"
+file1 = "inventories/evpn_symmetric/README.md"
+file2 = "inventories/evpn_symmetric/group_vars/all/common.yml"
+file3 = "inventories/evpn_symmetric/README AIR.md"
+in1 = "5.6"
+out1 = "5.7"
+in2 = "-56"
+out2 = "-57"
 #calling the replace method
-replace(file_path, in1, out1)
-replace(file_path, in2, out2)
+replace(file1, in1, out1)
+replace(file1, in2, out2)
+replace(file2, in1, out1)
+replace(file3, in1, out1)
+replace(file3, in2, out2)
