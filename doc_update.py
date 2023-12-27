@@ -34,9 +34,6 @@ with open(fileToSearch2, 'r') as file:
 #            print(f'Match Found: {line}')
         if textToSearch2 in line:
             print(f'Match Found: {line}')
-     
-    
-    
 
 # Replace the target string
 #filedata = filedata.replace('abcd', 'ram')
