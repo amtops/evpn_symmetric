@@ -19,7 +19,7 @@ fileToSearch2 = 'inventories/evpn_symmetric/README.md'
 fileToSearch3 = 'inventories/evpn_symmetric/group_vars/common.yml'
 fileSAVE = 'inventories/evpn_symmetric/README-test.md'
 
-#tempFile = open(fileToSearch2, 'r+')
+##tempFile = open(fileToSearch2, 'r+')
 
 #for line in fileinput.input(fileToSearch2):
 #    if textToSearch in line:
@@ -38,9 +38,6 @@ with open(fileToSearch2, 'r') as file:
 #            print(f'Match Found: {line}')
         if textToSearch2 in line:
             print(f'Match Found: {line}')
-     
-    
-    
 
 # Replace the target string
 #filedata = filedata.replace('abcd', 'ram')
