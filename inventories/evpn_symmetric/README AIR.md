@@ -1653,15 +1653,15 @@ In case you want to make configueration changes or re-apply all/partial original
 ```bash
 ubuntu@oob-mgmt-server:~$ cd Cumulus-Linux-demo/
 ```
-3. Make sure you are on the `evpn_demo_nvue_5.7` branch:
+3. Make sure you are on the `evpn_demo_nvue_5.x` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git status | grep evpn_demo_nvue_5.7
-On branch evpn_demo_nvue_5.7
-Your branch is up to date with 'origin/evpn_demo_nvue_5.7'.
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git status | grep evpn_demo_nvue_5.x
+On branch evpn_demo_nvue_5.x
+Your branch is up to date with 'origin/evpn_demo_nvue_5.x'.
 ```
-*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.7` branch*
+*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.x` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.7
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.x
 ```
 4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
