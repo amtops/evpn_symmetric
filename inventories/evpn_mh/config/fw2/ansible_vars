@@ -128,7 +128,7 @@ pim:
     address_family:
     -   name: ipv4-unicast
     ecmp: true
-    keep_alive: 3600
+    keepalive: 3600
     rp_mcast_range: 224.1.1.0/24
     rpaddr: 10.10.100.100/32
     source: ''
