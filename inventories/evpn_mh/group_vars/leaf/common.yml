@@ -136,7 +136,7 @@ bgp:
             - "advertise ipv4 unicast"
 pim:
   address_family:
-    - name: ipv4-unicast
+    - name: ipv4
   source: "{{ bgp.router_id|default() }}"
   ecmp: true
   keepalive: 3600

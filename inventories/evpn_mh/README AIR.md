@@ -519,7 +519,7 @@ cumulus@leaf01:mgmt:~$ nv config show
         router:
           pim:
             address-family:
-              ipv4-unicast:
+              ipv4:
                 use-source: 10.10.10.1
         type: loopback
       lo,swp51-54,vlan10,20,30:
@@ -718,7 +718,7 @@ cumulus@leaf01:mgmt:~$ nv config show
             router-id: 10.10.10.1
           pim:
             address-family:
-              ipv4-unicast:
+              ipv4:
                 rp:
                   10.10.100.100:
                     group-range:
@@ -883,7 +883,7 @@ nv set vrf default router bgp peer-group underlay bfd min-rx-interval 300
 nv set vrf default router bgp peer-group underlay bfd min-tx-interval 300
 nv set vrf default router bgp peer-group underlay remote-as external
 nv set vrf default router bgp router-id 10.10.10.1
-nv set vrf default router pim address-family ipv4-unicast rp 10.10.100.100 group-range 224.1.1.0/24
+nv set vrf default router pim address-family ipv4 rp 10.10.100.100 group-range 224.1.1.0/24
 nv set vrf default router pim ecmp enable on
 nv set vrf default router pim enable on
 nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast

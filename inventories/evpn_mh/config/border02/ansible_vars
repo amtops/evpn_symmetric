@@ -240,7 +240,7 @@ ntp:
     timezone: Etc/UTC
 pim:
     address_family:
-    -   name: ipv4-unicast
+    -   name: ipv4
     ecmp: true
     keepalive: 3600
     rp_mcast_range: 224.1.1.0/24
