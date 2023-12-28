@@ -768,7 +768,7 @@ cumulus@leaf01:mgmt:~$ nv config show
       pim:
         enable: on
         timers:
-          keep-alive: 3600
+          keepalive: 3600
       vrr:
         enable: on
     service:
@@ -1001,7 +1001,7 @@ nv set nve vxlan source address 10.10.10.1
 nv set router bgp enable on
 nv set router bgp graceful-restart mode helper-only
 nv set router pim enable on
-nv set router pim timers keep-alive 3600
+nv set router pim timers keepalive 3600
 nv set router vrr enable on
 nv set service dns mgmt server 1.1.1.1
 nv set service dns mgmt server 8.8.8.8
