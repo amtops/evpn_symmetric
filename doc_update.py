@@ -81,6 +81,7 @@ in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
+cd cumulus_ansible_modules
 git ls-remote --exit-code --heads origin evpn_demo_nvue_$VERSION >/dev/null 2>&1
 EXIT_CODE=$?
 
