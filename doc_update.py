@@ -82,17 +82,17 @@ CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
 
-git ls-remote --exit-code --heads origin evpn_demo_nvue_CL_Version >/dev/null 2>&1
+env -i git ls-remote --exit-code --heads origin evpn_demo_nvue_CL_Version >/dev/null 2>&1
 EXIT_CODE=$?
 
 if [[ $EXIT_CODE == '0' ]]; then
   echo "Git branch 'evpn_demo_nvue_CL_Version' exists in the remote repository"
-  git checkout 'evpn_demo_nvue_CL_Version'
+  env -i git checkout 'evpn_demo_nvue_CL_Version'
 elif [[ $EXIT_CODE == '2' ]]; then
   echo "Git branch 'evpn_demo_nvue_CL_Version' does not exist in the remote repository"
-  git checkout -b 'evpn_demo_nvue_CL_Version' 'evpn_demo_nvue_$CL_Version_old'
-  git config --global user.name $Git_user
-  git config --global user.email $Git_user@gmail.com
+  env -i git checkout -b 'evpn_demo_nvue_CL_Version' 'evpn_demo_nvue_$CL_Version_old'
+  env -i git config --global user.name $Git_user
+  env -i git config --global user.email $Git_user@gmail.com
   #calling the replace method
   replace(file1, in1, out1)
   replace(file1, in2, out2)
@@ -102,9 +102,9 @@ elif [[ $EXIT_CODE == '2' ]]; then
   replace(DOT_file, in1, out1)
   replace(DOT_file_ext, in1, out1)
   print(file1)
-  git add .
-  git commit -m "updated docs to CL_Version" # --allow-empty
-  git push -o ci.skip -u origin 'evpn_demo_nvue_CL_Version'
+  env -i git add .
+  env -i git commit -m "updated docs to CL_Version" # --allow-empty
+  env -i git push -o ci.skip -u origin 'evpn_demo_nvue_CL_Version'
 fi
 
 
