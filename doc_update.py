@@ -53,7 +53,7 @@ evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
 Git_user = os.getenv('GIT_USER')
-GIT = 'git --git-dir='$PWD'/.git'
+GIT = "git --git-dir=$PWD/.git"
 export GIT_DIR=/builds/berkink/cumulus_ansible_modules/.git
 export GIT_WORK_TREE=/builds/berkink/
 
