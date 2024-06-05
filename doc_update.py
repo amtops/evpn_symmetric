@@ -82,14 +82,15 @@ CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
 cd cumulus_ansible_modules
-git ls-remote --exit-code --heads origin evpn_demo_nvue_$VERSION >/dev/null 2>&1
+git ls-remote --exit-code --heads origin evpn_demo_nvue_CL_Version >/dev/null 2>&1
 EXIT_CODE=$?
 
 if [[ $EXIT_CODE == '0' ]]; then
-  echo "Git branch 'evpn_demo_nvue_$VERSION' exists in the remote repository"
+  echo "Git branch 'evpn_demo_nvue_CL_Version' exists in the remote repository"
+  git checkout 'evpn_demo_nvue_CL_Version'
 elif [[ $EXIT_CODE == '2' ]]; then
-  echo "Git branch 'evpn_demo_nvue_$VERSION' does not exist in the remote repository"
-  git checkout -b 'evpn_demo_nvue_$VERSION' 'evpn_demo_nvue_$CL_Version_old'
+  echo "Git branch 'evpn_demo_nvue_CL_Version' does not exist in the remote repository"
+  git checkout -b 'evpn_demo_nvue_CL_Version' 'evpn_demo_nvue_$CL_Version_old'
   git config --global user.name $Git_user
   git config --global user.email $Git_user@gmail.com
   #calling the replace method
@@ -102,8 +103,8 @@ elif [[ $EXIT_CODE == '2' ]]; then
   replace(DOT_file_ext, in1, out1)
   print(file1)
   git add .
-  git commit -m "updated docs to $VERSION" # --allow-empty
-  git push -o ci.skip -u origin 'evpn_demo_nvue_$VERSION'
+  git commit -m "updated docs to CL_Version" # --allow-empty
+  git push -o ci.skip -u origin 'evpn_demo_nvue_CL_Version'
 fi
 
 
