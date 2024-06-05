@@ -86,7 +86,7 @@ CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
 
-git ls-remote --exit-code --heads origin evpn_demo_nvue_$CL_Version >/dev/null 2>&1
+"git ls-remote --exit-code --heads origin evpn_demo_nvue_$CL_Version >/dev/null 2>&1"
 EXIT_CODE=$?
 
 if [[ $EXIT_CODE == '0' ]]; then
