@@ -52,6 +52,7 @@ print("########################")
 evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
+Git_user = os.getenv('GIT_USER')
 
 #defining the replace method
 def replace(filePath, text, subs, flags=0):
@@ -80,12 +81,28 @@ in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
-#calling the replace method
-replace(file1, in1, out1)
-replace(file1, in2, out2)
-replace(file2, in1, out1)
-replace(file3, in1, out1)
-replace(file3, in2, out2)
-replace(DOT_file, in1, out1)
-replace(DOT_file_ext, in1, out1)
-print(file1)
+git ls-remote --exit-code --heads origin evpn_demo_nvue_$VERSION >/dev/null 2>&1
+EXIT_CODE=$?
+
+if [[ $EXIT_CODE == '0' ]]; then
+  echo "Git branch 'evpn_demo_nvue_$VERSION' exists in the remote repository"
+elif [[ $EXIT_CODE == '2' ]]; then
+  echo "Git branch 'evpn_demo_nvue_$VERSION' does not exist in the remote repository"
+  git checkout -b 'evpn_demo_nvue_$VERSION' 'evpn_demo_nvue_$CL_Version_old'
+  git config --global user.name $Git_user
+  git config --global user.email $Git_user@gmail.com
+  #calling the replace method
+  replace(file1, in1, out1)
+  replace(file1, in2, out2)
+  replace(file2, in1, out1)
+  replace(file3, in1, out1)
+  replace(file3, in2, out2)
+  replace(DOT_file, in1, out1)
+  replace(DOT_file_ext, in1, out1)
+  print(file1)
+  git add .
+  git commit -m "updated docs to $VERSION" # --allow-empty
+  git push -o ci.skip -u origin 'evpn_demo_nvue_$VERSION'
+fi
+
+
