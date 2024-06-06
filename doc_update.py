@@ -116,8 +116,8 @@ def main():
             replace(file2, in1, out1)
 #            replace(file3, in1, out1)
 #            replace(file3, in2, out2)
-            replace(DOT_file, in1, out1)
-            replace(DOT_file_ext, in1, out1)
+#            replace(DOT_file, in1, out1)
+#            replace(DOT_file_ext, in1, out1)
             print(file1)
             # write to file in working directory
     #       repo.index.add(["test.txt"])
