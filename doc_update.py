@@ -78,7 +78,7 @@ Git_token = os.getenv('GIT_TOKEN')
 repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
 local_repo = "/builds/berkink/docs"
 branch_name = f"evpn_demo_nvue_{CL_Version}"
-Commit_comment = f"added evpn_demo_nvue_{branch_name} branch"
+Commit_comment = f"added {branch_name} branch"
 
 file1 = f"{local_repo}/inventories/{evpn_demo_env}/README.md"
 file2 = f"{local_repo}/inventories/{evpn_demo_env}/group_vars/all/common.yml"
@@ -122,8 +122,8 @@ def main():
 #            replace(DOT_file_ext, in1, out1)
             print(file1)
             # write to file in working directory
-    #       repo.index.add(["test.txt"])
-            repo.git.add(all=True)
+            repo.index.add([file1])
+    #        repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
             repo.git.commit(m=Commit_comment)
             repo.git.push('--set-upstream', 'origin', repo, '-o ci.skip')
