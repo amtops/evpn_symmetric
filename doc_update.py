@@ -76,7 +76,7 @@ GIT_WORK_TREE = '/builds/berkink/'
 Git_user = os.getenv('GIT_USER')
 Git_token = os.getenv('GIT_TOKEN')
 repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
-local_repo = "/builds/berkink/cumulus_ansible_modules"
+local_repo = "/builds/berkink/docs"
 branch_name = f"evpn_demo_nvue_{CL_Version}"
 Commit_comment = f"added evpn_demo_nvue_{branch_name} branch"
 
@@ -128,7 +128,7 @@ def main():
 
 
 if __name__ == '__main__':
-     main()
+    main()
 
 
 #  git checkout -b 'evpn_demo_nvue_$CL_Version' 'evpn_demo_nvue_$CL_Version_old'
