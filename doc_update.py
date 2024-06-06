@@ -66,6 +66,20 @@ def replace(filePath, text, subs, flags=0):
         file.truncate()
         file.write(file_contents)
 
+evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
+CL_Version = os.getenv('VERSION')
+CL_Version_old = os.getenv('VERSION_old')
+Git_user = os.getenv('GIT_USER')
+GIT = "git --git-dir=$PWD/.git"
+GIT_DIR = '/builds/berkink/cumulus_ansible_modules/.git'
+GIT_WORK_TREE = '/builds/berkink/'
+Git_user = os.getenv('GIT_USER')
+Git_token = os.getenv('GIT_TOKEN')
+repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
+local_repo = "/builds/berkink/cumulus_ansible_modules"
+branch_name = f"evpn_demo_nvue_{CL_Version}"
+Commit_comment = f"added evpn_demo_nvue_{branch_name} branch"
+
 file1 = f"{local_repo}/inventories/{evpn_demo_env}/README.md"
 file2 = f"{local_repo}/inventories/{evpn_demo_env}/group_vars/all/common.yml"
 file3 = f"{local_repo}/inventories/{evpn_demo_env}/README AIR.md"
@@ -79,20 +93,8 @@ in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
-evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
-CL_Version = os.getenv('VERSION')
-CL_Version_old = os.getenv('VERSION_old')
-Git_user = os.getenv('GIT_USER')
-GIT = "git --git-dir=$PWD/.git"
-GIT_DIR = '/builds/berkink/cumulus_ansible_modules/.git'
-GIT_WORK_TREE = '/builds/berkink/'
-Git_user = os.getenv('GIT_USER')
-Git_token = os.getenv('GIT_TOKEN')
 
-repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
-local_repo = "/builds/berkink/cumulus_ansible_modules"
-branch_name = f"evpn_demo_nvue_{CL_Version}"
-Commit_comment = f"added evpn_demo_nvue_{branch_name} branch"
+
 
 #git clone https://$GIT_USER:$GIT_TOKEN@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git
 #cd cumulus_ansible_modules
