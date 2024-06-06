@@ -70,7 +70,6 @@ def replace(filePath, text, subs, flags=0):
 evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
-Git_user = os.getenv('GIT_USER')
 GIT = "git --git-dir=$PWD/.git"
 GIT_DIR = '/builds/berkink/cumulus_ansible_modules/.git'
 GIT_WORK_TREE = '/builds/berkink/'
@@ -105,6 +104,7 @@ def main():
     
     repo = git.Repo.clone_from(repo_clone_url, local_repo)
     repo = git.Repo(local_repo)
+    print(Git_token)
 
     with repo.config_writer() as git_config:
         git_config.set_value('user', 'email', 'berkinkartal@gmail.com')
@@ -135,6 +135,7 @@ def main():
     #        commit = repo.index.commit(Commit_comment)
     #        repo.git.commit('-m', '"update_docs"')
     #        repo.git.push()
+            print(Git_token)
             repo.git.push('-o ci.skip', '--set-upstream', 'origin', branch_name)
 
 
