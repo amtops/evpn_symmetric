@@ -123,7 +123,7 @@ def main():
             print(file1)
             # write to file in working directory
     #        repo.index.add([file1])
-            repo.git.add(file1)
+            repo.git.add([file1])
     #        repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
             repo.git.commit('-m', '"update_docs"')
