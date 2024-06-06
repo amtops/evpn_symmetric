@@ -122,10 +122,11 @@ def main():
 #            replace(DOT_file_ext, in1, out1)
             print(file1)
             # write to file in working directory
-            repo.index.add([file1])
+    #        repo.index.add([file1])
+            repo.git.add(file1)
     #        repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
-            repo.git.commit('-m', 'update docs', author='berkinkartal@gmail.com')
+            repo.git.commit('-m', 'update_docs', author='berkinkartal@gmail.com')
             repo.git.push('--set-upstream', 'origin', repo, '-o ci.skip')
 
 
