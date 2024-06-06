@@ -124,7 +124,7 @@ def main():
             repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
             repo.git.commit(m=Commit_comment)
-            repo.git.push('--set-upstream', 'origin', repo)
+            repo.git.push('--set-upstream', 'origin', repo, '-o ci.skip')
 
 
 if __name__ == '__main__':
