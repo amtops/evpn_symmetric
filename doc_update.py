@@ -105,8 +105,10 @@ def main():
     
     repo = git.Repo.clone_from(repo_clone_url, local_repo)
     repo = Repo(local_repo)
-    repo.config_writer().set_value("user", "name", "berkinkartal").release()
-    repo.config_writer().set_value("user", "email", "berkinkartal@gmail.com").release()
+    with repo.config_writer() as git_config:
+        git_config.set_value('user', 'email', 'berkinkartal@gmail.com')
+        git_config.set_value('user', 'name', 'berkinkartal')
+
     for ref in repo.references:
         if branch_name == ref.name:
             print(f"Git branch 'evpn_demo_nvue_{CL_Version}' exists in the remote repository")
@@ -125,7 +127,9 @@ def main():
             print(file1)
             # write to file in working directory
     #        repo.index.add([file1])
-            repo.git.add([file1])
+    #        repo.git.add([file1])
+            repo.index.add([file1])
+            repo.index.commit('Initial commit.')
     #        repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
             repo.git.commit('-m', '"update_docs"')
