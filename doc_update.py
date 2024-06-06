@@ -126,7 +126,7 @@ def main():
             repo.git.add(file1)
     #        repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
-            repo.git.commit('-m', 'update_docs')
+            repo.git.commit('-m', '"update_docs"')
             repo.git.push()
     #        repo.git.push('--set-upstream', 'origin', repo, '-o ci.skip')
 
