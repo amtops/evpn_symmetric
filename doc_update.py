@@ -135,7 +135,7 @@ def main():
     #        commit = repo.index.commit(Commit_comment)
     #        repo.git.commit('-m', '"update_docs"')
     #        repo.git.push()
-            repo.git.push('--set-upstream', 'origin', repo, '-o ci.skip')
+            repo.git.push('-o ci.skip', '--set-upstream', 'origin', branch_name)
 
 
 if __name__ == '__main__':
