@@ -128,7 +128,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main(sys.argv, len(sys.argv))
+     main()
 
 
 #  git checkout -b 'evpn_demo_nvue_$CL_Version' 'evpn_demo_nvue_$CL_Version_old'
