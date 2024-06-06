@@ -104,7 +104,8 @@ out2 = f"-{CL_Version1}"
 def main():
     
     repo = git.Repo.clone_from(repo_clone_url, local_repo)
-    repo = Repo(local_repo)
+    repo = git.Repo(local_repo)
+
     with repo.config_writer() as git_config:
         git_config.set_value('user', 'email', 'berkinkartal@gmail.com')
         git_config.set_value('user', 'name', 'berkinkartal')
@@ -132,7 +133,7 @@ def main():
             repo.index.commit('Initial commit.')
     #        repo.git.add(all=True)
     #        commit = repo.index.commit(Commit_comment)
-            repo.git.commit('-m', '"update_docs"')
+    #        repo.git.commit('-m', '"update_docs"')
             repo.git.push()
     #        repo.git.push('--set-upstream', 'origin', repo, '-o ci.skip')
 
