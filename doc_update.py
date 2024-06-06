@@ -103,6 +103,8 @@ out2 = f"-{CL_Version1}"
 def main():
 
     repo = git.Repo.clone_from(repo_clone_url, local_repo)
+    repo.config_writer().set_value("user", "name", "berkinkartal").release()
+    repo.config_writer().set_value("user", "email", "berkinkartal@gmail.com").release()
     for ref in repo.references:
         if branch_name == ref.name:
             print(f"Git branch 'evpn_demo_nvue_{CL_Version}' exists in the remote repository")
