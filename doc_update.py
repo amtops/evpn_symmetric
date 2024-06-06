@@ -102,8 +102,9 @@ out2 = f"-{CL_Version1}"
 #git checkout evpn_demo_nvue_5.x
 
 def main():
-    repo = Repo(local_repo)
+    
     repo = git.Repo.clone_from(repo_clone_url, local_repo)
+    repo = Repo(local_repo)
     repo.config_writer().set_value("user", "name", "berkinkartal").release()
     repo.config_writer().set_value("user", "email", "berkinkartal@gmail.com").release()
     for ref in repo.references:
