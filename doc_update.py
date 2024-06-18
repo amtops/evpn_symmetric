@@ -75,9 +75,10 @@ Git_token = os.getenv('GIT_TOKEN')
 repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
 local_repo = "/builds/berkink/docs"
 branch_name = f"evpn_demo_nvue_{CL_Version}"
+branch_name_old = f"evpn_demo_nvue_{CL_Version_old}"
 Commit_comment = f"added {branch_name} branch"
 
-file1 = f"{local_repo}/inventories/{evpn_demo_env}/README.md"
+file1 = f"\[\'{local_repo}/inventories/{evpn_demo_env}/README.md\'\]"
 file2 = f"{local_repo}/inventories/{evpn_demo_env}/group_vars/all/common.yml"
 file3 = f"{local_repo}/inventories/{evpn_demo_env}/README_AIR.md"
 DOT_file = f"{local_repo}/topology.dot"
@@ -90,6 +91,7 @@ in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
+import subprocess
 
 
 
@@ -99,41 +101,45 @@ out2 = f"-{CL_Version1}"
 
 def main():
     
-    repo = git.Repo.clone_from(repo_clone_url, local_repo)
-    repo = git.Repo(local_repo)
+#    repo = git.Repo.clone_from(repo_clone_url, local_repo)
+#    repo = git.Repo(local_repo)
     print(Git_token)
+    subprocess.run(["git", "clone", repo_clone_url, local_repo])
+    subprocess.run(["ls", local_repo])
 
-    with repo.config_writer() as git_config:
-        git_config.set_value('user', 'email', 'berkinkartal@gmail.com')
-        git_config.set_value('user', 'name', 'berkinkartal')
+#    with repo.config_writer() as git_config:
+#        git_config.set_value('user', 'email', 'berkinkartal@gmail.com')
+#        git_config.set_value('user', 'name', 'berkinkartal')
 
-    for ref in repo.references:
-        if branch_name == ref.name:
-            print(f"Git branch 'evpn_demo_nvue_{CL_Version}' exists in the remote repository")
-            repo.git.checkout(branch_name)
-        else:
-            print(f"Git branch 'evpn_demo_nvue_{CL_Version}' does NOT exist in the remote repository")
-            repo.git.checkout('-b', branch_name)
-            #calling the replace method
-            replace(file1, in1, out1)
-            replace(file1, in2, out2)
-            replace(file2, in1, out1)
-#            replace(file3, in1, out1)
-#            replace(file3, in2, out2)
-#            replace(DOT_file, in1, out1)
-#            replace(DOT_file_ext, in1, out1)
-            print(file1)
-            # write to file in working directory
-    #        repo.index.add([file1])
-    #        repo.git.add([file1])
-            repo.index.add([file1])
-            repo.index.commit('Initial commit.')
-    #        repo.git.add(all=True)
-    #        commit = repo.index.commit(Commit_comment)
-    #        repo.git.commit('-m', '"update_docs"')
-    #        repo.git.push()
-            print(Git_token)
-            repo.git.push('-o ci.skip', '--set-upstream', 'origin', branch_name)
+#    for ref in repo.references:
+#        if branch_name == ref.name:
+#            print(f"Git branch 'evpn_demo_nvue_{CL_Version}' exists in the remote repository")
+#            repo.git.checkout(branch_name)
+#        else:
+#            print(f"Git branch 'evpn_demo_nvue_{CL_Version}' does NOT exist in the remote repository")
+#            repo.git.branch(branch_name)
+#            repo.git.checkout(branch_name, branch_name_old)
+#            #calling the replace method
+#            replace(file1, in1, out1)
+#            replace(file1, in2, out2)
+#            replace(file2, in1, out1)
+##            replace(file3, in1, out1)
+##            replace(file3, in2, out2)
+##            replace(DOT_file, in1, out1)
+##            replace(DOT_file_ext, in1, out1)
+#            print(file1)
+#            # write to file in working directory
+#    #        repo.index.add([file1])
+#    #        repo.git.add([file1])
+
+#            repo.index.add(file1)
+#            repo.index.commit('Initial commit.')
+#    #        repo.git.add(all=True)
+#    #        commit = repo.index.commit(Commit_comment)
+#    #        repo.git.commit('-m', '"update_docs"')
+#    #        repo.git.push()
+#            print(Git_token)
+#            repo.git.push('-o ci.skip', '--set-upstream', 'origin', branch_name)
 
 
 if __name__ == '__main__':
