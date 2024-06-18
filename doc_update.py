@@ -107,6 +107,19 @@ def main():
     subprocess.run(["git", "clone", repo_clone_url, local_repo])
     subprocess.run(["ls", local_repo])
 
+    m_env = os.environ
+    BRANCH='branch_name'
+    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", BRANCH, "">/dev/null", "2>&1"]), stdout=subprocess.PIPE, text=True, shell=True)
+    set_env_var = subprocess.Popen(["EXIT_CODE", "="], stdin=ls_process.stdout, stdout=subprocess.PIPE, text=True)                                 
+    output, error = grep_process.communicate()
+
+    print(output)
+    print(error)                                 
+                                     
+#    m_env['a'] = "test"
+#    _c = 'if [ "$a" = "test" ]; then echo $a; fi'
+#    print(subprocess.Popen(_c, shell=True, stdout=subprocess.PIPE).stdout.read().decode('utf-8'))
+
 #    with repo.config_writer() as git_config:
 #        git_config.set_value('user', 'email', 'berkinkartal@gmail.com')
 #        git_config.set_value('user', 'name', 'berkinkartal')
