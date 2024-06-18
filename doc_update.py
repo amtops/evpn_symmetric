@@ -110,12 +110,14 @@ def main():
 
     m_env = os.environ
     BRANCH = branch_name
-    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
-    set_env_var = subprocess.Popen([m_env['EXIT_CODE'], "="], stdin=check_branch.stdout, stdout=subprocess.PIPE, text=True)                                 
-    output, error = set_env_var.communicate()
+#    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
+    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
+    print(subprocess.Popen(_check_branch, cwd=local_repo, shell=True, stdout=subprocess.PIPE).stdout.read().decode('utf-8'))
+ #   set_env_var = subprocess.Popen([m_env['EXIT_CODE'], "="], stdin=check_branch.stdout, stdout=subprocess.PIPE, text=True)                                 
+ #   output, error = set_env_var.communicate()
 
-    print(output)
-    print(error)                                 
+  #  print(output)
+  #  print(error)                                 
                                      
 #    m_env['a'] = "test"
 #    _c = 'if [ "$a" = "test" ]; then echo $a; fi'
