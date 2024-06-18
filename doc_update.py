@@ -91,7 +91,7 @@ in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
-import subprocess
+import os,subprocess
 
 
 
@@ -108,9 +108,9 @@ def main():
     subprocess.run(["ls", local_repo])
 
     m_env = os.environ
-    BRANCH='branch_name'
-    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", BRANCH, "\>\/dev\/null", "2\>\&1"]), stdout=subprocess.PIPE, text=True, shell=True)
-    set_env_var = subprocess.Popen(["EXIT_CODE", "="], stdin=ls_process.stdout, stdout=subprocess.PIPE, text=True)                                 
+    BRANCH = branch_name
+    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", BRANCH, ">/dev/null", "2>&1"]), stdout=subprocess.PIPE, text=True, shell=True)
+    set_env_var = subprocess.Popen([m_env['EXIT_CODE'], "="], stdin=ls_process.stdout, stdout=subprocess.PIPE, text=True)                                 
     output, error = grep_process.communicate()
 
     print(output)
