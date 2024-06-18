@@ -110,7 +110,7 @@ def main():
 
     m_env = os.environ
     BRANCH = branch_name
-    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
+    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
     set_env_var = subprocess.Popen([m_env['EXIT_CODE'], "="], stdin=check_branch.stdout, stdout=subprocess.PIPE, text=True)                                 
     output, error = set_env_var.communicate()
 
