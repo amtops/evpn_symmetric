@@ -21,7 +21,6 @@ fileToSearch1 = 'inventories/evpn_symmetric/README AIR.md'
 fileToSearch2 = 'inventories/evpn_symmetric/README.md'
 fileToSearch3 = 'inventories/evpn_symmetric/group_vars/common.yml'
 fileSAVE = 'inventories/evpn_symmetric/README-test.md'
-
 ##tempFile = open(fileToSearch2, 'r+')
 
 #for line in fileinput.input(fileToSearch2):
