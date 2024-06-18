@@ -113,7 +113,7 @@ def main():
 #    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
 #    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
 #    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
-    if subprocess.call(["git", "ls-remote", "--heads", "origin", "evpn_demo_nvue_5.9"]):
+    if subprocess.call(["git", "ls-remote", "--heads", "origin", "evpn_demo_nvue_5.x"]):
         print("OK")
     else:
         print("Not OK")
