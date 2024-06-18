@@ -106,11 +106,11 @@ def main():
     print(Git_token)
     subprocess.run(["git", "clone", repo_clone_url, local_repo])
     subprocess.run(["ls", local_repo])
-    subprocess.run(["cd", local_repo])
+
 
     m_env = os.environ
     BRANCH = branch_name
-    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1"]), stdout=subprocess.PIPE, text=True, shell=True)
+    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1"]), cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
     set_env_var = subprocess.Popen([m_env['EXIT_CODE'], "="], stdin=ls_process.stdout, stdout=subprocess.PIPE, text=True)                                 
     output, error = grep_process.communicate()
 
