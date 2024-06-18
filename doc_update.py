@@ -111,13 +111,17 @@ def main():
     m_env = os.environ
     BRANCH = branch_name
 #    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
-    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
-    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
+#    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
+#    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
+    if subprocess.call(["git", "ls-remote", "--heads", "origin", "evpn_demo_nvue_5.9"]):
+        print("OK")
+    else:
+        print("Not OK")
 #    set_env_var = subprocess.Popen('EXIT_CODE = ', stdin=check_branch.stdout, stdout=subprocess.PIPE, text=True)                                 
-    output, error = check_branch.communicate()
+#    output, error = check_branch.communicate()
 
-    print(output)
-    print(error)                                 
+#    print(output)
+#    print(error)                                 
                                      
 #    m_env['a'] = "test"
 #    _c = 'if [ "$a" = "test" ]; then echo $a; fi'
