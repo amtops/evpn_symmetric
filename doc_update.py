@@ -106,6 +106,7 @@ def main():
     print(Git_token)
     subprocess.run(["git", "clone", repo_clone_url, local_repo])
     subprocess.run(["ls", local_repo])
+    subprocess.run(["cd", local_repo])
 
     m_env = os.environ
     BRANCH = branch_name
