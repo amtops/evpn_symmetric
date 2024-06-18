@@ -109,7 +109,7 @@ def main():
 
     m_env = os.environ
     BRANCH='branch_name'
-    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", BRANCH, "">/dev/null", "2>&1"]), stdout=subprocess.PIPE, text=True, shell=True)
+    check_branch = subprocess.Popen(subprocess.run(["git", "ls-remote", "--exit-code", "--heads", "origin", BRANCH, "\>\/dev\/null", "2\>\&1"]), stdout=subprocess.PIPE, text=True, shell=True)
     set_env_var = subprocess.Popen(["EXIT_CODE", "="], stdin=ls_process.stdout, stdout=subprocess.PIPE, text=True)                                 
     output, error = grep_process.communicate()
 
