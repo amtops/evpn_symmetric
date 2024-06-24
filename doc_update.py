@@ -68,12 +68,12 @@ evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
 GIT = "git --git-dir=$PWD/.git"
-GIT_DIR = '/builds/berkink/cumulus_ansible_modules/.git'
-GIT_WORK_TREE = '/builds/berkink/'
+GIT_DIR = '~/cumulus_ansible_modules/.git'
+GIT_WORK_TREE = '~/'
 Git_user = os.getenv('GIT_USER')
 Git_token = os.getenv('GIT_TOKEN')
 repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
-local_repo = "/builds/berkink/docs"
+local_repo = "~/docs"
 branch_name = f"evpn_demo_nvue_{CL_Version}"
 branch_name_old = f"evpn_demo_nvue_{CL_Version_old}"
 Commit_comment = f"added {branch_name} branch"
