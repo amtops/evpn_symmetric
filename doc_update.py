@@ -137,11 +137,11 @@ def main():
     else:
         print(f"NOK, {branch_name} does not exist. Creating new branch...")
         subprocess.Popen(["git", "clone", f"{My_repo}", f"{local_repo}"], text=True, shell=True)
-        subprocess.Popen(["git", "checkout -b ", f"{branch_name}", f"{BRANCH}"], cwd=os.path.dirname(local_repo), text=True, shell=True)
+#        subprocess.Popen(["git", "checkout -b ", f"{branch_name}", f"{BRANCH}"], cwd=os.path.dirname(local_repo), text=True, shell=True)
         
-        subprocess.Popen(["git", "add", "."], text=True, shell=True)
-        subprocess.Popen(["git", "commit", "-m", f"create new branch {branch_name}"], text=True, shell=True)
-        subprocess.Popen(["git", "push","-o ci.skip", "--set-upstream", "origin", f"{branch_name}"], text=True, shell=True)
+#        subprocess.Popen(["git", "add", "."], text=True, shell=True)
+#        subprocess.Popen(["git", "commit", "-m", f"create new branch {branch_name}"], text=True, shell=True)
+#        subprocess.Popen(["git", "push","-o ci.skip", "--set-upstream", "origin", f"{branch_name}"], text=True, shell=True)
 
 
 #    print(error)  
