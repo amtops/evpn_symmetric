@@ -6,6 +6,7 @@ import sys
 import os
 import git
 from git import Repo
+import os,subprocess
 
 """
 import os
@@ -91,7 +92,7 @@ in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
 out2 = f"-{CL_Version1}"
 
-import os,subprocess
+
 
 
 
@@ -100,28 +101,36 @@ import os,subprocess
 #git checkout evpn_demo_nvue_5.x
 
 def main():
-    
+  
 #    repo = git.Repo.clone_from(repo_clone_url, local_repo)
 #    repo = git.Repo(local_repo)
     print(Git_token)
-    subprocess.run(["git", "clone", repo_clone_url, local_repo])
-    subprocess.run(["ls", local_repo])
+    #calling the replace method
+    replace(file1, in1, out1)
+    replace(file1, in2, out2)
+    replace(file2, in1, out1)
+    replace(file3, in1, out1)
+    replace(file3, in2, out2)
+    replace(DOT_file, in1, out1)
+    replace(DOT_file_ext, in1, out1)
+    print(file1)
+#    subprocess.run(["git", "clone", repo_clone_url, local_repo])
+#    subprocess.run(["ls", local_repo])
 
 
-    m_env = os.environ
-    BRANCH = "master"
-    My_repo = "https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
+#    m_env = os.environ
+#    BRANCH = "master"
+#    My_repo = "https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
 #    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
 #    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
 #    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
 #    if subprocess.call(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", ">/dev/null 2>&1"], text=True, stdout=subprocess.PIPE):
-    abc_test = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", ">/dev/null 2>&1", stdout=subprocess.PIPE, text=True, shell=True)
-    if abc_test:
-        print("OK")
-    else:
-        print("Not OK")
-        subprocess.Popen("echo $1",stdin=abc_test.stdout, text=True, shell=True)
-        subprocess.Popen("echo $?",stdin=abc_test.stdout, text=True, shell=True)
+#    abc_test = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", ">/dev/null 2>&1", stdout=subprocess.PIPE, text=True)
+#    if abc_test:
+#        print("OK")
+#    else:
+#        print("Not OK")
+#        subprocess.Popen("echo $?", stdin=abc_test.stdout, text=True)
 #    set_env_var = subprocess.Popen('EXIT_CODE = ', stdin=check_branch.stdout, stdout=subprocess.PIPE, text=True)                                 
 #    output, error = check_branch.communicate()
 
@@ -148,10 +157,10 @@ def main():
 #            replace(file1, in1, out1)
 #            replace(file1, in2, out2)
 #            replace(file2, in1, out1)
-##            replace(file3, in1, out1)
-##            replace(file3, in2, out2)
-##            replace(DOT_file, in1, out1)
-##            replace(DOT_file_ext, in1, out1)
+#            replace(file3, in1, out1)
+#            replace(file3, in2, out2)
+#            replace(DOT_file, in1, out1)
+#            replace(DOT_file_ext, in1, out1)
 #            print(file1)
 #            # write to file in working directory
 #    #        repo.index.add([file1])
