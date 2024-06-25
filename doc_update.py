@@ -118,6 +118,8 @@ def main():
         print("OK")
     else:
         print("Not OK")
+        echo $1
+        echo $?
 #    set_env_var = subprocess.Popen('EXIT_CODE = ', stdin=check_branch.stdout, stdout=subprocess.PIPE, text=True)                                 
 #    output, error = check_branch.communicate()
 
