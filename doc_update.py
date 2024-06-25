@@ -126,6 +126,7 @@ def main():
 #    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
 #    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
 #    if subprocess.call(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", ">/dev/null 2>&1"], text=True, stdout=subprocess.PIPE):
+    subprocess.Popen(["/usr/bin/git", "clone", f"{My_repo}", f"{local_repo}"], text=True, stdout=subprocess.PIPE)
     abc_test = subprocess.Popen(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{branch_name}"], stdout=subprocess.PIPE, text=True)
 #    result1 = subprocess.Popen(["echo $?"], stdin=abc_test.stdout, text=True)
     output, error = abc_test.communicate()
@@ -136,7 +137,6 @@ def main():
         print(f"OK, {branch_name} exists. Nothing to do...")
     else:
         print(f"NOK, {branch_name} does not exist. Creating new branch...")
-        subprocess.Popen(["/usr/bin/git", "clone", f"{My_repo}", f"{local_repo}"], text=True, stdout=subprocess.PIPE)
         subprocess.run(["/usr/bin/git", "checkout", "-b", f"{branch_name}", f"{BRANCH}"], cwd=local_repo, text=True)
         
 #        subprocess.Popen(["git", "add", "."], text=True, shell=True)
