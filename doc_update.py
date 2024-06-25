@@ -120,7 +120,7 @@ def main():
 
 
 #    m_env = os.environ
-    BRANCH = "master"
+    BRANCH = branch_name
     My_repo = "https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
 #    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
 #    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
@@ -131,6 +131,8 @@ def main():
     for line in abc_test.stdout:
         if f"{BRANCH}" in line:
             print(f"OK, {BRANCH} exists")
+        else:
+            print(f"NOK, {BRANCH} does not exist")
 #    output, error = abc_test.communicate()
 #    print(output)
 #    print(error)  
