@@ -106,7 +106,9 @@ def main():
   
 #    repo = git.Repo.clone_from(repo_clone_url, local_repo)
 #    repo = git.Repo(local_repo)
+    print(Git_user)
     print(Git_token)
+    print(CL_Version)
     #calling the replace method
     replace(file1, in1, out1)
     replace(file1, in2, out2)
