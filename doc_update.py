@@ -136,8 +136,8 @@ def main():
         print(f"OK, {branch_name} exists. Nothing to do...")
     else:
         print(f"NOK, {branch_name} does not exist. Creating new branch...")
-        subprocess.call(["git", "clone", f"{My_repo}"], cwd=os.path.dirname(local_repo), text=True, shell=True)
-        subprocess.call(["git", "checkout", "-b", f"{branch_name}", f"{BRANCH}"], cwd=os.path.dirname(local_repo))
+        subprocess.call(["git", "clone", f"{My_repo}", f"{local_repo}"], text=True, shell=True)
+        subprocess.call(["git", "checkout", "-b", f"{branch_name}", f"{BRANCH}"], cwd=os.path.dirname(local_repo), text=True, shell=True)
         
         subprocess.call(["git", "add", "."], text=True, shell=True)
         subprocess.call(["git", "commit", "-m", f"create new branch {branch_name}"], text=True, shell=True)
