@@ -65,6 +65,7 @@ def replace(filePath, text, subs, flags=0):
         file.truncate()
         file.write(file_contents)
 
+HOME = os.environ["HOME"]
 evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
@@ -74,7 +75,7 @@ GIT_WORK_TREE = '~/'
 Git_user = os.getenv('GIT_USER')
 Git_token = os.getenv('GIT_TOKEN')
 repo_clone_url = f"https://{Git_user}:${Git_token}@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
-local_repo = "\~/docs"
+local_repo = f"{HOME}/docs"
 branch_name = f"evpn_demo_nvue_{CL_Version}"
 branch_name_old = f"evpn_demo_nvue_{CL_Version_old}"
 Commit_comment = f"added {branch_name} branch"
