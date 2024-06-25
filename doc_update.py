@@ -121,7 +121,7 @@ def main():
 
 #    m_env = os.environ
     BRANCH = "evpn_demo_nvue_5.x"
-    My_repo = "https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
+    My_repo = "https://$GIT_USER:$GIT_TOKEN@gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules.git"
 #    check_branch = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", "origin", "evpn_demo_nvue_5.9", ">/dev/null", "2>&1", cwd=local_repo, stdout=subprocess.PIPE, text=True, shell=True)
 #    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
 #    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
@@ -136,12 +136,12 @@ def main():
         print(f"OK, {branch_name} exists. Nothing to do...")
     else:
         print(f"NOK, {branch_name} does not exist. Creating new branch...")
-        subprocess.call(["git", "clone", f"{My_repo}", f"{local_repo}"], text=True, shell=True)
-        subprocess.call(["git", "checkout", "-b", f"{branch_name}", f"{BRANCH}"], cwd=os.path.dirname(local_repo), text=True, shell=True)
+        subprocess.Popen(["git", "clone", f"{My_repo}", f"{local_repo}"], text=True, shell=True)
+        subprocess.Popen(["git", "checkout -b ", f"{branch_name}", f"{BRANCH}"], cwd=os.path.dirname(local_repo), text=True, shell=True)
         
-        subprocess.call(["git", "add", "."], text=True, shell=True)
-        subprocess.call(["git", "commit", "-m", f"create new branch {branch_name}"], text=True, shell=True)
-        subprocess.call(["git", "push","-o ci.skip", "--set-upstream", "origin", f"{branch_name}"], text=True, shell=True)
+        subprocess.Popen(["git", "add", "."], text=True, shell=True)
+        subprocess.Popen(["git", "commit", "-m", f"create new branch {branch_name}"], text=True, shell=True)
+        subprocess.Popen(["git", "push","-o ci.skip", "--set-upstream", "origin", f"{branch_name}"], text=True, shell=True)
 
 
 #    print(error)  
