@@ -79,7 +79,7 @@ branch_name = f"evpn_demo_nvue_{CL_Version}"
 branch_name_old = f"evpn_demo_nvue_{CL_Version_old}"
 Commit_comment = f"added {branch_name} branch"
 
-file1 = f"\[\'{local_repo}/inventories/{evpn_demo_env}/README.md\'\]"
+file1 = f"{local_repo}/inventories/{evpn_demo_env}/README.md"
 file2 = f"{local_repo}/inventories/{evpn_demo_env}/group_vars/all/common.yml"
 file3 = f"{local_repo}/inventories/{evpn_demo_env}/README_AIR.md"
 DOT_file = f"{local_repo}/topology.dot"
