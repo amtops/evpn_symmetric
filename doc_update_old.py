@@ -89,6 +89,8 @@ DOT_file_ext = f"{local_repo}/topology_ext_netq.dot"
 
 in1 = f"{CL_Version_old}"
 out1 = f"{CL_Version}"
+in1_dot = f"{CL_Version_old}.0"
+out1_dot = f"{CL_Version}.1"
 CL_Version_old1=CL_Version_old.replace(".","")
 in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
@@ -115,8 +117,8 @@ def main():
     replace(file2, in1, out1)
     replace(file3, in1, out1)
     replace(file3, in2, out2)
-    replace(DOT_file, in1, out1)
-    replace(DOT_file_ext, in1, out1)
+    replace(DOT_file, in1_dot, out1_dot)
+    replace(DOT_file_ext, in1_dot, out1_dot)
     print(file1)
 #    subprocess.run(["git", "clone", repo_clone_url, local_repo])
 #    subprocess.run(["ls", local_repo])
