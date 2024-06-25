@@ -126,8 +126,8 @@ def main():
 #    _check_branch = f'git ls-remote --exit-code --heads origin evpn_demo_nvue_5.9 >/dev/null 2>&1'
 #    check_branch = subprocess.Popen(_check_branch, cwd=local_repo, text=True, shell=True, stdout=subprocess.PIPE)
 #    if subprocess.call(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", ">/dev/null 2>&1"], text=True, stdout=subprocess.PIPE):
-    abc_test = subprocess.Popen("git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", stdout=subprocess.PIPE, text=True)
-    result1 = subprocess.Popen("echo $?", stdin=abc_test.stdout, text=True)
+    abc_test = subprocess.Popen(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}"], stdout=subprocess.PIPE, text=True)
+    result1 = subprocess.Popen(["echo $?"], stdin=abc_test.stdout, text=True)
     output, error = result1.communicate()
     print(output)
     print(error)  
