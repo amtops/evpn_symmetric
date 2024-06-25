@@ -65,7 +65,8 @@ def replace(filePath, text, subs, flags=0):
         file.truncate()
         file.write(file_contents)
 
-HOME = os.environ["HOME"]
+#HOME = os.environ["HOME"]
+HOME = "/builds/berkink"
 evpn_demo_env = os.getenv('EVPN_DEMO_ENV')
 CL_Version = os.getenv('VERSION')
 CL_Version_old = os.getenv('VERSION_old')
