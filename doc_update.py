@@ -128,12 +128,13 @@ def main():
 #    if subprocess.call(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}", ">/dev/null 2>&1"], text=True, stdout=subprocess.PIPE):
     abc_test = subprocess.Popen(["git", "ls-remote", "--exit-code", "--heads", f"{My_repo}", f"{BRANCH}"], stdout=subprocess.PIPE, text=True)
 #    result1 = subprocess.Popen(["echo $?"], stdin=abc_test.stdout, text=True)
-    for line in abc_test.stdout:
+    output, error = abc_test.communicate()
+    for line in output:
         if f"{BRANCH}" in line:
             print(f"OK, {BRANCH} exists")
         else:
             print(f"NOK, {BRANCH} does not exist")
-#    output, error = abc_test.communicate()
+
 #    print(output)
 #    print(error)  
 #    if output:
