@@ -131,11 +131,11 @@ def main():
     output, error = abc_test.communicate()
     print(BRANCH)
     print(output)
-    for line in output:
-        if f"{BRANCH}" in line:
-            print(f"OK, {BRANCH} exists")
-        else:
-            print(f"NOK, {BRANCH} does not exist")
+ 
+    if f"{BRANCH}" in output:
+        print(f"OK, {BRANCH} exists")
+    else:
+        print(f"NOK, {BRANCH} does not exist")
 
 
 #    print(error)  
