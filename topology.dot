@@ -1,5 +1,5 @@
 graph "Cumulus Linux demo reference topology" {
-  "oob-mgmt-server"  [function="oob-server" cpu="2" memory="1536"]
+  "oob-mgmt-server"  [function="oob-server" cpu="2" memory="1536" os="generic/ubuntu2204"]
   "oob-mgmt-switch"  [function="oob-switch"  mgmt_ip="192.168.200.251"]
   "spine01" [function="spine" os="cumulus-vx-5.8.0" mgmt_ip="192.168.200.2" ztp="helper_files/cumulus-ztp"]
   "spine02" [function="spine" os="cumulus-vx-5.8.0" mgmt_ip="192.168.200.3" ztp="helper_files/cumulus-ztp"]
