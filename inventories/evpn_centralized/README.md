@@ -408,7 +408,7 @@ Login to the switches using `cumulus` username - `ssh cumulus@<hostname>` or `ss
 
 Default switches credentials are:<br> 
 Username: ***cumulus***<br>
-Password: ***CumulusLinux!*** 
+Password: ***Cumu1usLinux!*** 
 ```bash
 ubuntu@server:~$ ssh cumulus@leaf01
 ```

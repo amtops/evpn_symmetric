@@ -245,7 +245,7 @@ When logging in from other environment devices, use `ssh cumulus@<ip-address>`.
 
 Default switch credentials are:  
  - Username: ***cumulus***
- - Password: ***CumulusLinux!*** 
+ - Password: ***Cumu1usLinux!*** 
 
 <!-- AIR:page -->
 
