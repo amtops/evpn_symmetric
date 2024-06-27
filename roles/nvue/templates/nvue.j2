@@ -1,6 +1,7 @@
 - set:
     system:
       hostname: {{ inventory_hostname }}
+{% include './features/aaa.j2' %}
 {% if global_anycast_mac is defined %}
       global:
         anycast-mac: {{ global_anycast_mac }}
@@ -22,7 +23,6 @@
     interface:
 {% include './features/eth0.j2' %}
 {% include './features/loopback.j2' %}
-{% include './features/aaa.j2' %}
 {% include './features/swp.j2' %}
 {% if bonds is defined %}
 {%   include './features/bonds.j2' %}
