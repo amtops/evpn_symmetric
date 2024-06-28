@@ -665,44 +665,27 @@ To view the startup-configuration, you can print the `startup.yaml` file by `cat
 Verify bridge `br_default` is configured correctly:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
-                 operational  applied
----------------  -----------  ----------
-ageing           1800         1800
-encap            802.1Q       802.1Q
-mac-address                   auto
-type             vlan-aware   vlan-aware
-untagged         1            1
-vlan-vni-offset               0
-multicast
-  snooping
-    enable       off          off
-    querier
-      enable     off
-stp
-  mode           rstp         rstp
-  priority       32768        32768
-  state          up           up
-  [vlan]         0
-  [counters]     bond1
-  [counters]     bond2
-  [counters]     bond3
-  [counters]     peerlink
-  [counters]     vxlan48
-  [port]         bond1
-  [port]         bond2
-  [port]         bond3
-  [port]         peerlink
-  [port]         vxlan48
-[vlan]           10           10
-[vlan]           20           20
-[vlan]           30           30
-[mdb]
-[port]           bond1
-[port]           bond2
-[port]           bond3
-[port]           peerlink
-[port]           vxlan48
-[router-port]
+Bridge info:
+    mac-address         : 44:38:39:22:01:0b
+    type                : vlan-aware
+    encap               : 802.1Q
+    ageing              : 1800
+    stp mode            : rstp
+    vlan-vni-offset     : -
+
+Bridge Vlan Info :
+untagged      tagged
+------------- ---------------------------------------------------
+1             10,20,30
+
+Bridge Port Info:
+Port           State
+-------------- ---------------
+bond1          forwarding
+bond2          forwarding
+bond3          forwarding
+peerlink       forwarding
+vxlan48        forwarding
 ```
 
 Verify MLAG operational state:
@@ -730,11 +713,11 @@ peer-role       secondary
 ```
 Verify MLAG interfaces state:
 ```bash
-cumulus@leaf01:mgmt:~$ net show clag
+cumulus@leaf01:mgmt:~$ clagctl
 The peer is alive
-     Our Priority, ID, and Role: 1000 48:b0:2d:0c:bc:9b primary
-    Peer Priority, ID, and Role: 32768 48:b0:2d:91:2b:c5 secondary
-          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe91:2bc5 (linklocal)
+     Our Priority, ID, and Role: 1000 48:b0:2d:3e:91:89 primary
+    Peer Priority, ID, and Role: 32768 48:b0:2d:05:cf:92 secondary
+          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe05:cf92 (linklocal)
                VxLAN Anycast IP: 10.0.1.12
                       Backup IP: 10.10.10.2 (active)
                      System MAC: 44:38:39:be:ef:aa
