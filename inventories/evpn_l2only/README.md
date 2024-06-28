@@ -985,46 +985,23 @@ source
   address                 10.10.10.1   10.10.10.1
 ```
 
-Verify BGP peerings (IPv4 and EVPN AF):
+Verify BGP peerings (IPv4):
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp summary
-show bgp ipv4 unicast summary
-=============================
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip bgp summary'
+
+IPv4 Unicast Summary (VRF default):
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 14
+BGP table version 59
 RIB entries 25, using 4800 bytes of memory
 Peers 5, using 99 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-leaf02(peerlink.4094) 4      65102       336       330        0    0    0 00:12:47           12       13 N/A
-spine01(swp51)        4      65100       336       331        0    0    0 00:12:51            8       13 N/A
-spine02(swp52)        4      65100       336       331        0    0    0 00:12:50            8       13 N/A
-spine03(swp53)        4      65100       336       330        0    0    0 00:12:50            8       13 N/A
-spine04(swp54)        4      65100       336       331        0    0    0 00:12:50            8       13 N/A
-
-Total number of neighbors 5
-
-
-show bgp ipv6 unicast summary
-=============================
-% No BGP neighbors found in VRF default
-
-
-show bgp l2vpn evpn summary
-===========================
-BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 0
-RIB entries 35, using 6720 bytes of memory
-Peers 5, using 99 KiB of memory
-Peer groups 1, using 64 bytes of memory
-
-Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-leaf02(peerlink.4094) 4      65102       336       330        0    0    0 00:12:47           30       42 N/A
-spine01(swp51)        4      65100       336       331        0    0    0 00:12:51           30       42 N/A
-spine02(swp52)        4      65100       336       331        0    0    0 00:12:50           30       42 N/A
-spine03(swp53)        4      65100       336       330        0    0    0 00:12:50           30       42 N/A
-spine04(swp54)        4      65100       336       331        0    0    0 00:12:50           30       42 N/A
+leaf02(peerlink.4094) 4      65102       849       843        0    0    0 00:30:44           12       13 N/A
+spine01(swp51)        4      65100       854       839        0    0    0 00:30:45            9       13 N/A
+spine02(swp52)        4      65100       839       845        0    0    0 00:30:42            9       13 N/A
+spine03(swp53)        4      65100       843       854        0    0    0 00:30:44            8       13 N/A
+spine04(swp54)        4      65100       841       844        0    0    0 00:30:43            9       13 N/A
 
 Total number of neighbors 5
 ```
@@ -1087,7 +1064,19 @@ vxlan-interface    vxlan48
 
 Or using the NCLU commands:
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp evpn vni
+cumulus@leaf01:mgmt:~$ nv show evpn vni
+
+NumMacs - Number of MACs (local and remote) known for this VNI, NumArps - Number
+of ARPs (IPv4 and IPv6, local and remote) known for this VNI
+, NumRemVteps - Number of Remote Vteps
+
+VNI  NumMacs  NumArps  NumRemVteps  TenantVrf
+---  -------  -------  -----------  ---------
+10   5        0        2            default
+20   4        0        2            default
+30   6        0        2            default
+
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn vni'
 Advertise Gateway Macip: Disabled
 Advertise SVI Macip: Disabled
 Advertise All VNI flag: Enabled
@@ -1096,17 +1085,10 @@ VXLAN flooding: Enabled
 Number of L2 VNIs: 3
 Number of L3 VNIs: 0
 Flags: * - Kernel
-  VNI        Type RD                    Import RT                 Export RT                 MAC-VRF Site-of-Origin    Tenant VRF
-* 20         L2   10.10.10.1:2          65101:20                  65101:20                                            default
-* 30         L2   10.10.10.1:3          65101:30                  65101:30                                            default
-* 10         L2   10.10.10.1:4          65101:10                  65101:10                                            default
-```
-```bash
-cumulus@leaf01:mgmt:~$ net show evpn vni
-VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               6        0        2               default
-30         L2   vxlan48               6        0        2               default
-20         L2   vxlan48               6        0        2               default
+  VNI        Type RD                    Import RT                 Export RT                 MAC-VRF Site-of-Origin Tenant VRF
+* 20         L2   10.10.10.1:2          65101:20                  65101:20 default
+* 30         L2   10.10.10.1:3          65101:30                  65101:30 default
+* 10         L2   10.10.10.1:4          65101:10                  65101:10 default
 ```
 
 Verify MAC entries are being learned on bridge `br_default`:
@@ -1159,81 +1141,102 @@ entry-id  age  bridge-domain  entry-type    interface   last-update  MAC address
 
 Verify all underlay routes and VTEP IPs are learned over the default VRF:
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf default ipv4
-Codes: K - kernel route, C - connected, S - static, R - RIP,
-       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
-       T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
-       Z - FRR,
-       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
-       t - trapped, o - offload failure
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip bgp vrf default ipv4'
+BGP table version is 59, local router ID is 10.10.10.1, vrf id 0
+Default local pref 100, local AS 65101
+Status codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,
+               i internal, r RIB-failure, S Stale, R Removed
+Nexthop codes: @NNN nexthop's vrf id, < announce-nh-self
+Origin codes:  i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
 
-C>* 10.0.1.12/32 is directly connected, lo, 00:16:55
-B>* 10.0.1.34/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:16:55
-  *                     via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:16:55
-  *                     via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:16:55
-  *                     via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:16:55
-B>* 10.0.1.255/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:16:53
-  *                      via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:16:53
-  *                      via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:16:53
-  *                      via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:16:53
-C>* 10.10.10.1/32 is directly connected, lo, 00:17:05
-B>* 10.10.10.2/32 [20/0] via fe80::4ab0:2dff:fe91:2bc5, peerlink.4094, weight 1, 00:16:57
-B>* 10.10.10.3/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:16:59
-  *                      via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:16:59
-  *                      via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:16:59
-  *                      via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:16:59
-B>* 10.10.10.4/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:17:00
-  *                      via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:17:00
-  *                      via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:17:00
-  *                      via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:17:00
-B>* 10.10.10.63/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:16:59
-  *                       via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:16:59
-  *                       via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:16:59
-  *                       via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:16:59
-B>* 10.10.10.64/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:16:59
-  *                       via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:16:59
-  *                       via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:16:59
-  *                       via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:16:59
-B>* 10.10.10.101/32 [20/0] via fe80::4ab0:2dff:fe6a:67ad, swp51, weight 1, 00:17:01
-B>* 10.10.10.102/32 [20/0] via fe80::4ab0:2dff:fe31:a0c9, swp52, weight 1, 00:17:00
-B>* 10.10.10.103/32 [20/0] via fe80::4ab0:2dff:fef5:da99, swp53, weight 1, 00:17:00
-B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fe0d:e342, swp54, weight 1, 00:17:00
+   Network          Next Hop            Metric LocPrf Weight Path
+*> 10.0.1.12/32     0.0.0.0(leaf01)          0         32768 ?
+*                   peerlink.4094            0             0 65102 ?
+*                   swp51                                  0 65100 65102 ?
+*                   swp52                                  0 65100 65102 ?
+*                   swp54                                  0 65100 65102 ?
+*> 10.0.1.34/32     swp51                                  0 65100 65103 ?
+*=                  swp52                                  0 65100 65103 ?
+*=                  swp53                                  0 65100 65103 ?
+*=                  swp54                                  0 65100 65103 ?
+*                   peerlink.4094                          0 65102 65100 65103 ?
+*> 10.0.1.255/32    swp51                                  0 65100 65163 ?
+*=                  swp52                                  0 65100 65163 ?
+*=                  swp53                                  0 65100 65163 ?
+*=                  swp54                                  0 65100 65163 ?
+*                   peerlink.4094                          0 65102 65100 65163 ?
+*> 10.10.10.1/32    0.0.0.0(leaf01)          0         32768 ?
+*> 10.10.10.2/32    peerlink.4094            0             0 65102 ?
+*                   swp51                                  0 65100 65102 ?
+*                   swp52                                  0 65100 65102 ?
+*                   swp53                                  0 65100 65102 ?
+*                   swp54                                  0 65100 65102 ?
+*> 10.10.10.3/32    swp51                                  0 65100 65103 ?
+*=                  swp52                                  0 65100 65103 ?
+*=                  swp53                                  0 65100 65103 ?
+*=                  swp54                                  0 65100 65103 ?
+*                   peerlink.4094                          0 65102 65100 65103 ?
+*> 10.10.10.4/32    swp54                                  0 65100 65104 ?
+*=                  swp51                                  0 65100 65104 ?
+*=                  swp52                                  0 65100 65104 ?
+*=                  swp53                                  0 65100 65104 ?
+*                   peerlink.4094                          0 65102 65100 65104 ?
+*> 10.10.10.63/32   swp53                                  0 65100 65163 ?
+*=                  swp51                                  0 65100 65163 ?
+*=                  swp52                                  0 65100 65163 ?
+*=                  swp54                                  0 65100 65163 ?
+*                   peerlink.4094                          0 65102 65100 65163 ?
+*> 10.10.10.64/32   swp51                                  0 65100 65164 ?
+*=                  swp52                                  0 65100 65164 ?
+*=                  swp53                                  0 65100 65164 ?
+*=                  swp54                                  0 65100 65164 ?
+*                   peerlink.4094                          0 65102 65100 65164 ?
+*> 10.10.10.101/32  swp51                    0             0 65100 ?
+*                   peerlink.4094                          0 65102 65100 ?
+*> 10.10.10.102/32  swp52                    0             0 65100 ?
+*                   peerlink.4094                          0 65102 65100 ?
+*> 10.10.10.103/32  swp53                    0             0 65100 ?
+*                   peerlink.4094                          0 65102 65100 ?
+*> 10.10.10.104/32  swp54                    0             0 65100 ?
+*                   peerlink.4094                          0 65102 65100 ?
+
+Displayed  13 routes and 49 total paths
 ...
 ```
 
 Verify that the MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
 
-**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:29:ff:1b`.
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:9c:a0:18`.
 
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac
+
 LocMobSeq - local mobility sequence, RemMobSeq - remote mobility sequence,
 RemoteVtep - Remote Vtep address, Esi - Remote Esi
 
 MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi
 -----------------  ------  -----  ---------  ---------  ---------  ----------  ---
-4a:b0:2d:11:7a:95  local          0          0          bond1
-4a:b0:2d:29:ff:1b  remote         0          0                     10.0.1.34
-4a:b0:2d:46:b3:13  remote         0          0                     10.0.1.34
-4a:b0:2d:a8:e8:66  local          0          0          bond1
-48:b0:2d:11:7a:95  local          0          0          bond1
-48:b0:2d:29:ff:1b  remote         0          0                     10.0.1.34
-48:b0:2d:46:b3:13  remote         0          0                     10.0.1.34
-48:b0:2d:a8:e8:66  local          0          0          bond1
-
+4a:b0:2d:9c:a0:18  remote         0          0                     10.0.1.34
+4a:b0:2d:78:9b:20  local          0          0          bond1
+4a:b0:2d:aa:86:27  local          0          0          bond1
+4a:b0:2d:b7:d0:20  remote         0          0                     10.0.1.34
+48:b0:2d:9c:a0:18  remote         0          0                     10.0.1.34
+48:b0:2d:78:9b:20  local          0          0          bond1
+cumulus@leaf01:mgmt:~$
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:29:ff:1b
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
-*> [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
-*> [2]:[0]:[48]:[4a:b0:2d:29:ff:1b] RD 10.10.10.4:4
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn route type 2' | grep 4a:b0:2d:9c:a0:18
+*> [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.3:4
+*> [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:9c:a0:18] RD 10.10.10.4:4
 ```
 
 ### SNMP 
