@@ -2120,7 +2120,7 @@ Protocols and services validations:
 
 **Note:** Depending on AIR platform usage, in some cases, you will see that NetQ agents are in a "rotten" state or have no information on the outputs below. If so, wait a few minutes to let NetQ get operational and collect all information and try again. 
 
-**Note:** Netq commands can be run from the switches (leaf, spine, border) and servers, with the exception of oobm-server
+**Note:** Netq commands can be run from the switches (leaf, spine, border) and servers, with the exception of oob-mgmt-server
 
 ```bash
 cumulus@leaf01:mgmt:~$ netq check bgp
