@@ -1001,11 +1001,11 @@ peer-role       secondary
 
 Verify MLAG interfaces state:
 ```bash
-cumulus@leaf01:mgmt:~$ net show clag
+cumulus@leaf01:mgmt:~$ clagctl
 The peer is alive
-     Our Priority, ID, and Role: 1000 48:b0:2d:85:8a:81 primary
-    Peer Priority, ID, and Role: 1000 48:b0:2d:8e:49:01 secondary
-          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe8e:4901 (linklocal)
+     Our Priority, ID, and Role: 1000 48:b0:2d:be:e9:85 primary
+    Peer Priority, ID, and Role: 1000 48:b0:2d:c2:8c:ca secondary
+          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fec2:8cca (linklocal)
                VxLAN Anycast IP: 10.0.1.12
                       Backup IP: 10.10.10.2 (active)
                      System MAC: 44:38:39:be:ef:aa
@@ -1017,14 +1017,15 @@ Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Dow
            bond2   bond2              2         -                      -
            bond3   bond3              3         -                      -
          vxlan48   vxlan48            -         -                      -
+
 ```
 
 ```bash
-cumulus@border01:mgmt:~$ net show clag
+cumulus@border01:mgmt:~$ clagctl
 The peer is alive
-     Our Priority, ID, and Role: 1000 48:b0:2d:97:2d:15 primary
-    Peer Priority, ID, and Role: 32768 48:b0:2d:e7:55:bb secondary
-          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fee7:55bb (linklocal)
+     Our Priority, ID, and Role: 1000 48:b0:2d:b5:51:c7 primary
+    Peer Priority, ID, and Role: 32768 48:b0:2d:6f:9a:39 secondary
+          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe6f:9a39 (linklocal)
                VxLAN Anycast IP: 10.0.1.255
                       Backup IP: 10.10.10.64 (active)
                      System MAC: 44:38:39:be:ef:ff
@@ -1033,6 +1034,7 @@ CLAG Interfaces
 Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Down Reason
 ----------------   ----------------   -------   --------------------   -----------------
          vxlan48   vxlan48            -         -                      -
+
 ```
 
 Verify that no configuration conflicts exist between the two MLAG peers:
@@ -1144,32 +1146,25 @@ swp53          65100  established  00:40:19  2423000    949      967      ipv4-u
                                                                           l2vpn-evpn    72       60
 swp54          65100  established  00:40:13  2423000    928      931      ipv4-unicast  16       11
                                                                           l2vpn-evpn    72       60
-cumulus@leaf01:mgmt:~$ net show bgp summary
-show bgp ipv4 unicast summary
-=============================
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp sum'
+
+IPv4 Unicast Summary (VRF default):
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 21
+BGP table version 43
 RIB entries 31, using 5952 bytes of memory
 Peers 5, using 99 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-leaf02(peerlink.4094) 4      65102       981       981        0    0    0 00:41:09           15       16 N/A
-spine01(swp51)        4      65100       938       949        0    0    0 00:41:08           11       16 N/A
-spine02(swp52)        4      65100       967       985        0    0    0 00:41:14           11       16 N/A
-spine03(swp53)        4      65100       967       985        0    0    0 00:41:14           11       16 N/A
-spine04(swp54)        4      65100       946       949        0    0    0 00:41:08           11       16 N/A
+leaf02(peerlink.4094) 4      65102       320       335        0    0    0 00:07:07           15       16 N/A
+spine01(swp51)        4      65100       297       337        0    0    0 00:07:10           11       16 N/A
+spine02(swp52)        4      65100       298       337        0    0    0 00:07:10           11       16 N/A
+spine03(swp53)        4      65100       321       338        0    0    0 00:04:59           12       16 N/A
+spine04(swp54)        4      65100       298       336        0    0    0 00:07:10           11       16 N/A
 
 Total number of neighbors 5
 
-
-show bgp ipv6 unicast summary
-=============================
-% No BGP neighbors found in VRF default
-
-
-show bgp l2vpn evpn summary
-===========================
+L2VPN EVPN Summary (VRF default):
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
 BGP table version 0
 RIB entries 35, using 6720 bytes of memory
@@ -1177,11 +1172,11 @@ Peers 5, using 99 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-leaf02(peerlink.4094) 4      65102       981       981        0    0    0 00:41:09           60       72 N/A
-spine01(swp51)        4      65100       938       949        0    0    0 00:41:08           60       72 N/A
-spine02(swp52)        4      65100       967       985        0    0    0 00:41:14           60       72 N/A
-spine03(swp53)        4      65100       967       985        0    0    0 00:41:14           60       72 N/A
-spine04(swp54)        4      65100       946       949        0    0    0 00:41:08           60       72 N/A
+leaf02(peerlink.4094) 4      65102       320       335        0    0    0 00:07:07           66       80 N/A
+spine01(swp51)        4      65100       297       337        0    0    0 00:07:10           66       80 N/A
+spine02(swp52)        4      65100       298       337        0    0    0 00:07:10           66       80 N/A
+spine03(swp53)        4      65100       321       338        0    0    0 00:04:59           66       80 N/A
+spine04(swp54)        4      65100       298       336        0    0    0 00:07:10           66       80 N/A
 
 Total number of neighbors 5
 ```
@@ -1241,9 +1236,9 @@ tenant-vrf         default
 vlan               30
 vxlan-interface    vxlan48
 ```
-Or using the NCLU commands:
+Or using the NVUE global command:
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp evpn vni
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp evpn vni'
 Advertise Gateway Macip: Disabled
 Advertise SVI Macip: Disabled
 Advertise All VNI flag: Enabled
@@ -1259,11 +1254,6 @@ Flags: * - Kernel
 
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show evpn vni
-VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               9        6        2               default
-30         L2   vxlan48               9        6        2               default
-20         L2   vxlan48               9        6        2               default
 cumulus@leaf01:mgmt:~$ nv show evpn vni
 
 NumMacs - Number of MACs (local and remote) known for this VNI, NumArps - Number
@@ -1439,7 +1429,7 @@ Address                  HWtype  HWaddress           Flags Mask            Iface
 
 Verify routes are learned over the default VRF for inter-VLAN routed peers:
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf default ipv4
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip route vrf default'
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
@@ -1447,53 +1437,55 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
 
-C>* 10.0.1.12/32 is directly connected, lo, 00:46:22
-B>* 10.0.1.34/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:20
-  *                     via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:20
-  *                     via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:20
-  *                     via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:20
-B>* 10.0.1.255/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:20
-B>* 10.1.10.0/24 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:21
-B>* 10.1.20.0/24 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:21
-B>* 10.1.30.0/24 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:21
-  *                     via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:21
-C>* 10.10.10.1/32 is directly connected, lo, 00:46:33
-B>* 10.10.10.2/32 [20/0] via fe80::4ab0:2dff:fe8e:4901, peerlink.4094, weight 1, 00:46:23
-B>* 10.10.10.3/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:20
-B>* 10.10.10.4/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:20
-  *                      via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:20
-B>* 10.10.10.63/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:20
-  *                       via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:20
-  *                       via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:20
-  *                       via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:20
-B>* 10.10.10.64/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:21
-  *                       via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:21
-  *                       via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:21
-  *                       via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:21
-B>* 10.10.10.101/32 [20/0] via fe80::4ab0:2dff:fea7:a54b, swp51, weight 1, 00:46:21
-B>* 10.10.10.102/32 [20/0] via fe80::4ab0:2dff:fe24:b499, swp52, weight 1, 00:46:28
-B>* 10.10.10.103/32 [20/0] via fe80::4ab0:2dff:fe38:55af, swp53, weight 1, 00:46:28
-B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fe68:6183, swp54, weight 1, 00:46:21
+C>* 10.0.1.12/32 is directly connected, lo, 00:15:27
+B>* 10.0.1.34/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:18
+B>* 10.0.1.255/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:19
+  *                      via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:19
+  *                      via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:19
+  *                      via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:19
+B>* 10.1.10.0/24 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:18
+B>* 10.1.20.0/24 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:18
+B>* 10.1.30.0/24 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:18
+  *                     via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:18
+C>* 10.10.10.1/32 is directly connected, lo, 00:15:36
+B>* 10.10.10.2/32 [20/0] via fe80::4ab0:2dff:fec2:8cca, peerlink.4094, weight 1, 00:13:22
+B>* 10.10.10.3/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:21
+  *                      via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:21
+  *                      via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:21
+  *                      via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:21
+B>* 10.10.10.4/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:21
+  *                      via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:21
+  *                      via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:21
+  *                      via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:21
+B>* 10.10.10.63/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:21
+  *                       via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:21
+  *                       via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:21
+  *                       via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:21
+B>* 10.10.10.64/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:21
+  *                       via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:21
+  *                       via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:21
+  *                       via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:21
+B>* 10.10.10.101/32 [20/0] via fe80::4ab0:2dff:fe16:3918, swp51, weight 1, 00:13:22
+B>* 10.10.10.102/32 [20/0] via fe80::4ab0:2dff:fe3b:899f, swp52, weight 1, 00:13:22
+B>* 10.10.10.103/32 [20/0] via fe80::4ab0:2dff:febe:9a3a, swp53, weight 1, 00:13:21
+B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fe1f:5d28, swp54, weight 1, 00:13:22
+cumulus@leaf01:mgmt:~$
+
 ...
 ```
 ```bash
-cumulus@border01:mgmt:~$ net show route vrf default ipv4
+cumulus@border01:mgmt:~$ sudo vtysh -c 'show ip route vrf default'
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
@@ -1501,102 +1493,108 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
 
-B>* 10.0.1.12/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:18
-  *                     via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:18
-  *                     via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:18
-  *                     via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:18
-B>* 10.0.1.34/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:17
-  *                     via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:17
-  *                     via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:17
-  *                     via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:17
-C>* 10.0.1.255/32 is directly connected, lo, 00:47:09
-C   10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:47:13
-C>* 10.1.10.0/24 is directly connected, vlan10, 00:47:13
-C   10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:47:13
-C>* 10.1.20.0/24 is directly connected, vlan20, 00:47:13
-C   10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 00:47:13
-C>* 10.1.30.0/24 is directly connected, vlan30, 00:47:13
-B>* 10.10.10.1/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:18
-  *                      via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:18
-  *                      via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:18
-  *                      via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:18
-B>* 10.10.10.2/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:18
-  *                      via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:18
-  *                      via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:18
-  *                      via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:18
-B>* 10.10.10.3/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:17
-  *                      via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:17
-  *                      via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:17
-  *                      via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:17
-B>* 10.10.10.4/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:17
-  *                      via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:17
-  *                      via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:17
-  *                      via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:17
-C>* 10.10.10.63/32 is directly connected, lo, 00:47:28
-B>* 10.10.10.64/32 [20/0] via fe80::4ab0:2dff:fee7:55bb, peerlink.4094, weight 1, 00:47:19
-B>* 10.10.10.101/32 [20/0] via fe80::4ab0:2dff:fe0a:3e13, swp51, weight 1, 00:47:18
-B>* 10.10.10.102/32 [20/0] via fe80::4ab0:2dff:fede:6085, swp52, weight 1, 00:47:23
-B>* 10.10.10.103/32 [20/0] via fe80::4ab0:2dff:fe4e:9fbb, swp53, weight 1, 00:47:22
-B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fe51:a809, swp54, weight 1, 00:47:18
+B>* 10.0.1.12/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:51
+  *                     via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:51
+  *                     via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:51
+  *                     via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:51
+B>* 10.0.1.34/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:49
+  *                     via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:49
+  *                     via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:49
+  *                     via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:49
+C>* 10.0.1.255/32 is directly connected, lo, 00:17:03
+C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:16:59
+C>* 10.1.10.0/24 is directly connected, vlan10, 00:16:59
+C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:16:59
+C>* 10.1.20.0/24 is directly connected, vlan20, 00:16:59
+C   10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 00:16:59
+C>* 10.1.30.0/24 is directly connected, vlan30, 00:16:59
+B>* 10.10.10.1/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:51
+B>* 10.10.10.2/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:51
+B>* 10.10.10.3/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:52
+  *                      via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:52
+  *                      via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:52
+  *                      via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:52
+B>* 10.10.10.4/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:51
+  *                      via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:51
+C>* 10.10.10.63/32 is directly connected, lo, 00:17:11
+B>* 10.10.10.64/32 [20/0] via fe80::4ab0:2dff:fe6f:9a39, peerlink.4094, weight 1, 00:14:51
+B>* 10.10.10.101/32 [20/0] via fe80::4ab0:2dff:fe48:5fd2, swp51, weight 1, 00:14:52
+B>* 10.10.10.102/32 [20/0] via fe80::4ab0:2dff:fea1:cfb5, swp52, weight 1, 00:14:52
+B>* 10.10.10.103/32 [20/0] via fe80::4ab0:2dff:fe6e:1c0f, swp53, weight 1, 00:14:52
+B>* 10.10.10.104/32 [20/0] via fe80::4ab0:2dff:fef4:4427, swp54, weight 1, 00:14:52
+cumulus@border01:mgmt:~$
+
 ```
 
 
 Verify that MAC addresses of the remote server and the gateway are being populated into EVPN (only VNI 10 is shown for reference):
 
-**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:4a:d8:37`.
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:c2:2a:3e`.
 
 ```bash
-cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac 
-                                                                                 
+cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac
+
 LocMobSeq - local mobility sequence, RemMobSeq - remote mobility sequence,
 RemoteVtep - Remote Vtep address, Esi - Remote Esi
 
 MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi
 -----------------  ------  -----  ---------  ---------  ---------  ----------  ---
-00:00:00:00:00:10  local          0          0          vlan10-v0
-4a:b0:2d:4a:d8:37  remote         0          0                     10.0.1.34
-4a:b0:2d:08:a1:65  remote         0          0                     10.0.1.12
-4a:b0:2d:98:8c:05  remote         0          0                     10.0.1.34
-4a:b0:2d:ec:a0:02  remote         0          0                     10.0.1.12
-44:38:39:33:01:0c  local          0          0          vlan10
-44:38:39:33:01:0d  local          0          0          peerlink
-48:b0:2d:4a:d8:37  remote         1          0                     10.0.1.34
-48:b0:2d:08:a1:65  remote         1          0                     10.0.1.12 
+00:00:00:00:00:10  remote         0          0                     10.0.1.255
+4a:b0:2d:02:13:d4  local          0          0          bond1
+4a:b0:2d:ac:48:eb  local          0          0          bond1
+4a:b0:2d:c2:2a:3e  remote         0          0                     10.0.1.34
+4a:b0:2d:c5:86:4b  remote         0          0                     10.0.1.34
+44:38:39:33:01:0c  remote         0          0                     10.0.1.255
+44:38:39:33:01:0d  remote         0          0                     10.0.1.255
+48:b0:2d:02:13:d4  local          0          0          bond1
+48:b0:2d:ac:48:eb  local          0          0          bond1
+48:b0:2d:c2:2a:3e  remote         0          0                     10.0.1.34
+48:b0:2d:c5:86:4b  remote         0          0                     10.0.1.34
+
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:4a:d8:37
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.3:4
-*> [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.3:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.4:4
-*> [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.4:4
-*  [2]:[0]:[48]:[4a:b0:2d:4a:d8:37] RD 10.10.10.4:4
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn route type 2' | grep 4a:b0:2d:c2:2a:3e
+*> [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.3:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.3:4
+*> [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.4:4
+*  [2]:[0]:[48]:[4a:b0:2d:c2:2a:3e] RD 10.10.10.4:4
+
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 00:00:00:00:00:10
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:2
-*> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:2
-*> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:2
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn route type 2' | grep 00:00:00:00:00:10
+*> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.63:4
+*> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.63:4
 *> [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
-*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[32]:[10.1.10.1] RD 10.10.10.64:4
 *> [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
+*  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
 *  [2]:[0]:[48]:[00:00:00:00:00:10]:[128]:[fe80::200:ff:fe00:10] RD 10.10.10.64:4
 ```
 
