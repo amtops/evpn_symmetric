@@ -1925,11 +1925,11 @@ ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git status | grep evpn_demo_nvue_5.
 On branch evpn_demo_nvue_5.x
 Your branch is up to date with 'origin/evpn_demo_nvue_5.x'.
 ```
-*In case you or on other branch, use the `git checkout` command to move the `evpn_demo_nvue_5.x` branch*
+*In case you are on another branch, use the `git checkout` command to move the `evpn_demo_nvue_5.x` branch*
 ```bash
 ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.x
 ```
-4. Vreify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
+4. Verify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
 ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible pod1 -i inventories/evpn_centralized/hosts -m ping
 fw1 | SUCCESS => {
