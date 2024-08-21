@@ -936,22 +936,46 @@ peer-role       secondary
 
 Verify MLAG interfaces state:
 ```bash
-cumulus@leaf01:mgmt:~$ net show clag
-The peer is alive
-     Our Priority, ID, and Role: 1000 48:b0:2d:ef:30:14 primary
-    Peer Priority, ID, and Role: 32768 48:b0:2d:89:f4:5f secondary
-          Peer Interface and IP: peerlink.4094 fe80::4ab0:2dff:fe89:f45f (linklocal)
-               VxLAN Anycast IP: 10.0.1.12
-                      Backup IP: 10.10.10.2 (active)
-                     System MAC: 44:38:39:be:ef:aa
+cumulus@leaf01:mgmt:~$ nv show interface --view=mlag-cc
+Interface  Parameter         LocalValue              PeerValue               Conflict
+---------  ----------------  ----------------------  ----------------------  --------
+bond1      clag-id           1                       1                       -
+           lacp-partner-mac  48:b0:2d:a7:b5:f3       48:b0:2d:a7:b5:f3       -
+           lacp-actor-mac    44:38:39:be:ef:aa       44:38:39:be:ef:aa       -
+           vlan-id           10                      10                      -
+           native-vlan       10                      10                      -
+           master            br_default              NOT-SYNCED              -
+           mtu               9216                    9216                    -
+           bridge-learning   yes                     yes                     -
+           bpdu-guard        on                      on                      -
+           restricted-role   no                      no                      -
+bond2      clag-id           2                       2                       -
+           lacp-partner-mac  48:b0:2d:3a:53:fe       48:b0:2d:3a:53:fe       -
+           lacp-actor-mac    44:38:39:be:ef:aa       44:38:39:be:ef:aa       -
+           vlan-id           20                      20                      -
+           native-vlan       20                      20                      -
+           master            br_default              NOT-SYNCED              -
+           mtu               9216                    9216                    -
+           bridge-learning   yes                     yes                     -
+           bpdu-guard        on                      on                      -
+           restricted-role   no                      no                      -
+bond3      clag-id           3                       3                       -
+           lacp-partner-mac  48:b0:2d:28:36:6b       48:b0:2d:28:36:6b       -
+           lacp-actor-mac    44:38:39:be:ef:aa       44:38:39:be:ef:aa       -
+           vlan-id           30                      30                      -
+           native-vlan       30                      30                      -
+           master            br_default              NOT-SYNCED              -
+           mtu               9216                    9216                    -
+           bridge-learning   yes                     yes                     -
+           bpdu-guard        on                      on                      -
+           restricted-role   no                      no                      -
+vxlan48    vxlan-intf        vxlan48                 vxlan48                 -
+           vni               10, 20, 30, 4001->4002  10, 20, 30, 4001->4002  -
+           vlan              10, 20, 30, 4006, 4063  10, 20, 30, 4006, 4063  -
+           master            br_default              NOT-SYNCED              -
+           bpdu-guard        on                      on                      -
+           restricted-role   no                      no                      -
 
-CLAG Interfaces
-Our Interface      Peer Interface     CLAG Id   Conflicts              Proto-Down Reason
-----------------   ----------------   -------   --------------------   -----------------
-           bond1   bond1              1         -                      -
-           bond2   bond2              2         -                      -
-           bond3   bond3              3         -                      -
-         vxlan48   vxlan48            -         -                      -
 ```
 Verify that no configuration conflicts exist between the two MLAG peers:
 ```bash
@@ -1034,32 +1058,25 @@ source
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp summary
-show bgp ipv4 unicast summary
-=============================
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp sum'
+
+IPv4 Unicast Summary (VRF default):
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 17
+BGP table version 27
 RIB entries 25, using 4800 bytes of memory
 Peers 5, using 99 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-leaf02(peerlink.4094) 4      65102       330       322        0    0    0 00:08:46           12       13 N/A
-spine01(swp51)        4      65100       352       324        0    0    0 00:08:47            8       13 N/A
-spine02(swp52)        4      65100       352       324        0    0    0 00:08:47            8       13 N/A
-spine03(swp53)        4      65100       352       323        0    0    0 00:08:47            8       13 N/A
-spine04(swp54)        4      65100       353       325        0    0    0 00:08:48            8       13 N/A
+leaf02(peerlink.4094) 4      65102       388       388        0    0    0 00:11:05           12       13 N/A
+spine01(swp51)        4      65100       471       443        0    0    0 00:07:37            8       13 N/A
+spine02(swp52)        4      65100       398       388        0    0    0 00:11:05            8       13 N/A
+spine03(swp53)        4      65100       460       439        0    0    0 00:07:39            9       13 N/A
+spine04(swp54)        4      65100       426       388        0    0    0 00:11:05            8       13 N/A
 
 Total number of neighbors 5
 
-
-show bgp ipv6 unicast summary
-=============================
-% No BGP neighbors found in VRF default
-
-
-show bgp l2vpn evpn summary
-===========================
+L2VPN EVPN Summary (VRF default):
 BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
 BGP table version 0
 RIB entries 23, using 4416 bytes of memory
@@ -1067,13 +1084,15 @@ Peers 5, using 99 KiB of memory
 Peer groups 1, using 64 bytes of memory
 
 Neighbor              V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-leaf02(peerlink.4094) 4      65102       330       322        0    0    0 00:08:46           60       87 N/A
-spine01(swp51)        4      65100       352       324        0    0    0 00:08:47           60       87 N/A
-spine02(swp52)        4      65100       352       324        0    0    0 00:08:47           60       87 N/A
-spine03(swp53)        4      65100       352       323        0    0    0 00:08:47           60       87 N/A
-spine04(swp54)        4      65100       353       325        0    0    0 00:08:48           60       87 N/A
+leaf02(peerlink.4094) 4      65102       388       388        0    0    0 00:11:05           60       87 N/A
+spine01(swp51)        4      65100       471       443        0    0    0 00:07:37           60       87 N/A
+spine02(swp52)        4      65100       398       388        0    0    0 00:11:05           60       87 N/A
+spine03(swp53)        4      65100       460       439        0    0    0 00:07:39           60       87 N/A
+spine04(swp54)        4      65100       426       388        0    0    0 00:11:05           60       87 N/A
 
 Total number of neighbors 5
+cumulus@leaf01:mgmt:~$
+
 cumulus@leaf01:mgmt:~$ nv show vrf default router bgp neighbor
 
 AS - Remote Autonomous System, Afi-Safi - Address family, PfxSent - Transmitted
@@ -1156,7 +1175,7 @@ vxlan-interface    vxlan48
 ```
 Or using the NCLU commands:
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp evpn vni
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn vni'
 Advertise Gateway Macip: Disabled
 Advertise SVI Macip: Enabled
 Advertise All VNI flag: Enabled
@@ -1165,21 +1184,21 @@ VXLAN flooding: Enabled
 Number of L2 VNIs: 3
 Number of L3 VNIs: 2
 Flags: * - Kernel
-  VNI        Type RD                    Import RT                 Export RT                 MAC-VRF Site-of-Origin    Tenant VRF
-* 20         L2   10.10.10.1:5          65101:20                  65101:20                                            RED
-* 30         L2   10.10.10.1:6          65101:30                  65101:30                                            BLUE
-* 10         L2   10.10.10.1:4          65101:10                  65101:10                                            RED
-* 4002       L3   10.10.10.1:2          65101:4002                65101:4002                                          BLUE
-* 4001       L3   10.10.10.1:3          65101:4001                65101:4001                                          RED
+  VNI        Type RD                    Import RT                 Export RT                 MAC-VRF Site-of-Origin    Tenant VRF                          
+* 20         L2   10.10.10.1:4          65101:20                  65101:20                                            RED                                 
+* 30         L2   10.10.10.1:5          65101:30                  65101:30                                            BLUE                                
+* 10         L2   10.10.10.1:6          65101:10                  65101:10                                            RED                                 
+* 4002       L3   10.10.10.1:2          65101:4002                65101:4002                                          BLUE                                
+* 4001       L3   10.10.10.1:3          65101:4001                65101:4001                                          RED             
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show evpn vni
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show evpn vni'
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               10       13       4               RED
-30         L2   vxlan48               10       13       4               BLUE
-20         L2   vxlan48               10       13       4               RED
-4001       L3   vxlan48               4        4        n/a             RED
-4002       L3   vxlan48               4        4        n/a             BLUE
+10         L2   vxlan48               12       10       4               RED
+30         L2   vxlan48               12       10       4               BLUE
+20         L2   vxlan48               12       10       4               RED
+4001       L3   vxlan48               3        3        n/a             RED
+4002       L3   vxlan48               3        3        n/a             BLUE
 
 cumulus@leaf01:mgmt:~$ nv show evpn vni
 
@@ -1305,7 +1324,7 @@ Address                  HWtype  HWaddress           Flags Mask            Iface
 ```
 Verify IPv4 routes are learned over L3VNI for inter-VLAN routed peers on VRFs RED and BLUE:
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf RED ipv4
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip route vrf RED'
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
@@ -1314,22 +1333,21 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        t - trapped, o - offload failure
 
 VRF RED:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:14:09
-C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:14:06
-C>* 10.1.10.0/24 is directly connected, vlan10, 00:14:06
-B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan4024_l3 onlink, weight 1, 00:13:57
-B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan4024_l3 onlink, weight 1, 00:13:56
-B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan4024_l3 onlink, weight 1, 00:13:56
-B>* 10.1.10.104/32 [20/0] via 10.0.1.34, vlan4024_l3 onlink, weight 1, 00:10:18
-C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:14:06
-C>* 10.1.20.0/24 is directly connected, vlan20, 00:14:06
-B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan4024_l3 onlink, weight 1, 00:13:57
-B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan4024_l3 onlink, weight 1, 00:13:56
-B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan4024_l3 onlink, weight 1, 00:13:56
-B>* 10.1.20.105/32 [20/0] via 10.0.1.34, vlan4024_l3 onlink, weight 1, 00:09:59
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:17:46
+C   10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 00:17:33
+C>* 10.1.10.0/24 is directly connected, vlan10, 00:17:33
+B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan4063_l3 onlink, weight 1, 00:17:33
+B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan4063_l3 onlink, weight 1, 00:14:16
+B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan4063_l3 onlink, weight 1, 00:14:16
+C   10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 00:17:33
+C>* 10.1.20.0/24 is directly connected, vlan20, 00:17:33
+B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan4063_l3 onlink, weight 1, 00:17:33
+B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan4063_l3 onlink, weight 1, 00:14:16
+B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan4063_l3 onlink, weight 1, 00:14:16
+cumulus@leaf01:mgmt:~$
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show route vrf BLUE ipv4
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip route vrf BLUE'
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
@@ -1338,13 +1356,13 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        t - trapped, o - offload failure
 
 VRF BLUE:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:14:35
-C * 10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 00:14:32
-C>* 10.1.30.0/24 is directly connected, vlan30, 00:14:32
-B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan4036_l3 onlink, weight 1, 00:14:23
-B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan4036_l3 onlink, weight 1, 00:14:22
-B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan4036_l3 onlink, weight 1, 00:14:22
-B>* 10.1.30.106/32 [20/0] via 10.0.1.34, vlan4036_l3 onlink, weight 1, 00:09:37
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 00:18:13
+C   10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 00:18:00
+C>* 10.1.30.0/24 is directly connected, vlan30, 00:18:00
+B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan4006_l3 onlink, weight 1, 00:18:00
+B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan4006_l3 onlink, weight 1, 00:14:43
+B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan4006_l3 onlink, weight 1, 00:14:43
+
 ```
 
 Verify that the MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
@@ -1372,7 +1390,7 @@ MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  E
 
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ net show bgp l2vpn evpn route type 2 | grep 4a:b0:2d:3f:16:ad
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn route type 2' | grep 4a:b0:2d:3f:16:ad
 *  [2]:[0]:[48]:[4a:b0:2d:3f:16:ad] RD 10.10.10.3:6
 *  [2]:[0]:[48]:[4a:b0:2d:3f:16:ad] RD 10.10.10.3:6
 *  [2]:[0]:[48]:[4a:b0:2d:3f:16:ad] RD 10.10.10.3:6
