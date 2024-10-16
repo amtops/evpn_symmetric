@@ -89,8 +89,9 @@ DOT_file_ext = f"{local_repo}/topology_ext_netq.dot"
 
 in1 = f"{CL_Version_old}"
 out1 = f"{CL_Version}"
-in1_dot = f"{CL_Version_old}.0"
-out1_dot = f"{CL_Version}.1"
+in1_dot = f"{CL_Version_old}"
+out1_dot_external = f"{CL_Version}"
+out1_dot_internal = f"{CL_Version}.0009"
 CL_Version_old1=CL_Version_old.replace(".","")
 in2 = f"-{CL_Version_old1}"
 CL_Version1=CL_Version.replace(".","")
@@ -117,8 +118,20 @@ def main():
     replace(file2, in1, out1)
     replace(file3, in1, out1)
     replace(file3, in2, out2)
-    replace(DOT_file, in1_dot, out1_dot)
-    replace(DOT_file_ext, in1_dot, out1_dot)
+    if (os.getenv('AIR_ENV') == "EXTERNAL") or (os.getenv('AIR_ENV') == "INTERNAL"):
+        AIR_URL_PATH_check = os.getenv('AIR_ENV')
+        if AIR_URL_PATH_check == "EXTERNAL":
+            replace(DOT_file, in1_dot, out1_dot_external)
+            replace(DOT_file_ext, in1_dot, out1_dot_external)
+        if AIR_URL_PATH_check == "INTERNAL":
+            replace(DOT_file, in1_dot, out1_dot_internal)
+            replace(DOT_file_ext, in1_dot, out1_dot_internal)
+
+    else:
+        print("Wrong AIR_ENV variable has been provided, fall back to EXTERNAL environment")
+        replace(DOT_file, in1_dot, out1_dot_external)
+        replace(DOT_file_ext, in1_dot, out1_dot_external)
+
     print(file1)
 #    subprocess.run(["git", "clone", repo_clone_url, local_repo])
 #    subprocess.run(["ls", local_repo])
