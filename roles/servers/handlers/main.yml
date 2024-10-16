@@ -1,7 +1,7 @@
 ---
-- name: restart networking
-  become: true
-  command: ifreload -a
+#- name: restart networking
+#  become: true
+#  command: ifreload -a
 
 - name: restart lldpd
   service:
