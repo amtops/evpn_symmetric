@@ -123,14 +123,17 @@ def main():
         if AIR_URL_PATH_check == "EXTERNAL":
             replace(DOT_file, in1_dot, out1_dot_external)
             replace(DOT_file_ext, in1_dot, out1_dot_external)
+            print("EXTERNAL AIR")
         if AIR_URL_PATH_check == "INTERNAL":
             replace(DOT_file, in1_dot, out1_dot_internal)
             replace(DOT_file_ext, in1_dot, out1_dot_internal)
+            print("INTERNAL AIR")
 
     else:
         print("Wrong AIR_ENV variable has been provided, fall back to EXTERNAL environment")
         replace(DOT_file, in1_dot, out1_dot_external)
         replace(DOT_file_ext, in1_dot, out1_dot_external)
+        print("EXTERNAL AIR")
 
     print(file1)
 #    subprocess.run(["git", "clone", repo_clone_url, local_repo])
