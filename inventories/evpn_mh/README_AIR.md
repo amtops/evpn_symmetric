@@ -326,9 +326,9 @@ Check `server03` and `server06` reachability to ensure that L3 inter-VLAN connec
 ```bash
 ubuntu@server01:~$ for srv in {30.103,30.106} ; do ping 10.1.${srv} -c 3; done
 PING 10.1.30.103 (10.1.30.103) 56(84) bytes of data.
-From 10.1.10.2 icmp_seq=1 Destination Host Unreachable
-From 10.1.10.2 icmp_seq=2 Destination Host Unreachable
-From 10.1.10.2 icmp_seq=3 Destination Host Unreachable
+From 10.1.10.3 icmp_seq=1 Destination Host Unreachable
+From 10.1.10.3 icmp_seq=2 Destination Host Unreachable
+From 10.1.10.3 icmp_seq=3 Destination Host Unreachable
 
 --- 10.1.30.103 ping statistics ---
 3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2047ms

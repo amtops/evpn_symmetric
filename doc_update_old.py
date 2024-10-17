@@ -2,6 +2,7 @@
 """ Python script updating documents with latest version and playbook file for CL banner conf"""
 
 import re
+import argparse
 import sys
 import os
 import git
@@ -61,6 +62,7 @@ def replace(filePath, text, subs, flags=0):
         file_contents = file.read()
         text_pattern = re.compile(re.escape(text), flags)
         file_contents = text_pattern.sub(subs, file_contents)
+        print(file_contents)
         file.seek(0)
         file.truncate()
         file.write(file_contents)
@@ -106,6 +108,25 @@ out2 = f"-{CL_Version1}"
 #git checkout evpn_demo_nvue_5.x
 
 def main():
+        
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--file", type=str, help="Input filename for text to be replaced")
+
+    parser.add_argument(
+        "-o", "--output", type=Path, help="Path to the output HTML file", default=Path.cwd() / "merged.html"
+    )
+    
+    parser.add_argument("--search", type=str, help="String to be searched and replaced")
+    parser.add_argument("--replace", type=str, help="String to replace")
+    args = parser.parse_args()
+    if args.file:
+        arg_file = args.file
+    if args.search:
+        arg_search = args.search
+    if args.replace:
+        arg_replace = args.replace
+
+    replace(arg_file,args.search,arg_replace)
   
 #    repo = git.Repo.clone_from(repo_clone_url, local_repo)
 #    repo = git.Repo(local_repo)
@@ -113,29 +134,29 @@ def main():
     print(Git_token)
     print(CL_Version)
     #calling the replace method
-    replace(file1, in1, out1)
-    replace(file1, in2, out2)
-    replace(file2, in1, out1)
-    replace(file3, in1, out1)
-    replace(file3, in2, out2)
-    if (os.getenv('AIR_ENV') == "EXTERNAL") or (os.getenv('AIR_ENV') == "INTERNAL"):
-        AIR_URL_PATH_check = os.getenv('AIR_ENV')
-        if AIR_URL_PATH_check == "EXTERNAL":
-            replace(DOT_file, in1_dot, out1_dot_external)
-            replace(DOT_file_ext, in1_dot, out1_dot_external)
-            print("EXTERNAL AIR")
-        if AIR_URL_PATH_check == "INTERNAL":
-            replace(DOT_file, in1_dot, out1_dot_internal)
-            replace(DOT_file_ext, in1_dot, out1_dot_internal)
-            print("INTERNAL AIR")
+    #replace(file1, in1, out1)
+    #replace(file1, in2, out2)
+    #replace(file2, in1, out1)
+    #replace(file3, in1, out1)
+    #replace(file3, in2, out2)
+#    if (os.getenv('AIR_ENV') == "EXTERNAL") or (os.getenv('AIR_ENV') == "INTERNAL"):
+#        AIR_URL_PATH_check = os.getenv('AIR_ENV')
+#        if AIR_URL_PATH_check == "EXTERNAL":
+#            replace(DOT_file, in1_dot, out1_dot_external)
+#            replace(DOT_file_ext, in1_dot, out1_dot_external)
+#            print("EXTERNAL AIR")
+#        if AIR_URL_PATH_check == "INTERNAL":
+#            replace(DOT_file, in1_dot, out1_dot_internal)
+#            replace(DOT_file_ext, in1_dot, out1_dot_internal)
+#            print("INTERNAL AIR")
 
-    else:
-        print("Wrong AIR_ENV variable has been provided, fall back to EXTERNAL environment")
-        replace(DOT_file, in1_dot, out1_dot_external)
-        replace(DOT_file_ext, in1_dot, out1_dot_external)
-        print("EXTERNAL AIR")
+#    else:
+#        print("Wrong AIR_ENV variable has been provided, fall back to EXTERNAL environment")
+#        replace(DOT_file, in1_dot, out1_dot_external)
+#        replace(DOT_file_ext, in1_dot, out1_dot_external)
+#        print("EXTERNAL AIR")
 
-    print(file1)
+
 #    subprocess.run(["git", "clone", repo_clone_url, local_repo])
 #    subprocess.run(["ls", local_repo])
 
