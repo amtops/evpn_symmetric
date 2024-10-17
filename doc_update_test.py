@@ -20,7 +20,6 @@ def replace(filePath, text, subs, flags=0):
         file_contents = file.read()
         text_pattern = re.compile(re.escape(text), flags)
         file_contents = text_pattern.sub(subs, file_contents)
-        print(file_contents)
         file.seek(0)
         file.truncate()
         file.write(file_contents)
