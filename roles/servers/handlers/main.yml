@@ -14,3 +14,9 @@
     name: chrony
     state: restarted
     enabled: true
+
+- name: restart networking
+  service: 
+    name: networking
+    state: restarted
+    enabled: true
