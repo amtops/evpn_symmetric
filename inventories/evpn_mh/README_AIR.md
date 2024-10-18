@@ -406,7 +406,7 @@ ubuntu@oob-mgmt-server:$ ssh cumulus@leaf01
 #  For any questions or technical support, visit our community site at:             #
 #  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################
-Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.179-1+cl5.10.1.0u25 (2023-08-04) x86_64
+Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.179-1+cl5.10.1u25 (2023-08-04) x86_64
 #####################################################################################
 #                     You are successfully logged in to: leaf01                     #
 #####################################################################################
@@ -417,7 +417,7 @@ cumulus@leaf01:mgmt:~$ nv config show
     model: VX
     nvue-api-version: nvue_v1
     rev-id: 1.0
-    version: Cumulus Linux 5.10.1.0
+    version: Cumulus Linux 5.10.1
 - set:
     bridge:
       domain:
@@ -2089,12 +2089,12 @@ iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
 ubuntu@oob-mgmt-server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1.0 (Linux Kernel 5.10.179-1+cl5.10.1.0u25)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1 (Linux Kernel 5.10.179-1+cl5.10.1u25)"
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
 ubuntu@oob-mgmt-server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1.0 (Linux Kernel 5.10.179-1+cl5.10.1.0u25)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1 (Linux Kernel 5.10.179-1+cl5.10.1u25)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
 iso.3.6.1.2.1.1.3.0 = Timeticks: (1029673) 2:51:36.73
 iso.3.6.1.2.1.1.4.0 = STRING: "root"

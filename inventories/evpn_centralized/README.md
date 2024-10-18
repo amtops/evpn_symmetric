@@ -527,7 +527,7 @@ ubuntu@server:~$ ssh cumulus@leaf01
 #  For any questions or technical support, visit our community site at:             #
 #  https://www.nvidia.com/en-us/support                                             #
 #####################################################################################
-Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.179-1+cl5.10.1.0u25 (2023-08-04) x86_64
+Linux leaf01 5.10.0-cl-1-amd64 #1 SMP Debian 5.10.179-1+cl5.10.1u25 (2023-08-04) x86_64
 #####################################################################################
 #                     You are successfully logged in to: leaf01                     #
 #####################################################################################
@@ -1052,7 +1052,7 @@ anycast-ip              10.0.1.12                  10.0.1.12                  -
 bridge-priority         32768                      32768                      -
 bridge-stp              on                         on                         -
 bridge-type             vlan-aware                 vlan-aware                 -
-clag-pkg-version        1.6.0-cl5.10.1.0u15           1.6.0-cl5.10.1.0u15           -
+clag-pkg-version        1.6.0-cl5.10.1u15           1.6.0-cl5.10.1u15           -
 clag-protocol-version   1.6.1                      1.6.1                      -
 peer-ip                 fe80::4ab0:2dff:fe8e:4901  fe80::4ab0:2dff:fe8e:4901  -
 peerlink-bridge-member  Yes                        Yes                        -
@@ -1613,13 +1613,13 @@ iso.3.6.1.2.1.1.5.0 = STRING: "leaf01"
 ```
 ```bash
 ubuntu@server:~$ snmpget -v2c -c public 192.168.200.6 iso.3.6.1.2.1.1.1.0
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1 (Linux Kernel 5.10.179-1+cl5.10.1.0u25)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1 (Linux Kernel 5.10.179-1+cl5.10.1u25)"
 
 ```
 You can examine all MIBs by running `snmpwalk` command:
 ```bash
 ubuntu@server:~$ snmpwalk -v2c -c public 192.168.200.6 | head
-iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1 (Linux Kernel 5.10.179-1+cl5.10.1.0u25)"
+iso.3.6.1.2.1.1.1.0 = STRING: "Cumulus-Linux 5.10.1 (Linux Kernel 5.10.179-1+cl5.10.1u25)"
 iso.3.6.1.2.1.1.2.0 = OID: iso.3.6.1.4.1.40310
 iso.3.6.1.2.1.1.3.0 = Timeticks: (1777064) 4:56:10.64
 iso.3.6.1.2.1.1.4.0 = STRING: "root"
