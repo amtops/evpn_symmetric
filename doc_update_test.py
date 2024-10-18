@@ -70,12 +70,13 @@ def main():
         arg_file = args.file
     if args.search:
         arg_search = args.search
-    if args.replace:
-        if args.dailybuild:
-            if ((args.file == "topology.dot") or (args.file == "topology_ext_netq.dot")) and (os.getenv('AIR_ENV') == "INTERNAL"):
-                arg_replace = args.replace + "." + arg_dailybuild
+    if (args.replace and args.dailybuild):
+        if ((args.file == "topology.dot") or (args.file == "topology_ext_netq.dot")) and (os.getenv('AIR_ENV') == "INTERNAL"):
+            arg_replace = args.replace + "." + arg_dailybuild
         else:
             arg_replace = args.replace
+    if (args.replace and not(args.dailybuild)):
+        arg_replace = args.replace
 
     replace(arg_file, arg_search, arg_replace)
   
