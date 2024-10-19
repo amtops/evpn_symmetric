@@ -39,3 +39,4 @@
     mode: 0644
   notify: restart networking
   when: (inventory_hostname in groups["fw"]) or (inventory_hostname == 'server07') or (inventory_hostname == 'server08')
+
