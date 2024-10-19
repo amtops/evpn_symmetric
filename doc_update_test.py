@@ -36,9 +36,9 @@ def replace(arg_file, arg_search, arg_replace, flags=0):
 def main():
         
     parser = argparse.ArgumentParser()
-    parser.add_argument("--file", type=str, help="Input filename for text to be replaced")
-    parser.add_argument("--search", type=str, help="String to be searched and replaced")
-    parser.add_argument("--replace", type=str, help="String to replace")
+    parser.add_argument('--file', type=str, help="Input filename for text to be replaced")
+    parser.add_argument('--search', type=str, help="String to be searched and replaced")
+    parser.add_argument('--replace', type=str, help="String to replace")
     parser.add_argument("--dailybuild", type=str, help="daily build number")
     args = parser.parse_args()
     
@@ -54,7 +54,7 @@ def main():
             arg_replace = args.replace + "." + arg_dailybuild
         else:
             arg_replace = args.replace
-    if (args.replace and not(args.dailybuild)):        
+    if not(args.dailybuild):        
         arg_replace = args.replace
 
     replace(arg_file, arg_search, arg_replace)
