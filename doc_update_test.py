@@ -43,8 +43,8 @@ def main():
     args = parser.parse_args()
     
 
-    if args.dailybuild:
-        arg_dailybuild = args.dailybuild
+#    if args.dailybuild:
+#        arg_dailybuild = args.dailybuild
     if args.file:
         arg_file = args.file
     if args.search:
@@ -52,7 +52,7 @@ def main():
     if args.replace:
         if args.dailybuild:
             if ((args.file == "topology.dot") or (args.file == "topology_ext_netq.dot") or (args.file == "topology_test.dot")) and (os.getenv('AIR_ENV') == "INTERNAL"):
-                arg_replace = args.replace + "." + arg_dailybuild
+                arg_replace = args.replace + "." + args.dailybuild
             else:
                 arg_replace = args.replace
         else:     
