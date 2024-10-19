@@ -39,7 +39,7 @@ def main():
     parser.add_argument('--file', type=str, help="Input filename for text to be replaced")
     parser.add_argument('--search', type=str, help="String to be searched and replaced")
     parser.add_argument('--replace', type=str, help="String to replace")
-    parser.add_argument("--dailybuild", type=str, help="daily build number")
+    parser.add_argument("--dailybuild", type=str, nargs='?', const='', help="daily build number")
     args = parser.parse_args()
     
 
