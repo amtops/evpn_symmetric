@@ -27,9 +27,9 @@
               nvapply: {}
               sudo: {}
         user:
-          cumulus:
-            full-name: cumulus,,,
-            hashed-password: $5$.bZqNaSoq2PqQPCV$LKR8zu5u7whr1F8YRLYtOrO7NaF9kE7EEHw.ER3ylO4
+          {{ cumulus_user }}
+            full-name: {{ cumulus_user }},,,
+            hashed-password: {{ cumulus_hashed_passord }}
             role: system-admin
       api:
         state: enabled
