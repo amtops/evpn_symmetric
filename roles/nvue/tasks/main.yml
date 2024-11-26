@@ -15,6 +15,9 @@
 - name: nvue config save
   ansible.builtin.shell: nv config save
 
+- name: nvue config save in set format
+  ansible.builtin.shell: nv config show -o commands > ~/startup_set.yaml
+
 - name: Update console banner 
   lineinfile:
     path: "{{ item }}"
@@ -27,7 +30,7 @@
   replace:
     path: "{{ item }}"
     regexp:  '# Password: cumulus                                                        #'
-    replace: "# Password: CumulusLinux!                                                  #"
+    replace: "# Password: Cumu1usLinux!                                                  #"
   with_items:
     - /etc/issue 
 
