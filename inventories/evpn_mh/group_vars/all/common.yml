@@ -19,3 +19,13 @@ pim:
   keepalive: 3600
   rp_mcast_range: 224.1.1.0/24
   rpaddr: 10.10.100.100/32
+
+  timezone: Etc/UTC
+snmp_server:
+  listening_address:
+    - "all"
+    - "all-v6"
+  rocommunity: public
+  rocommunity_access: any
+  vrf: mgmt
+  
