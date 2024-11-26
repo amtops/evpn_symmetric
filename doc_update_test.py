@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-""" Python script updating documents with latest version and playbook file for CL banner conf"""
+""" Python script updating documents with latest version and playbook file for CL banner conf """
+""" HOW to Use """
+""" python doc_update_test.py --file inventories/$EVPN_DEMO_ENV/README.md --search $VERSION_old --replace $VERSION """
+""" python doc_update_test.py --file README-test.md --search 5.10.1 --replace 5.11.0 """
 
 import re
 import argparse
@@ -61,7 +64,26 @@ def main():
 #        else:     
 #            arg_replace = args.replace
 
-    replace(arg_file, arg_search, arg_replace)
+### README Files ###
+#  cumulus-linux-5101/
+        if (("README.md" in args.file) or ("README_AIR.md" in args.file) or ("README-test.md" in args.file)):
+            print("match")
+            ### First Pass ###
+            replace(arg_file, arg_search, arg_replace)
+            arg_search = re.sub('\.', '', arg_search)
+#            arg_search = arg_search[:-1]
+            arg_search = "cumulus-linux-" + arg_search + "/"
+            arg_replace = re.sub('\.', '', arg_replace)
+            arg_replace = arg_replace[:-1]
+            arg_replace = "cumulus-linux-" + arg_replace + "/"
+            ### Second Pass ###
+            replace(arg_file, arg_search, arg_replace)
+        else:
+            replace(arg_file, arg_search, arg_replace)
+
+#    replace(arg_file, arg_search, arg_replace)
+
+
 
 
 if __name__ == '__main__':
