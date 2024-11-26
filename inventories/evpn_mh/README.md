@@ -1478,37 +1478,22 @@ source
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp sum'
+cumulus@leaf01:mgmt:~$ nv show vrf default router bgp neighbor brief
 
-IPv4 Unicast Summary (VRF default):
-BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 15
-RIB entries 21, using 4032 bytes of memory
-Peers 4, using 79 KiB of memory
-Peer groups 1, using 64 bytes of memory
+AS - Remote Autonomous System, PeerEstablishedTime - Peer established time in
+UTC format, UpTime - Uptime in milliseconds, Afi-Safi - Address family, PfxSent
+- Transmitted prefix counter, PfxRcvd - Recieved prefix counter
 
-Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-spine01(swp51)  4      65100      2355      2363        0    0    0 01:50:11            7       11 N/A
-spine02(swp52)  4      65100      2389      2363        0    0    0 01:50:11            7       11 N/A
-spine03(swp53)  4      65100      2355      2363        0    0    0 01:50:11            7       11 N/A
-spine04(swp54)  4      65100      2374      2363        0    0    0 01:50:11            7       11 N/A
-
-Total number of neighbors 4
-
-L2VPN EVPN Summary (VRF default):
-BGP router identifier 10.10.10.1, local AS number 65101 vrf-id 0
-BGP table version 0
-RIB entries 47, using 9024 bytes of memory
-Peers 4, using 79 KiB of memory
-Peer groups 1, using 64 bytes of memory
-
-Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-spine01(swp51)  4      65100      2355      2363        0    0    0 01:50:11           87      117 N/A
-spine02(swp52)  4      65100      2389      2363        0    0    0 01:50:11           87      117 N/A
-spine03(swp53)  4      65100      2355      2363        0    0    0 01:50:11           87      117 N/A
-spine04(swp54)  4      65100      2374      2363        0    0    0 01:50:11           87      117 N/A
-
-Total number of neighbors 4
+Neighbor  AS     State        PeerEstablishedTime   UpTime   MsgRcvd  MsgSent  Afi-Safi      PfxSent  PfxRcvd
+--------  -----  -----------  --------------------  -------  -------  -------  ------------  -------  -------
+swp51     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
+                                                                               l2vpn-evpn    120      90
+swp52     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
+                                                                               l2vpn-evpn    120      90
+swp53     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
+                                                                               l2vpn-evpn    120      90
+swp54     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
+                                                                               l2vpn-evpn    120      90
 cumulus@leaf01:mgmt:~$
 ```
 Verify EVPN VNI entries (use per VNI command):
