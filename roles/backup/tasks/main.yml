@@ -17,6 +17,16 @@
     fail_on_missing: false
     flat: true
   loop: '{{ backup_switch.files|default( [ "/etc/nvue.d/startup.yaml" ] ) }}'
+  become: true
+  when: inventory_hostname in groups["leaf"] or inventory_hostname in groups["spine"] or inventory_hostname in groups["border"]
+
+
+- name: Fetch SET config from remote switch and save to the config directory
+  fetch:
+    src: "{{ item }}"
+    dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/" + inventory_hostname ) }}{{ item }}'
+    fail_on_missing: false
+    flat: true
   loop: '{{ backup_switch.files|default( [ "/root/startup_set.yaml" ] ) }}'
   become: true
   when: inventory_hostname in groups["leaf"] or inventory_hostname in groups["spine"] or inventory_hostname in groups["border"]
