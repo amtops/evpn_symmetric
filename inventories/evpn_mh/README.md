@@ -571,7 +571,11 @@ Although Cumulus Linux 5.11.0 uses NVUE `configuration` commands.
 
 In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on the `border01`.
 
-Configuration of `leaf01`: [backup](inventories/evpn_mh/config/leaf01/etc/nvue.d/startup.yaml)
+Configuration of `leaf01`: 
+```bash
+cumulus@leaf01:mgmt:~$ nv config show
+```
+[Configuration backup](inventories/evpn_mh/config/leaf01/etc/nvue.d/startup.yaml)
 
 Border leaf extra PIM RP configuration (and an additioanl loopback IP address for PIM):
 ```bash
@@ -595,138 +599,9 @@ Border leaf extra PIM RP configuration (and an additioanl loopback IP address fo
 You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show -o commands
-nv set bridge domain br_default type vlan-aware
-nv set bridge domain br_default vlan 10 vni 10 flooding enable on
-nv set bridge domain br_default vlan 10 vni 10 flooding multicast-group 224.1.1.10
-nv set bridge domain br_default vlan 20 vni 20 flooding enable on
-nv set bridge domain br_default vlan 20 vni 20 flooding multicast-group 224.1.1.20
-nv set bridge domain br_default vlan 30 vni 30 flooding enable on
-nv set bridge domain br_default vlan 30 vni 30 flooding multicast-group 224.1.1.30
-nv set evpn enable on
-nv set evpn multihoming enable on
-nv set evpn multihoming startup-delay 10
-nv set evpn route-advertise svi-ip on
-nv set interface bond1 bond member swp1
-nv set interface bond1 bridge domain br_default access 10
-nv set interface bond1 evpn multihoming segment local-id 1
-nv set interface bond1-3 bond lacp-bypass on
-nv set interface bond1-3 bond mode lacp
-nv set interface bond1-3 bridge domain br_default stp admin-edge on
-nv set interface bond1-3 bridge domain br_default stp auto-edge on
-nv set interface bond1-3 bridge domain br_default stp bpdu-guard on
-nv set interface bond1-3 evpn multihoming segment df-preference 50000
-nv set interface bond1-3 evpn multihoming segment enable on
-nv set interface bond1-3 evpn multihoming segment mac-address 44:38:39:BE:EF:AA
-nv set interface bond1-3 link mtu 9216
-nv set interface bond1-3 type bond
-nv set interface bond2 bond member swp2
-nv set interface bond2 bridge domain br_default access 20
-nv set interface bond2 evpn multihoming segment local-id 2
-nv set interface bond3 bond member swp3
-nv set interface bond3 bridge domain br_default access 30
-nv set interface bond3 evpn multihoming segment local-id 3
-nv set interface eth0 ip address 192.168.200.6/24
-nv set interface eth0 ip vrf mgmt
-nv set interface eth0 type eth
-nv set interface lo ip address 10.10.10.1/32
-nv set interface lo router pim address-family ipv4-unicast use-source 10.10.10.1
-nv set interface lo type loopback
-nv set interface lo,swp51-54,vlan10,20,30 router pim enable on
-nv set interface swp51-54 evpn multihoming uplink on
-nv set interface swp51-54 link state up
-nv set interface swp51-54 type swp
-nv set interface vlan10 ip address 10.1.10.2/24
-nv set interface vlan10 ip vrr address 10.1.10.1/24
-nv set interface vlan10 ip vrr mac-address 00:00:00:00:00:10
-nv set interface vlan10 vlan 10
-nv set interface vlan10,20 ip vrf RED
-nv set interface vlan10,20,30 ip igmp enable on
-nv set interface vlan10,20,30 ip vrr enable on
-nv set interface vlan10,20,30 ip vrr state up
-nv set interface vlan10,20,30 type svi
-nv set interface vlan20 ip address 10.1.20.2/24
-nv set interface vlan20 ip vrr address 10.1.20.1/24
-nv set interface vlan20 ip vrr mac-address 00:00:00:00:00:20
-nv set interface vlan20 vlan 20
-nv set interface vlan30 ip address 10.1.30.2/24
-nv set interface vlan30 ip vrf BLUE
-nv set interface vlan30 ip vrr address 10.1.30.1/24
-nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
-nv set interface vlan30 vlan 30
-nv set nve vxlan arp-nd-suppress on
-nv set nve vxlan enable on
-nv set nve vxlan source address 10.10.10.1
-nv set router bgp enable on
-nv set router bgp graceful-restart mode helper-only
-nv set router pim enable on
-nv set router pim timers keepalive 3600
-nv set router vrr enable on
-nv set service dns mgmt server 1.1.1.1
-nv set service dns mgmt server 8.8.8.8
-nv set service ntp mgmt server 0.cumulusnetworks.pool.ntp.org iburst on
-nv set service ntp mgmt server 1.cumulusnetworks.pool.ntp.org iburst on
-nv set service ntp mgmt server 2.cumulusnetworks.pool.ntp.org iburst on
-nv set service ntp mgmt server 3.cumulusnetworks.pool.ntp.org iburst on
-nv set service snmp-server enable on
-nv set service snmp-server listening-address all vrf mgmt
-nv set service snmp-server listening-address all-v6 vrf mgmt
-nv set service snmp-server readonly-community public access any
-nv set service syslog mgmt server 192.168.200.1
-nv set system global anycast-mac 44:38:39:BE:EF:AA
-nv set system hostname leaf01
-nv set system message post-login '#####################################################################################
-#                     You are successfully logged in to: leaf01                     #
-#####################################################################################'
-nv set system message pre-login '#####################################################################################
-#  Welcome to NVIDIA Cumulus VX (TM) 5.11.0                                            #
-#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
-#  for experiencing, testing and prototyping NVIDIA Cumulus'"'"' latest technology.     #
-#  For any questions or technical support, visit our community site at:             #
-#  https://www.nvidia.com/en-us/support                                             #
-#####################################################################################'
-nv set system timezone Etc/UTC
-nv set vrf BLUE evpn enable on
-nv set vrf BLUE evpn vni 4002
-nv set vrf BLUE router bgp address-family ipv4-unicast enable on
-nv set vrf BLUE router bgp address-family ipv4-unicast redistribute connected enable on
-nv set vrf BLUE router bgp address-family l2vpn-evpn enable on
-nv set vrf BLUE router bgp autonomous-system 65101
-nv set vrf BLUE router bgp enable on
-nv set vrf BLUE router bgp router-id 10.10.10.1
-nv set vrf RED evpn enable on
-nv set vrf RED evpn vni 4001
-nv set vrf RED router bgp address-family ipv4-unicast enable on
-nv set vrf RED router bgp address-family ipv4-unicast redistribute connected enable on
-nv set vrf RED router bgp address-family l2vpn-evpn enable on
-nv set vrf RED router bgp autonomous-system 65101
-nv set vrf RED router bgp enable on
-nv set vrf RED router bgp router-id 10.10.10.1
-nv set vrf default router bgp address-family ipv4-unicast enable on
-nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on
-nv set vrf default router bgp address-family l2vpn-evpn enable on
-nv set vrf default router bgp autonomous-system 65101
-nv set vrf default router bgp enable on
-nv set vrf default router bgp neighbor swp51 peer-group underlay
-nv set vrf default router bgp neighbor swp51 type unnumbered
-nv set vrf default router bgp neighbor swp52 peer-group underlay
-nv set vrf default router bgp neighbor swp52 type unnumbered
-nv set vrf default router bgp neighbor swp53 peer-group underlay
-nv set vrf default router bgp neighbor swp53 type unnumbered
-nv set vrf default router bgp neighbor swp54 peer-group underlay
-nv set vrf default router bgp neighbor swp54 type unnumbered
-nv set vrf default router bgp peer-group underlay address-family l2vpn-evpn enable on
-nv set vrf default router bgp peer-group underlay bfd detect-multiplier 3
-nv set vrf default router bgp peer-group underlay bfd enable on
-nv set vrf default router bgp peer-group underlay bfd min-rx-interval 300
-nv set vrf default router bgp peer-group underlay bfd min-tx-interval 300
-nv set vrf default router bgp peer-group underlay remote-as external
-nv set vrf default router bgp router-id 10.10.10.1
-nv set vrf default router pim address-family ipv4 rp 10.10.100.100 group-range 224.1.1.0/24
-nv set vrf default router pim ecmp enable on
-nv set vrf default router pim enable on
-nv set vrf mgmt router static 0.0.0.0/0 address-family ipv4-unicast
-nv set vrf mgmt router static 0.0.0.0/0 via 192.168.200.1 type ipv4-address
 ```
+[Configuration backup of nv set config](inventories/evpn_mh/config/leaf01/startup_set.yaml)
+
 
 ```bash
 cumulus@border01:mgmt:~$ nv config show -o commands
