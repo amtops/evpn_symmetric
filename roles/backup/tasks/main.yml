@@ -23,8 +23,8 @@
 
 - name: Fetch SET config from remote switch and save to the config directory
   fetch:
-    src: [ "/root/startup_set.yaml" ]
-    dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/" + inventory_hostname ) }}[ "/root/startup_set.yaml" ]'
+    src: "/root/startup_set.yaml"
+    dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/" + inventory_hostname ) }}"/root/startup_set.yaml"'
     fail_on_missing: false
     flat: true
   loop: '{{ backup_switch.files|default( [ "/root/startup_set.yaml" ] ) }}'
