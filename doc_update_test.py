@@ -67,7 +67,6 @@ def main():
 ### README Files ###
 #  cumulus-linux-5101/
         if (("README.md" in args.file) or ("README_AIR.md" in args.file) or ("README-test.md" in args.file)):
-            print("match")
             ### First Pass ###
             replace(arg_file, arg_search, arg_replace)
             arg_search = re.sub('\.', '', arg_search)
