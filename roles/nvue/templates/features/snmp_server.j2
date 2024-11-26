@@ -1,5 +1,4 @@
       snmp-server:
-        state: enabled
         listening-address:
 {% for address in snmp_server.listening_address %}
           {{ address }}:
@@ -9,4 +8,6 @@
           {{ snmp_server.rocommunity }}:
             access:
               {{ snmp_server.rocommunity_access }}: {}
-              
+        state: enabled
+
+
