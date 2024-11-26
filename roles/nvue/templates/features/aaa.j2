@@ -27,7 +27,7 @@
               nvapply: {}
               sudo: {}
         user:
-          {{ cumulus_user }}
+          {{ cumulus_user }}:
             full-name: {{ cumulus_user }}
             hashed-password: {{ cumulus_hashed_passord }}
             role: system-admin
