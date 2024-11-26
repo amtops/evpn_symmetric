@@ -1,5 +1,5 @@
       snmp-server:
-        enable: on
+        state: enabled
         listening-address:
 {% for address in snmp_server.listening_address %}
           {{ address }}:
