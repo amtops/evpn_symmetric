@@ -571,9 +571,7 @@ Although Cumulus Linux 5.11.0 uses NVUE `configuration` commands.
 
 In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on the `border01`.
 
-Configuration of `leaf01`:  
-
-[backup](inventories/evpn_mh/config/leaf01/etc/nvue.d/startup.yml)
+Configuration of `leaf01`: [backup](inventories/evpn_mh/config/leaf01/etc/nvue.d/startup.yaml)
 
 Border leaf extra PIM RP configuration (and an additioanl loopback IP address for PIM):
 ```bash
