@@ -7,8 +7,8 @@
       global:
         anycast-mac: {{ global_anycast_mac }}
 {% endif %}
-{% if ntp.timezone is defined %}
-      timezone: {{ ntp.timezone }}
+{% if timezone is defined %}
+      timezone: {{ timezone }}
 {% endif %}
 {% include './features/message.j2' %}
 
