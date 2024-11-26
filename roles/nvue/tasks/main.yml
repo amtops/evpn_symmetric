@@ -16,7 +16,7 @@
   ansible.builtin.shell: nv config save
 
 - name: nvue config save in set format
-  ansible.builtin.shell: nv config show -o commands > ~/startup_set.yaml
+  ansible.builtin.shell: nv config show -o commands > /root/startup_set.yaml
 
 - name: Update console banner 
   lineinfile:
