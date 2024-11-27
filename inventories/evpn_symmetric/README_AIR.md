@@ -425,46 +425,28 @@ To view the startup-configuration, you can print the `startup.yaml` file by `sud
 Verify bridge `br_default` is configured correctly:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
-                 operational  applied
----------------  -----------  ----------
-ageing           1800         1800
-encap            802.1Q       802.1Q
-mac-address                   auto
-type             vlan-aware   vlan-aware
-untagged         1            1
-vlan-vni-offset               0
-multicast
-  snooping
-    enable       off          off
-    querier
-      enable     off
-stp
-  mode           rstp         rstp
-  priority       32768        32768
-  state          up           up
-  [vlan]         0
-  [counters]     bond1
-  [counters]     bond2
-  [counters]     bond3
-  [counters]     peerlink
-  [counters]     vxlan48
-  [port]         bond1
-  [port]         bond2
-  [port]         bond3
-  [port]         peerlink
-  [port]         vxlan48
-[vlan]           10           10
-[vlan]           20           20
-[vlan]           30           30
-[vlan]           4024
-[vlan]           4036
-[mdb]
-[port]           bond1
-[port]           bond2
-[port]           bond3
-[port]           peerlink
-[port]           vxlan48
-[router-port]    1
+Bridge info:
+    mac-address         : 44:38:39:22:01:0b
+    type                : vlan-aware
+    encap               : 802.1Q
+    ageing              : 1800
+    stp mode            : rstp
+    vlan-vni-offset     : 0
+
+Bridge Vlan Info :
+untagged      tagged
+------------- ---------------------------------------------------
+1             10,20,30
+
+Bridge Port Info:
+Port           State
+-------------- ---------------
+bond1          forwarding
+bond2          forwarding
+bond3          forwarding
+vxlan48        forwarding
+
+cumulus@leaf01:mgmt:~$
 ```
 Verify MLAG operational state:
 ```bash
