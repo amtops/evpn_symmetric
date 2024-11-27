@@ -573,7 +573,7 @@ rtt min/avg/max/mdev = 1.429/1.748/2.329/0.413 ms
 
 ### Switches Configuration 
 
-Although Cumulus Linux 5.11.0 uses NVUE `configuration` commands.
+Although Cumulus Linux 5.11.0 uses NVUE configuration commands.
 
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as a reference.  
 
@@ -590,7 +590,7 @@ cumulus@leaf01:mgmt:~$ nv config show -o commands
 [Configuration backup of nv set config](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.x/inventories/evpn_centralized/config/leaf01/startup_set.yaml)
 
 
-To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
+To view the startup-configuration, you can print the `startup.yaml` file by `sudo cat /etc/nvue.d/startup.yaml`.
 
 **Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-511/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 
@@ -925,7 +925,7 @@ Flags: * - Kernel
 * 4001       L3   10.10.10.1:3          65101:4001                65101:4001                                          RED          
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show evpn vni'
+cumulus@leaf01:mgmt:~$ nv show evpn vni -o raw
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
 10         L2   vxlan48               12       10       4               RED
 30         L2   vxlan48               12       10       4               BLUE

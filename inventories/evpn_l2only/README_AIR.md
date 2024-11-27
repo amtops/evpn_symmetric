@@ -310,7 +310,7 @@ From 10.1.10.101 icmp_seq=3 Destination Host Unreachable
 
 ### Switches Configuration 
 
-Although Cumulus Linux 5.11.0 uses NVUE `configuration` commands.
+Although Cumulus Linux 5.11.0 uses NVUE configuration commands.
 
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01` as a reference. 
 
@@ -328,7 +328,7 @@ cumulus@leaf01:mgmt:~$ nv config show -o commands
 
 
 
-To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
+To view the startup-configuration, you can print the `startup.yaml` file by `sudo cat /etc/nvue.d/startup.yaml`.
 
 **Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-511/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 

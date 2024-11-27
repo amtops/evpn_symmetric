@@ -510,7 +510,7 @@ rtt min/avg/max/mdev = 2.052/2.375/2.845/0.340 ms
 ### Switches Configuration
 
 
-Although Cumulus Linux 5.11.0 uses NVUE `configuration` commands.
+Although Cumulus Linux 5.11.0 uses NVUE configuration commands.
 
 
 In the verification steps below, we use the combination of NVUE, Linux and NCLU commands. We present all outputs on `leaf01`. As the border leaves are the default gateway VTEPs, they will host the SVI (and VRR) as subnets gateway which is advertised using the `nv set evpn route-advertise default-gateway on` command. 
@@ -604,7 +604,7 @@ nv set interface vlan30 ip vrr mac-address 00:00:00:00:00:30
 nv set interface vlan30 vlan 30
 ```
 
-To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
+To view the startup-configuration, you can print the `startup.yaml` file by `sudo cat /etc/nvue.d/startup.yaml`.
 
 **Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-511/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 

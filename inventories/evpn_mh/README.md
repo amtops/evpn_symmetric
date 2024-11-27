@@ -567,7 +567,7 @@ rtt min/avg/max/mdev = 1.918/2.350/3.133/0.557 ms
 
 ### Switches Configuration 
 
-Although Cumulus Linux 5.11.0 uses NVUE `configuration` commands.
+Although Cumulus Linux 5.11.0 uses NVUE configuration commands.
 
 In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on the `border01`.
 
@@ -612,7 +612,7 @@ nv set vrf default router pim msdp-mesh-group rpmesh source-address 10.10.10.63
 nv set interface lo ip address 10.10.100.100/32
 ```
 
-To view the startup-configuration, you can print the `startup.yaml` file by `cat /etc/nvue.d/startup.yaml`.
+To view the startup-configuration, you can print the `startup.yaml` file by `sudo cat /etc/nvue.d/startup.yaml`.
 
 **Note:** NVUE is a declarative CLI that allows you to handle switch configuration as a regular Git repository. It uses a Git-based configuration engine to enable commit, revert, branch, stash and diff behaviors. Check out the [Configuration Management Commands](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-511/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/#configuration-management-commands) for more information.
 
@@ -1576,7 +1576,7 @@ Flags: * - Kernel
 * 4001       L3   10.10.10.1:7          65101:4001                65101:4001                                          RED
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show evpn vni'
+cumulus@leaf01:mgmt:~$ nv show evpn vni -o raw
 VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
 10         L2   vxlan48               10       10       3               RED
 30         L2   vxlan48               10       10       3               BLUE
