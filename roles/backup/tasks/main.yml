@@ -10,7 +10,7 @@
   tags:
     - local
 
-- name: Fetch config from remote switch and save to the config directory
+- name: Fetch config (/etc/nvue.d/startup.yaml) from remote switch and save to the config directory
   fetch:
     src: "/etc/nvue.d/startup.yaml"
     dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/" + inventory_hostname ) }}/startup.yaml'
@@ -21,7 +21,7 @@
   when: inventory_hostname in groups["leaf"] or inventory_hostname in groups["spine"] or inventory_hostname in groups["border"]
 
 
-- name: Fetch SET config from remote switch and save to the config directory
+- name: Fetch config (/root/startup_set.yaml) from remote switch and save to the config directory
   fetch:
     src: "/root/startup_set.yaml"
     dest: '{{ backup.path|default( "../inventories/" + fabric_name + "/config/" + inventory_hostname ) }}/startup_set.yaml'
