@@ -1,5 +1,9 @@
 <!-- AIR:tour -->
 
+# Topology
+
+![air_simulation](CL_demo_reference_topology.png) 
+
 # Layer 2 Extension with EVPN ControI Plane
 
 This environment demonstrates a best-practice configuration for deploying an extended layer 2 environment (L2 stretch). This type of network enables layer 2 domains to communicate over layer 3 fabrics with VXLAN tunnels using the EVPN control plane. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-513/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-513/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set the [EVPN Layer 2 Extension](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-513/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Basic-Configuration/) configuration on a redundanent pair of ToR switches and VXLAN-EVPN fabric.
