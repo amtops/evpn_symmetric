@@ -1,3 +1,7 @@
+# Topology
+
+![air_simulation](CL_demo_reference_topology.png) 
+
 # EVPN Centralized Routing Inventory
 
 This repository holds the best-practice configuration for deployment of the [EVPN Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#centralized-routing) with SVI as default gateways on the border leaf switches. In this demo, we demonstrate the [EVPN Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration using the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/).

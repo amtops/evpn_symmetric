@@ -1,5 +1,9 @@
 <!-- AIR:tour -->
 
+# Topology
+
+![air_simulation](CL_demo_reference_topology.png) 
+
 # EVPN Centralized Routing
 
 This environment demonstrates a best-practice configuration for deploying centralized inter-VLAN routing using EVPN control plane. In this demo, we use the [NVUE Object Model](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-Object-Model/) and [NVUE CLI](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/System-Configuration/NVIDIA-User-Experience-NVUE/NVUE-CLI/) to set the [EVPN Centralized Routing](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-512/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Configuration-Examples/#evpn-centralized-routing) configuration on a redundanent pair of active-active gateway ToR switches and VXLAN-EVPN fabric.
