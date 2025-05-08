@@ -2,7 +2,7 @@
 
 # Topology
 
-![air_simulation](CL_demo_reference_topology.png) 
+![air_simulation](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.x/CL_demo_reference_topology.png?ref_type=heads&inline=false) 
 
 # Distributed EVPN Symmetric Routing
 
