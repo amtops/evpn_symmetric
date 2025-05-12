@@ -22,14 +22,14 @@ graph "Cumulus Linux demo reference topology" {
   "fw1" [function="leaf" os="generic/ubuntu2204" mgmt_ip="192.168.200.20"]
   "fw2" [function="leaf" os="generic/ubuntu2204" mgmt_ip="192.168.200.21"]
   "netq-ts" [os="netq-ts-cloud-4.13.0" mgmt_ip="192.168.200.250"]
-    "leaf01":"swp49" -- "leaf02":"swp49"
-    "leaf01":"swp50" -- "leaf02":"swp50"
+    "leaf01":"swp49"--"leaf02":"swp49"
+    "leaf01":"swp50"--"leaf02":"swp50"
     "leaf03":"swp49" -- "leaf04":"swp49"
     "leaf03":"swp50" -- "leaf04":"swp50"
     "leaf01":"swp51" -- "spine01":"swp1"
-    "leaf01":"swp52" -- "spine02":"swp1"
-    "leaf01":"swp53" -- "spine03":"swp1"
-    "leaf01":"swp54" -- "spine04":"swp1"
+    "leaf01":"swp52"--"spine02":"swp1"
+    "leaf01":"swp53"--"spine03":"swp1"
+    "leaf01":"swp54"--"spine04":"swp1"
     "spine01":"swp2" -- "leaf02":"swp51"
     "leaf02":"swp52" -- "spine02":"swp2"
     "leaf02":"swp53" -- "spine03":"swp2"
