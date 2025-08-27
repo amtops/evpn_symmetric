@@ -1,5 +1,6 @@
 [all:vars]
 ansible_user=cumulus
+ansible_become_pass=Cumu1usLinux!
 ansible_ssh_pass=Cumu1usLinux!
 
 [server:vars]
