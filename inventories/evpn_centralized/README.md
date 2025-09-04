@@ -428,37 +428,31 @@ Log into `server01`:
 ```bash
 ubuntu@server:~$ ssh ubuntu@server01
 ubuntu@server01's password:
-Welcome to Ubuntu 18.04.6 LTS (GNU/Linux 4.15.0-200-generic x86_64)
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 5.15.0-124-generic x86_64)
 
  * Documentation:  https://help.ubuntu.com
  * Management:     https://landscape.canonical.com
- * Support:        https://ubuntu.com/advantage
+ * Support:        https://ubuntu.com/pro
 
-  System information as of Tue Mar 14 11:23:47 UTC 2023
 
-  System load:  0.0               Processes:             94
-  Usage of /:   24.9% of 9.29GB   Users logged in:       0
-  Memory usage: 43%               IP address for eth0:   192.168.200.10
-  Swap usage:   0%                IP address for uplink: 10.1.10.101
+Expanded Security Maintenance for Applications is not enabled.
 
- * Strictly confined Kubernetes makes edge and IoT secure. Learn how MicroK8s
-   just raised the bar for easy, resilient and secure K8s cluster deployment.
-
-   https://ubuntu.com/engage/secure-kubernetes-at-the-edge
-
-13 updates can be applied immediately.
+189 updates can be applied immediately.
+143 of these updates are standard security updates.
 To see these additional updates run: apt list --upgradable
 
-New release '20.04.5 LTS' available.
-Run 'do-release-upgrade' to upgrade to it.
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
 
 
-*** System restart required ***
+The list of available updates is more than a week old.
+To check for new updates run: sudo apt update
+
 #########################################################
 #      You are successfully logged in to: server01      #
 #########################################################
-Last login: Tue Mar 14 10:17:23 2023 from 192.168.200.1
-ubuntu@server01:~$
+Last login: Tue Aug 26 12:21:52 2025 from 192.168.200.1
+ubuntu@server01:~$ 
 ```
 
 Check `server04` reachability to validate L2 intra-VLAN connectivity:
