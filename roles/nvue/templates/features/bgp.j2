@@ -32,6 +32,15 @@
     vrf:
       default:
         router:
+{% if bfd is defined %}
+          bfd:
+            state: enabled
+            profile:
+              {{ bfd.profile }}:
+                detect-multiplier: 3
+                min-tx-interval: 300
+                min-rx-interval: 300
+{%  endif %}
           bgp:
             router-id: {{ bgp.router_id }}
             autonomous-system: {{ bgp.asn }}
@@ -47,10 +56,7 @@
               {{ peergroup.name }}:
 {% if bfd is defined %}
                 bfd:
-                  detect-multiplier: {{ bfd.detect_multiplier }}
-                  enable: on
-                  min-rx-interval: {{ bfd.min_rx_interval }}
-                  min-tx-interval: {{ bfd.min_tx_interval }}
+                  profile: {{ bfd.profile }}
 {%  endif %}
                 remote-as: {{ peergroup.remote_as }}
                 address-family:

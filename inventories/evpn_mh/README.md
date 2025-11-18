@@ -1636,14 +1636,14 @@ entry-id  age   bridge-domain  entry-type    interface   last-update  MAC addres
 50        2352  br_default     static        bond3       2352         4a:b0:2d:2d:51:76                            30
 51        40    br_default     static        bond3       1432         48:b0:2d:2d:51:76                            30
 52        2483  br_default     permanent     bond3       2483         48:b0:2d:3a:04:a8
-53                             permanent     br_default               00:00:00:00:00:30
-54                             permanent     br_default               00:00:00:00:00:10
-55                             permanent     br_default               00:00:00:00:00:20
-56        2482  br_default     permanent     br_default  2482         00:00:00:00:00:20                            20
+53                             permanent     br_default               00:00:5E:00:01:30
+54                             permanent     br_default               00:00:5E:00:01:10
+55                             permanent     br_default               00:00:5E:00:01:20
+56        2482  br_default     permanent     br_default  2482         00:00:5E:00:01:20                            20
 57        2482  br_default     permanent     br_default  2482         44:38:39:22:01:0b                            20
-58        2482  br_default     permanent     br_default  2482         00:00:00:00:00:10                            10
+58        2482  br_default     permanent     br_default  2482         00:00:5E:00:01:10                            10
 59        2482  br_default     permanent     br_default  2482         44:38:39:22:01:0b                            10
-60        2482  br_default     permanent     br_default  2482         00:00:00:00:00:30                            30
+60        2482  br_default     permanent     br_default  2482         00:00:5E:00:01:30                            30
 61        2483  br_default     permanent     br_default  2483         44:38:39:22:01:0b                            30
 62        2483  br_default     permanent     br_default  2483         44:38:39:22:01:0b                            1
 63        2483  br_default     permanent     br_default  2483         44:38:39:22:01:0b                           

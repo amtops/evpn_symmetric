@@ -8,7 +8,6 @@ loopback:
   pim:
     source: "{{ pim.source }}"
   igmp: true
-global_anycast_mac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
 eth0:
   ips:
     - "{{ eth0_ip }}"
@@ -110,3 +109,4 @@ bfd:
   detect_multiplier: "{{ bfd.detect_multiplier }}"
   min_rx_interval: "{{ bfd.min_rx_interval }}"
   min_tx_interval: "{{ bfd.min_tx_interval }}"
+  profile: "{{ bfd.profile }}"
