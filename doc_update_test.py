@@ -45,7 +45,7 @@ def main():
     parser.add_argument("--dailybuild", type=str, nargs='?', const='', help="daily build number")
     args = parser.parse_args()
     
-
+# Commented out to ignore --dailybuild
 #    if args.dailybuild:
 #        arg_dailybuild = args.dailybuild
     if args.file:
