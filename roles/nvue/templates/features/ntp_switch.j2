@@ -4,18 +4,18 @@
           server:
 {% for ip in ntp.server_ips %}
             {{ ip }}:
-              iburst: on
+              iburst: enabled
 {% endfor %}
 {% else %}
       ntp:
         mgmt:
           server:
             0.cumulusnetworks.pool.ntp.org:
-              iburst: on
+              iburst: enabled
             1.cumulusnetworks.pool.ntp.org:
-              iburst: on
+              iburst: enabled
             2.cumulusnetworks.pool.ntp.org:
-              iburst: on
+              iburst: enabled
             3.cumulusnetworks.pool.ntp.org:
-              iburst: on
+              iburst: enabled
 {% endif %}
