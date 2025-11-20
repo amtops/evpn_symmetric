@@ -1,7 +1,7 @@
     nve:
       vxlan:
 {% if loopback.vxlan_local_tunnel_ip is defined %}
-        enable: on
+        state: enabled
         source:
           address: {{ loopback.vxlan_local_tunnel_ip }}
 {% else %}

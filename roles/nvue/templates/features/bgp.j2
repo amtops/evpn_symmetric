@@ -1,5 +1,5 @@
     evpn:
-      enable: on
+      state: enabled
 {% for address_family in bgp.address_family|default() %}
 {% if address_family.name == "l2vpn_evpn" %}
 {% if address_family.advertise_svi_ip|default(False) %}
@@ -13,19 +13,19 @@
 {% endfor %}
 {% if evpn_mh is defined and inventory_hostname not in groups['spine']%}
       multihoming:
-        enable: on
+        state: enabled
         startup-delay: {{ evpn_mh.startup_delay }}
 {% endif %}
     router:
       bgp:
-        enable: on
+        state: enabled
 {% if graceful_restart is defined %}
         graceful-restart:
           mode: {{ graceful_restart.mode }}
 {%  endif %}
 {% if pim is defined %}
       pim:
-        enable: on
+        state: enabled
         timers:
           keepalive: {{ pim.keepalive }}
 {% endif %}
@@ -50,7 +50,7 @@
                 peer-group: {{ neighbor.peergroup }}
                 type: unnumbered
 {% endfor %}{# bgp.neighbors #}
-            enable: on
+            state: enabled
 {% for peergroup in bgp.peergroups|default() %}
             peer-group:
               {{ peergroup.name }}:
@@ -64,7 +64,7 @@
 {%     for neighbor in address_family.neighbors|default() %}
 {%       if neighbor.activate|default(False) %}
                   {{ address_family.name|replace('_', '-') }}:
-                    enable: on
+                    state: enabled
 {%       endif %}
 {%     endfor %}{# address_family.neighbors #}
 {% endfor %}{# bgp.address_family #}
@@ -76,12 +76,12 @@
 {%       for redistribute in address_family.redistribute|default() %}
                 redistribute:
                   {{ redistribute.type }}:
-                    enable: on
+                    state: enabled
 {%       endfor %}{# address_family.redistribute #}
-                enable: on
+                state: enabled
 {%     elif address_family.name == "l2vpn_evpn" %}
               l2vpn-evpn:
-                enable: on
+                state: enabled
 {%     endif %}{# address_family.name #}
 {%   endfor %}{# bgp.address_family #}
 {% if pim is defined %}
@@ -95,7 +95,7 @@
                       {{ pim.rp_mcast_range }}: {}
 {% if pim.ecmp is defined %}
             ecmp:
-              enable: on
+              state: enabled
 {% else %}
 {% endif -%}
 {% if evpn_mh.rp is defined %}
@@ -107,14 +107,14 @@
 {% else %}
 {% endif -%}
 {% endfor %}
-            enable: on 
+            state: enabled
 {% endif %}
 {% for vrf in bgp.vrfs|default() %}
       {{ vrf.name }}:
         router:
           bgp:
             autonomous-system: {{ bgp.asn }}
-            enable: on
+            state: enabled
             router-id: {{ vrf.router_id }}
             address-family:
 {%   for address_family in vrf.address_family|default() %}
@@ -123,18 +123,18 @@
 {%       for redistribute in address_family.redistribute|default() %}
                 redistribute:
                   {{ redistribute.type }}:
-                    enable: on
+                    state: enabled
 {%       endfor %}{# address_family.redistribute #}
-                enable: on
+                state: enabled
 {%     elif address_family.name == "l2vpn_evpn" %}
               l2vpn-evpn:
-                enable: on
+                state: enabled
 {%     endif %}{# address_family.name #}
 {%   endfor %}{# vrf.address_family #}
         evpn:
           vni:
             '{{ vrf.vxlan_id_nvue }}': {}
-          enable: on
+          state: enabled
 {%   endfor %}{# bgp.vrfs #}
 {% for vrf in vrfs|default() if vrf.routes_nvue is defined %}
       {{ vrf.name }}:
