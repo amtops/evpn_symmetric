@@ -8,14 +8,14 @@
 {% endfor %}
 {% else %}
       ntp:
-        mgmt:
-          server:
-            0.cumulusnetworks.pool.ntp.org:
-              iburst: enabled
-            1.cumulusnetworks.pool.ntp.org:
-              iburst: enabled
-            2.cumulusnetworks.pool.ntp.org:
-              iburst: enabled
-            3.cumulusnetworks.pool.ntp.org:
-              iburst: enabled
+        vrf: mgmt
+        server:
+          0.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+          1.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+          2.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+          3.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
 {% endif %}
