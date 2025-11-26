@@ -4,10 +4,10 @@
 {% if address_family.name == "l2vpn_evpn" %}
 {% if address_family.advertise_svi_ip|default(False) %}
       route-advertise:
-        svi-ip: on
+        svi-ip: enabled
 {% endif %}
 {% if address_family.advertise_default_gw|default(False) %}
-        default-gateway: on
+        default-gateway: enabled
 {% endif %}
 {% endif %}
 {% endfor %}

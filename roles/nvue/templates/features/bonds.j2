@@ -10,7 +10,7 @@
           mlag:
             id: {{ bond.clag_id }}
 {%   endif %}{# bond.clag_id #}
-          lacp-bypass: on
+          lacp-bypass: enabled
         type: bond
 {%   if bond.bridge is defined %}
         bridge:
@@ -27,9 +27,9 @@
 {%   if bond.options is defined %}
 {%     if bond.options.extras is defined %}
               stp:
-                bpdu-guard: on
-                auto-edge: on
-                admin-edge: on
+                bpdu-guard: enabled
+                auto-edge: enabled
+                admin-edge: enabled
 {% if evpn_mh is defined %}
         evpn:
           multihoming:
