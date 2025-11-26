@@ -1,5 +1,4 @@
       ntp:
-        mgmt:
 {% if ntp.server_ips is defined %}
           server:
 {% for ip in ntp.server_ips %}
