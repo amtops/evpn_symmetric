@@ -1,7 +1,7 @@
 {% for interface in interfaces|default() %}
       {{ interface.name }}:
         link:
-          state: enabled
+          state: up
         type: swp
 {% if interface.options == leaf_spine_interface and leaf_spine_interface.evpn_mh_uplink is defined %}
         evpn:
