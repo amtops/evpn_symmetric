@@ -8,7 +8,6 @@
 {% endfor %}
 {% else %}
       ntp:
-        vrf: mgmt
         server:
           0.cumulusnetworks.pool.ntp.org:
             iburst: enabled
@@ -18,4 +17,5 @@
             iburst: enabled
           3.cumulusnetworks.pool.ntp.org:
             iburst: enabled
+        vrf: mgmt
 {% endif %}
