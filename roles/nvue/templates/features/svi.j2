@@ -16,7 +16,7 @@
               {{ address.ip }}: {}
             mac-address: {{ address.mac }}
 {%     endfor %}
-            state: up
+            state: enabled
 {%   if vlan.vrf is defined %}
           vrf: {{ vlan.vrf }}
 {%   endif %}
