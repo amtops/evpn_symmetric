@@ -9,9 +9,9 @@
 - name: nvue config patch
   ansible.builtin.shell: nv config patch /etc/nvue.d/startup.yaml
   register: command_results
-- name: Convert previous output to dictionary
-  set_fact:
-    output: "{{ command_results.stdout_lines | map('from_yaml') | combine }}"   
+
+- debug:
+    var: "{{ command_results.stdout_lines | map('from_yaml') | combine }}"   
 
 
 - name: nvue config apply
