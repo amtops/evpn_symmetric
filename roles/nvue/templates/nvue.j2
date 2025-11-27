@@ -1,18 +1,3 @@
 - set:
     system:
       hostname: {{ inventory_hostname }}
-{% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
-      dns:
-        server:
-{% for server in dns.servers.ipv4|default([]) %}
-        {{ server }}:
-          vrf: {{ vrf_str }}
-{% endfor %}
-{%   include './features/ntp_switch.j2' %}
-{% include './features/aaa.j2' %}
-{%   include './features/syslog.j2' %}
-{%   include './features/snmp_server.j2' %}
-{% if timezone is defined %}
-      timezone: {{ timezone }}
-{% endif %}
-{% include './features/message.j2' %}
