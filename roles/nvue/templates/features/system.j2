@@ -4,5 +4,5 @@
         server:
 {% for server in dns.servers.ipv4|default([]) %}
         {{ server }}:
-            vrf: {{ vrf_str }}
+          vrf: {{ vrf_str }}
 {% endfor %}

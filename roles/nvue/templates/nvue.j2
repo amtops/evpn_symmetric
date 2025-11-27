@@ -6,7 +6,7 @@
         server:
 {% for server in dns.servers.ipv4|default([]) %}
         {{ server }}:
-            vrf: {{ vrf_str }}
+          vrf: {{ vrf_str }}
 {% endfor %}
 {%   include './features/ntp_switch.j2' %}
 {% include './features/aaa.j2' %}
