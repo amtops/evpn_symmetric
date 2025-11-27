@@ -6,15 +6,13 @@
     group: nvue
     mode: 0644
 
-- name: nvue config replace
-  ansible.builtin.shell: nv config replace /etc/nvue.d/startup.yaml
+- name: nvue config patch
+  ansible.builtin.shell: nv config patch /etc/nvue.d/startup.yaml
   register: command_results
 - name: Convert previous output to dictionary
   set_fact:
-    output: "{{ command_results.stdout | from_yaml }}"      
-- name: Debug print output results
-  ansible.builtin.debug:
-    var: output['OUTPUT-VER']
+    output: "{{ command_results.stdout_lines | map('from_yaml') | combine }}"   
+
 
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
