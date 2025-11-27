@@ -11,10 +11,10 @@
   register: out
 - name: Convert previous output to dictionary
   set_fact:
-  output: "{{out.stdout_lines | from_yaml }}"      
+    output: "{{out.stdout_lines | from_yaml }}"      
 - name: Debug print output results
   ansible.builtin.debug:
-  var: output['OUTPUT-VER']
+    var: output['OUTPUT-VER']
 
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
