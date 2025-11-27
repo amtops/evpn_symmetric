@@ -3,10 +3,10 @@
       hostname: {{ inventory_hostname }}
 {% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
       dns:
-        {{ vrf_str }}:
-          server:
+        server:
 {% for server in dns.servers.ipv4|default([]) %}
-            {{ server }}: {}
+          {{ server }}: {}
+            vrf: {{ vrf_str }}
 {% endfor %}
 {%   include './features/ntp_switch.j2' %}
 {% include './features/aaa.j2' %}
