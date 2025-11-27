@@ -8,10 +8,10 @@
 
 - name: nvue config replace
   ansible.builtin.shell: nv config replace /etc/nvue.d/startup.yaml
-  register: out
+  register: command_results
 - name: Convert previous output to dictionary
   set_fact:
-    output: "{{out.stdout_lines | from_yaml }}"      
+    output: "{{ command_results.stdout | from_yaml }}"      
 - name: Debug print output results
   ansible.builtin.debug:
     var: output['OUTPUT-VER']
