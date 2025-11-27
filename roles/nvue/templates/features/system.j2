@@ -3,6 +3,6 @@
       dns:
         server:
 {% for server in dns.servers.ipv4|default([]) %}
-          {{ server }}: {}
+        {{ server }}:
             vrf: {{ vrf_str }}
 {% endfor %}
