@@ -2,12 +2,7 @@
 - set:
     system:
       hostname: {{ inventory_hostname }}
-      dns:
-        server:
-{% for server in dns.servers.ipv4|default([]) %}
-          {{ server }}:
-            vrf: {{ vrf_str }}
-{% endfor %}
+{% include './features/dns.j2' %}
 {% include './features/aaa.j2' %}
 {% include './features/ntp_switch.j2' %}
 {% include './features/syslog.j2' %}
