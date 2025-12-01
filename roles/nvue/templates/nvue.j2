@@ -19,13 +19,13 @@
 {% endif %}
 {% include './features/message.j2' %}
 {% if vlans is defined %}
-{%   include './features/vlans.j2' %}
+{% include './features/vlans.j2' %}
 {% endif %}
 {% if vnis is defined or vnis_vrr is defined %}
-{%   include './features/nve.j2' %}
+{% include './features/nve.j2' %}
 {% endif %}
 {% if bgp is defined %}
-{%   include './features/bgp.j2' %}
+{% include './features/bgp.j2' %}
 {% endif %}
     interface:
 {% include './features/eth0.j2' %}
