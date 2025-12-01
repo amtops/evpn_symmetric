@@ -15,15 +15,5 @@
           1.1.1.1:
             vrf: {{ vrf_str }}
 {% include './features/aaa.j2' %}
-      ntp:
-        server:
-          0.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-          1.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-          2.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-          3.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-        vrf: {{ vrf_str }}
+{% include './features/ntp_switch.j2' %}
 
