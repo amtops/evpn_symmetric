@@ -6,10 +6,9 @@
     group: nvue
     mode: 0644
 
-- name: nvue config patch
-  ansible.builtin.shell: nv config patch /etc/nvue.d/startup.yaml
+- name: nvue config replace
+  ansible.builtin.shell: nv config replace /etc/nvue.d/startup.yaml
   register: command_results
-
 - debug:
     var: command_results.stdout 
 
@@ -17,7 +16,6 @@
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
   register: command_results
-
 - debug:
     var: command_results.stdout 
 
