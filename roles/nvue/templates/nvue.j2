@@ -9,12 +9,12 @@
         type: eth
         vrf: {{ vrf_str }}
     system:
+      hostname: {{ inventory_hostname }}
       dns:
         server:
           1.1.1.1:
             vrf: {{ vrf_str }}
 {% include './features/aaa.j2' %}
-      hostname: {{ inventory_hostname }}
 {%   include './features/ntp_switch.j2' %}
 
 
