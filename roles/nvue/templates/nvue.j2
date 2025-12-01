@@ -27,3 +27,17 @@
     interface:
 {% include './features/eth0.j2' %}
 {% include './features/loopback.j2' %}
+{% include './features/swp.j2' %}
+{% if bonds is defined %}
+{%   include './features/bonds.j2' %}
+{% endif %}
+{% if mlag is defined %}
+{%   include './features/peerlink.j2' %}
+{% endif %}
+{% if vnis_vrr is defined %}
+{%   include './features/svi.j2' %}
+{% endif %}
+
+{% if mlag is defined %}
+{%   include './features/mlag.j2' %}
+{% endif %}
