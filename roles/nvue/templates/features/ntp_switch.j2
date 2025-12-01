@@ -4,7 +4,7 @@
 {% for ip in ntp.server_ips %}
           {{ ip }}:
             iburst: enabled
-        vrf: {{ vrf_str }}
+            
 {% endfor %}
 {% else %}
           0.cumulusnetworks.pool.ntp.org:
@@ -15,6 +15,7 @@
             iburst: enabled
           3.cumulusnetworks.pool.ntp.org:
             iburst: enabled
-        vrf: {{ vrf_str }}
+        
 {% endif %}
+        vrf: {{ vrf_str }}
 
