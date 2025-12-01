@@ -44,5 +44,14 @@
             inbound: {}
       ssh-server:
         state: enabled
-
-
+      wjh:
+        channel:
+          forwarding:
+            trigger:
+              l2: {}
+              l3: {}
+              tunnel: {}
+        state: enabled
+      docker:
+        state: enabled
+        vrf: {{ vrf_str }}
