@@ -10,9 +10,11 @@
         vrf: {{ vrf_str }}
     system:
 {% include './features/aaa.j2' %}
-
-
-
       hostname: {{ inventory_hostname }}
 {%   include './features/ntp_switch.j2' %}
+      dns:
+        server:
+          1.1.1.1:
+            vrf: {{ vrf_str }}
+
 
