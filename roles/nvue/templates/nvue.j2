@@ -4,8 +4,10 @@
       hostname: {{ inventory_hostname }}
       dns:
         server:
-          1.1.1.1:
+{% for server in dns.servers.ipv4|default([]) %}
+          {{ server }}:
             vrf: {{ vrf_str }}
+{% endfor %}
 {% include './features/aaa.j2' %}
 {% include './features/ntp_switch.j2' %}
 {% include './features/syslog.j2' %}
