@@ -23,6 +23,15 @@
         graceful-restart:
           mode: {{ graceful_restart.mode }}
 {%  endif %}
+{% if bfd is defined %}
+      bfd:
+        state: enabled
+        profile:
+          {{ bfd.profile }}:
+            detect-multiplier: 3
+            min-tx-interval: 300
+            min-rx-interval: 300
+{%  endif %}
 {% if pim is defined %}
       pim:
         state: enabled
@@ -32,15 +41,6 @@
     vrf:
       default:
         router:
-{% if bfd is defined %}
-          bfd:
-            state: enabled
-            profile:
-              {{ bfd.profile }}:
-                detect-multiplier: 3
-                min-tx-interval: 300
-                min-rx-interval: 300
-{%  endif %}
           bgp:
             router-id: {{ bgp.router_id }}
             autonomous-system: {{ bgp.asn }}
