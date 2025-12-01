@@ -93,7 +93,6 @@ evpn_mh:
     sysmac: 44:38:39:BE:EF:FF
 evpn_mh_sysmac_prefix: 44:38:39:BE:EF
 fabric_name: evpn_mh
-global_anycast_mac: 44:38:39:BE:EF:FF
 graceful_restart:
     mode: helper-only
 group_names:
