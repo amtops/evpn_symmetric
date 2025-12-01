@@ -11,7 +11,7 @@
   register: command_results
 
 - debug:
-    var: "{{ command_results.stdout_lines | map('from_yaml') | combine }}"   
+    var: "{{ command_results.stdout | map('from_yaml') | combine }}"   
 
 
 - name: nvue config apply
