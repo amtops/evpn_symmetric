@@ -1,12 +1,85 @@
 - set:
+    interface:
+      eth0:
+        ipv4:
+          dhcp-client:
+            set-hostname: enabled
+            state: enabled
+        type: eth
+        vrf: {{ vrf_str }}
     system:
-      hostname: {{ inventory_hostname }}
-{% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
+      aaa:
+        class:
+          nvapply:
+            action: allow
+            command-path:
+              /:
+                permission: all
+          nvshow:
+            action: allow
+            command-path:
+              /:
+                permission: ro
+          sudo:
+            action: allow
+            command-path:
+              /:
+                permission: all
+        role:
+          nvue-admin:
+            class:
+              nvapply: {}
+          nvue-monitor:
+            class:
+              nvshow: {}
+          system-admin:
+            class:
+              nvapply: {}
+              sudo: {}
+        user:
+          {{ cumulus_user }}:
+            full-name: {{ cumulus_user }}
+            hashed-password: {{ cumulus_hashed_passord }}
+            role: system-admin
+      api:
+        state: enabled
+      config:
+        auto-save:
+          state: enabled
+      control-plane:
+        acl:
+          acl-default-dos:
+            inbound: {}
+          acl-default-whitelist:
+            inbound: {}
       dns:
         server:
 {% for server in dns.servers.ipv4|default([]) %}
-        {{ server }}:
-          vrf: {{ vrf_str }}
+          {{ server }}:
+            vrf: {{ vrf_str }}
 {% endfor %}
-{%   include './features/ntp_switch.j2' %}
-{% include './features/aaa.j2' %}
+      docker:
+        state: enabled
+        vrf: {{ vrf_str }}
+      hostname: {{ inventory_hostname }}
+      ntp:
+        server:
+          0.cumulusnetworks.pool.ntp.org:
+            association-type: server
+          1.cumulusnetworks.pool.ntp.org:
+            association-type: server
+          2.cumulusnetworks.pool.ntp.org:
+            association-type: server
+          3.cumulusnetworks.pool.ntp.org:
+            association-type: server
+        vrf: {{ vrf_str }}
+      ssh-server:
+        state: enabled
+      wjh:
+        channel:
+          forwarding:
+            trigger:
+              l2: {}
+              l3: {}
+              tunnel: {}
+        state: enabled
