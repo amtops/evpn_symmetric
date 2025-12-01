@@ -16,6 +16,10 @@
 
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
+  register: command_results
+
+- debug:
+    var: command_results.stdout 
 
 - name: nvue config save
   ansible.builtin.shell: nv config save
