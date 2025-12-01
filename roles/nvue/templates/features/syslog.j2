@@ -1,8 +1,10 @@
       syslog:
 {% if syslog.servers is defined %}
-          server:
+        server:
 {% for ip in syslog.servers %}
-            {{ ip }}:          
+          {{ ip }}:          
 {% endfor %}
-              vrf: mgmt
+            vrf: {{ vrf_str }}
 {% endif %}
+
+
