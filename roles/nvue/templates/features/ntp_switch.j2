@@ -1,9 +1,10 @@
       ntp:
 {% if ntp.server_ips is defined %}
-          server:
+        server:
 {% for ip in ntp.server_ips %}
-            {{ ip }}:
-              iburst: enabled
+          {{ ip }}:
+            iburst: enabled
+        vrf: {{ vrf_str }}
 {% endfor %}
 {% else %}
       ntp:
@@ -16,5 +17,5 @@
             iburst: enabled
           3.cumulusnetworks.pool.ntp.org:
             iburst: enabled
-        vrf: mgmt
+        vrf: {{ vrf_str }}
 {% endif %}
