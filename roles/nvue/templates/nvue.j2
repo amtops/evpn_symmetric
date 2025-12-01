@@ -1,13 +1,5 @@
 {% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
 - set:
-    interface:
-      eth0:
-        ipv4:
-          dhcp-client:
-            set-hostname: enabled
-            state: enabled
-        type: eth
-        vrf: {{ vrf_str }}
     system:
       hostname: {{ inventory_hostname }}
       dns:
@@ -26,3 +18,14 @@
       timezone: {{ timezone }}
 {% endif %}
 {% include './features/message.j2' %}
+{% if vlans is defined %}
+{%   include './features/vlans.j2' %}
+{% endif %}
+{% if vnis is defined or vnis_vrr is defined %}
+{%   include './features/nve.j2' %}
+{% endif %}
+{% if bgp is defined %}
+{%   include './features/bgp.j2' %}
+{% endif %}
+    interface:
+{% include './features/eth0.j2' %}
