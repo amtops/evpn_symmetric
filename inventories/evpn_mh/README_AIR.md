@@ -442,41 +442,26 @@ To view the startup-configuration, you can print the `startup.yaml` file by `sud
 Verify bridge `br_default` is configured correctly:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default
-                 operational  applied
----------------  -----------  ----------
-ageing           1800         1800
-encap            802.1Q       802.1Q
-mac-address                   auto
-type             vlan-aware   vlan-aware
-untagged         1            1
-vlan-vni-offset               0
-multicast
-  snooping
-    enable       off          off
-    querier
-      enable     off
-stp
-  mode           rstp         rstp
-  priority       32768        32768
-  state          up           up
-  [vlan]         0
-  [counters]     bond1
-  [counters]     bond2
-  [counters]     bond3
-  [counters]     vxlan48
-  [port]         bond1
-  [port]         bond2
-  [port]         bond3
-  [port]         vxlan48
-[vlan]           10           10
-[vlan]           20           20
-[vlan]           30           30
-[mdb]
-[port]           bond1
-[port]           bond2
-[port]           bond3
-[port]           vxlan48
-[router-port]    1
+Bridge info:
+    mac-address         : 44:38:39:22:01:0b
+    type                : vlan-aware
+    encap               : 802.1Q
+    ageing              : 1800
+    stp mode            : rstp
+    vlan-vni-offset     : 0
+
+Bridge Vlan Info :
+untagged      tagged
+------------- ---------------------------------------------------
+1             10,20,30
+
+Bridge Port Info:
+Port           State
+-------------- ---------------
+bond1          forwarding
+bond2          forwarding
+bond3          forwarding
+vxlan48        forwarding
 ```
 
 #### Ethernet Segments 
@@ -493,49 +478,53 @@ Verfify EVPN-MH is operational, and MH uplinks are set and active:
 cumulus@leaf01:mgmt:~$ nv show evpn multihoming
                      operational  applied
 -------------------  -----------  -------
-enable                            on
+state                             enabled
 mac-holdtime         1080         1080
 neighbor-holdtime    1080         1080
 startup-delay        10           10
 ead-evi-route
-  rx                              on
-  tx                              on
+  rx                              enabled
+  tx                              enabled
 segment
   df-preference                   32767
 startup-delay-timer  --:--:--
-uplink-active        4
 uplink-count         4
+uplink-active        4
 ```
 Verify ESI (Ethernet Segment ID) assignment on the bonds:
 
 ```bash
 cumulus@leaf01:mgmt:~$ nv show int bond1 evpn multihoming
-                 operational  applied
----------------  -----------  -----------------
-uplink                        off
+                 operational        applied
+---------------  -----------------  -----------------
+uplink                              disabled
 segment
-  enable                      on
-  df-preference               50000
-  local-id                    1
-  mac-address                 44:38:39:BE:EF:AA
+  state          enabled            enabled
+  local-id                          1
+  identifier     1
+  mac-address    44:38:39:be:ef:aa  44:38:39:BE:EF:AA
+  df-preference                     50000
+cumulus@leaf01:mgmt:~$
 cumulus@leaf01:mgmt:~$ nv show int bond2 evpn multihoming
-                 operational  applied
----------------  -----------  -----------------
-uplink                        off
+                 operational        applied
+---------------  -----------------  -----------------
+uplink                              disabled
 segment
-  enable                      on
-  df-preference               50000
-  local-id                    2
-  mac-address                 44:38:39:BE:EF:AA
+  state          enabled            enabled
+  local-id                          2
+  identifier     2
+  mac-address    44:38:39:be:ef:aa  44:38:39:BE:EF:AA
+  df-preference                     50000
 cumulus@leaf01:mgmt:~$ nv show int bond3 evpn multihoming
-                 operational  applied
----------------  -----------  -----------------
-uplink                        off
+                 operational        applied
+---------------  -----------------  -----------------
+uplink                              disabled
 segment
-  enable                      on
-  df-preference               50000
-  local-id                    3
-  mac-address                 44:38:39:BE:EF:AA
+  state          enabled            enabled
+  local-id                          3
+  identifier     3
+  mac-address    44:38:39:be:ef:aa  44:38:39:BE:EF:AA
+  df-preference                     50000
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn multihoming esi
