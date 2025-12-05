@@ -14,6 +14,7 @@
           vrr:
             address:
               {{ vlan.address.address_virtual_nvue.vrr_ip }}: {}
+              mac-address: {{ vlan.address.address_virtual_nvue.vrr_mac }}
             vrr-state: up
 {% endif -%}
             
