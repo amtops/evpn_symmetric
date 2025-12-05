@@ -13,8 +13,8 @@
 {%   if vlan.address_virtual_nvue is defined %}
           vrr:
             address:
-              {{ address.ip }}: {}
-            mac-address: {{ address.mac }}
+              {{ vlan.ip }}: {}
+            mac-address: {{ vlan.mac }}
 {% endif -%}
             state: enabled
 {%   if vlan.vrf is defined %}
