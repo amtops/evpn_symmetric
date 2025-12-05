@@ -82,7 +82,7 @@ evpn_mh:
   sysmac: "{{ evpn_mh_sysmac_prefix }}:{{ sysmac }}"
   startup_delay: 10
 vlans:
-  - "{{ vlan10 }}"
+  - "{{  }}"
   - "{{ vlan20 }}"
   - "{{ vlan30 }}"
   - "{{ vlan4001 }}"
