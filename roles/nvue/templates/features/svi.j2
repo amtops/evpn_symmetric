@@ -1,11 +1,9 @@
 {% for vlan in vlans %}
 {% if not "hwaddress" in vlan %}
       {{ vlan.name }}:
-{%  for address in vlan.address|default() %}
         ipv4:
           address:
-            {{ address }}: {}
-{%  endfor %}{# vlan.address #}
+            {{ vlan.address }}: {}
 
 
           vrr:
