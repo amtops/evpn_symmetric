@@ -7,13 +7,13 @@
             {{ address }}: {}
 {%  endfor %}{# vlan.address #}
 
-{%  for vrr_addr in vlan.address_virtual|default() %}
+
           vrr:
             address:
-              {{ vrr_addr.vrr_ip }}: {}
-            mac-address: {{ vrr_addr.vrr_mac }}
+              {{ vlan.address_virtual.vrr_ip }}: {}
+            mac-address: {{ vlan.address_virtual.vrr_mac }}
             vrr-state: up
-{%  endfor %}{# vlan.address_virtual #}         
+     
 {%   if vlan.vrf is defined %}
         vrf: {{ vlan.vrf }}
 {%   endif %}
