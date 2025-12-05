@@ -7,7 +7,7 @@
             {{ address }}: {}
 {%  endfor %}{# vlan.address #}
 
-{%  for vrr_addr in vlan.address_virtual|default() if vrr_addr.vrr_ip is defined %}
+{%  for vrr_addr in vlan.address_virtual|default() %}
           vrr:
             address:
               {{ vrr_addr.vrr_ip }}: {}
