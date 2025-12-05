@@ -10,7 +10,7 @@
           igmp:
             state: enabled
 {% endif -%}           
-{%  for vrr_addr in vlan.address_virtual_nvue|default() %}
+{%  for vrr_addr in vlan.address_virtual_nvue|default() if vlan.address_virtual_nvue is defined %}
           vrr:
             address:
               {{ vrr_addr.vrr_ip }}: {}
