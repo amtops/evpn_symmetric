@@ -318,8 +318,8 @@ vlan10:
     address:
     - 10.1.10.2/24
     address_virtual_nvue:
-      ip: 10.1.10.1/24
-      mac: 00:00:5E:00:01:10
+    -   vrr_ip: 10.1.10.1/24
+        vrr_mac: 00:00:5E:00:01:10
     id: 10
     name: vlan10
     vrf: RED
@@ -328,8 +328,8 @@ vlan20:
     address:
     - 10.1.20.2/24
     address_virtual_nvue:
-      ip: 10.1.20.1/24
-      mac: 00:00:5E:00:01:20
+    -   vrr_ip: 10.1.20.1/24
+        vrr_mac: 00:00:5E:00:01:20
     id: 20
     name: vlan20
     vrf: RED
@@ -338,8 +338,8 @@ vlan30:
     address:
     - 10.1.30.2/24
     address_virtual_nvue:
-      ip: 10.1.30.1/24
-      mac: 00:00:5E:00:01:30
+    -   vrr_ip: 10.1.30.1/24
+        vrr_mac: 00:00:5E:00:01:30
     id: 30
     name: vlan30
     vrf: BLUE
