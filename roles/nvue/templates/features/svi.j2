@@ -6,10 +6,7 @@
           address:
             {{ address }}: {}
 {%  endfor %}{# vlan.address #}
-{% if loopback.igmp is defined %}
-          igmp:
-            state: enabled
-{% endif -%}           
+
 {%  for vrr_addr in vlan.address_virtual_nvue|default() if vrr_addr.vrr_ip is defined %}
           vrr:
             address:
@@ -20,11 +17,6 @@
 {%   if vlan.vrf is defined %}
         vrf: {{ vlan.vrf }}
 {%   endif %}
-{% if pim is defined %}
-        router:
-          pim:
-            state: enabled
-{% endif %}
         vlan: {{ vlan.id }}
         type: svi
 {% endif %}
