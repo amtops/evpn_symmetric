@@ -10,11 +10,10 @@
           igmp:
             state: enabled
 {% endif -%}           
-{%   if vlan.address_virtual_nvue is defined %}
+{%   if vlan.address.address_virtual_nvue is defined %}
           vrr:
             address:
-              {{ vlan.address_virtual_nvue.vrr_ip }}: {}
-            mac-address: {{ vlan.address_virtual_nvue.vrr_mac }}
+              {{ vlan.address.address_virtual_nvue.vrr_ip }}: {}
             vrr-state: up
 {% endif -%}
             
