@@ -20,8 +20,10 @@
   {% if vrr_addresses %}
       vrr:
         address:
-          {{ vrr_addresses[0].vrr_ip }}: {}
-        mac-address: {{ vrr_addresses[0].vrr_mac }}
+        {% for vrr_addr in vrr_addresses %}
+          {{ vrr_addr.vrr_ip }}: {}
+        mac-address: {{ vrr_addr.vrr_mac }}
+        {% endfor %}
       vrr-state: up
   {% endif %}
   {% if vlan.vrf is defined %}
