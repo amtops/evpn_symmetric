@@ -24,7 +24,7 @@ igmp:
             mac-address: {{ addr.mac }}
       {% endfor %}
       vrr-state:
-        up: {}
+            up: {}
   {% endif %}
   {% if vlan.vrf is defined %}
     vrf: {{ vlan.vrf }}
