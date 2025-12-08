@@ -1,6 +1,6 @@
 {% for vlan in vlans %}
 {% if "hwaddress" not in vlan %}
-{{ vlan.name }}:
+      {{ vlan.name }}:
         vlan: {{ vlan.id }}
         type: svi
   {% set ipv4_addresses = vlan.address | default([]) %}
