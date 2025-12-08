@@ -22,7 +22,7 @@
           address:
       {% for addr in vrr_add %}
       {{ addr.ip }}: {}
-          mac-address: {{ addr[0].mac }}
+          mac-address: {{ addr.mac }}
       {% endfor %}
 
           vrr-state: up
