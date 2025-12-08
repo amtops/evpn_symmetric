@@ -15,14 +15,14 @@
 
   {% if loopback.igmp is defined %}
       igmp:
-        state: enabled
+          state: enabled
   {% endif %}
   {% if vrr_addresses %}
-      vrr:
-        address:
+    vrr:
+          address:
         {% for vrr_addr in vrr_addresses %}
-          {{ vrr_addr.ip }}: {}
-           mac-address: {{ vrr_addresses[0].mac }}
+        {{ vrr_addr.ip }}: {}
+        mac-address: {{ vrr_addresses[0].mac }}
         {% endfor %}
       vrr-state: up
   {% endif %}
