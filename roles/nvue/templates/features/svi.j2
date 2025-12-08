@@ -17,7 +17,7 @@ igmp:
             state: enabled
   {% endif %}
   {% if vrr_add %}
-    vrr:
+      vrr:
           address:
       {% for addr in vrr_add %}
       {{ addr.ip }}: {}
