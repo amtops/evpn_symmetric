@@ -8,21 +8,21 @@
   {% if ipv4_addresses %}
   ipv4:
           address:
-    {% for addr in ipv4_addresses %}
-    {{ addr }}: {}
-    {% endfor %}
+        {% for addr in ipv4_addresses %}
+        {{ addr }}: {}
+        {% endfor %}
   {% endif %}
 
   {% if loopback.igmp is defined %}
-  igmp:
-  state: enabled
+      igmp:
+        state: enabled
   {% endif %}
   {% if vrr_addresses %}
-  vrr:
-    address:
+      vrr:
+        address:
       {% for vrr in vrr_addresses if vrr.vrr_ip is defined %}
-      {{ vrr.vrr_ip }}: {}
-      mac-address: {{ vrr_addresses[0].vrr_mac }}
+        {{ vrr.vrr_ip }}: {}
+        mac-address: {{ vrr_addresses[0].vrr_mac }}
       {% endfor %}
       vrr-state: up
   {% endif %}
