@@ -19,6 +19,9 @@
 {%   endif %}
         vlan: {{ vlan.id }}
         type: svi
-{% endif %}
+        
 {% endfor %}{# vlan.name #} 
+
+{% endif %}
+
 {% endfor %}{# vlans #} 
