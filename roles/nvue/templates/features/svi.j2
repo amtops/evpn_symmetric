@@ -1,10 +1,10 @@
 {% for vlan in vlans %}
+{% set ipv4_addresses = vlan.address | default([]) %}
+{% set vrr_add = vlan.address_virtual_nvue | default([]) %}
 {% if "hwaddress" not in vlan %}
       {{ vlan.name }}:
         vlan: {{ vlan.id }}
         type: svi
-  {% set ipv4_addresses = vlan.address | default([]) %}
-  {% set vrr_add = vlan.address_virtual_nvue | default([]) %}
   {% if ipv4_addresses %}
   ipv4:
           address:
@@ -13,7 +13,7 @@
       {% endfor %}
   {% endif %}
   {% if loopback.igmp is defined %}
-      igmp:
+igmp:
           state: enabled
   {% endif %}
   {% if vrr_add %}
