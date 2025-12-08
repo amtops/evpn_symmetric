@@ -29,10 +29,6 @@ igmp:
   {% if vlan.vrf is defined %}
     vrf: {{ vlan.vrf }}
   {% endif %}
-  {% if pim is defined %}
-router:
-      pim:
-        state: enabled
-  {% endif %}
+
 {% endif %}
 {% endfor %}
