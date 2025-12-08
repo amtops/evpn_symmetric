@@ -8,11 +8,10 @@
   {% if ipv4_addresses %}
   ipv4:
           address:
-        {% for addr in ipv4_addresses %}
-        {{ addr }}: {}
-        {% endfor %}
+      {% for addr in ipv4_addresses %}
+      {{ addr }}: {}
+      {% endfor %}
   {% endif %}
-
   {% if loopback.igmp is defined %}
       igmp:
           state: enabled
@@ -31,9 +30,9 @@
     vrf: {{ vlan.vrf }}
   {% endif %}
   {% if pim is defined %}
-  router:
-    pim:
-      state: enabled
+router:
+      pim:
+        state: enabled
   {% endif %}
 {% endif %}
 {% endfor %}
