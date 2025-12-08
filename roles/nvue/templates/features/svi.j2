@@ -25,10 +25,10 @@
           mac-address: {{ vrr_addresses[0].mac }}
       {% endfor %}
 
-        vrr-state: up
+          vrr-state: up
   {% endif %}
   {% if vlan.vrf is defined %}
-      vrf: {{ vlan.vrf }}
+    vrf: {{ vlan.vrf }}
   {% endif %}
   {% if pim is defined %}
   router:
