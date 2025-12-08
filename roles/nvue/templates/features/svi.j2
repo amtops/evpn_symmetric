@@ -1,16 +1,16 @@
 {% for vlan in vlans|default() %}
 {% if not "hwaddress" in vlan %}
-{% for names in vlan.name|default() %}
-      {{ names }}:
 
+      {{ vlan.name }}:
+{% for ip in vlan.address|default() %}
         ipv4:
           address:
-            {{ names.address }}: {}
-
+            {{ ip.address }}: {}
+{% endfor %}
 
           vrr:
             address:
-              {{ names.address_virtual.vrr_ip }}: {}
+              {{ vlan.address_virtual.vrr_ip }}: {}
             mac-address: {{ vlan.address_virtual.vrr_mac }}
             vrr-state: up
      
@@ -19,8 +19,8 @@
 {%   endif %}
         vlan: {{ vlan.id }}
         type: svi
-        
-{% endfor %}{# vlan.name #} 
+
+
 
 {% endif %}
 
