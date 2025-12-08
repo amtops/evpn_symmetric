@@ -22,7 +22,6 @@
           address:
       {% for addr in vrr_add %}
       {{ addr.ip }}: {}
-      {% for mac_addr in vrr_mac_add %}
           mac-address: {{ addr[0].mac }}
       {% endfor %}
 
