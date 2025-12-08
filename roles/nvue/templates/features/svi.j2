@@ -25,8 +25,8 @@
     address:
       {% for vrr in vrr_addresses if vrr.vrr_ip is defined %}
       {{ vrr.vrr_ip }}: {}
-      {% endfor %}
     mac-address: {{ vrr_addresses[0].vrr_mac }}
+      {% endfor %}
     vrr-state: up
   {% endif %}
 
