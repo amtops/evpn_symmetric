@@ -22,9 +22,9 @@
           address:
         {% for vrr_addr in vrr_addresses %}
         {{ vrr_addr.ip }}: {}
-        mac-address: {{ vrr_addresses[0].mac }}
+          mac-address: {{ vrr_addresses[0].mac }}
         {% endfor %}
-      vrr-state: up
+    vrr-state: up
   {% endif %}
   {% if vlan.vrf is defined %}
   vrf: {{ vlan.vrf }}
