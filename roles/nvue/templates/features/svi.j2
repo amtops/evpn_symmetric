@@ -1,44 +1,37 @@
 {% for vlan in vlans %}
 {% if "hwaddress" not in vlan %}
 {{ vlan.name }}:
-  vlan: {{ vlan.id }}
-  type: svi
-
+        vlan: {{ vlan.id }}
+        type: svi
   {% set ipv4_addresses = vlan.address | default([]) %}
   {% set vrr_addresses = vlan.address_virtual_nvue | default([]) %}
-
   {% if ipv4_addresses %}
-  ipv4:
-    address:
+        ipv4:
+          address:
       {% for addr in ipv4_addresses %}
-      {{ addr }}: {}
+            {{ addr }}: {}
       {% endfor %}
   {% endif %}
-
   {% if loopback.igmp is defined %}
-  igmp:
-    state: enabled
+        igmp:
+          state: enabled
   {% endif %}
-
   {% if vrr_addresses %}
-  vrr:
-    address:
+        vrr:
+          address:
       {% for vrr in vrr_addresses if vrr.vrr_ip is defined %}
-      {{ vrr.vrr_ip }}: {}
-    mac-address: {{ vrr_addresses[0].vrr_mac }}
+            {{ vrr.vrr_ip }}: {}
+          mac-address: {{ vrr_addresses[0].vrr_mac }}
       {% endfor %}
-    vrr-state: up
+          vrr-state: up
   {% endif %}
-
   {% if vlan.vrf is defined %}
-  vrf: {{ vlan.vrf }}
+        vrf: {{ vlan.vrf }}
   {% endif %}
-
   {% if pim is defined %}
-  router:
-    pim:
-      state: enabled
+        router:
+          pim:
+            state: enabled
   {% endif %}
-
 {% endif %}
 {% endfor %}
