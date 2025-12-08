@@ -8,10 +8,11 @@
   {% if ipv4_addresses %}
   ipv4:
           address:
-          {% for addr in ipv4_addresses %}
-          {{ addr }}: {}
-          {% endfor %}
+    {% for addr in ipv4_addresses %}
+    {{ addr }}: {}
+    {% endfor %}
   {% endif %}
+
   {% if loopback.igmp is defined %}
   igmp:
   state: enabled
