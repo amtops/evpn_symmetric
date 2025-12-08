@@ -6,6 +6,14 @@
     group: nvue
     mode: 0644
 
+- name: Drop the nvue yaml to home folder[debug]
+  template:
+    src: "nvue.j2"
+    dest: /home/cumulus/startup.yaml
+    owner: cumulus
+    group: cumulus
+    mode: 0644
+  
 - name: nvue config replace
   ansible.builtin.shell: nv config replace /etc/nvue.d/startup.yaml
   register: command_results
