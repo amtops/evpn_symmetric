@@ -6,7 +6,7 @@
         vlan: {{ vlan.id }}
         type: svi
   {% if ipv4_addresses %}
-        ipv4:
+      ipv4:
           address:
       {% for addr in ipv4_addresses %}
       {{ addr }}: {}
