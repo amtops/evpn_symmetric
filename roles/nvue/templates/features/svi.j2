@@ -4,8 +4,7 @@
         vlan: {{ vlan.id }}
         type: svi
   {% set ipv4_addresses = vlan.address | default([]) %}
-  {% set vrr_ip_add = vlan.vrr_ip | default([]) %}
-  {% set vrr_mac_add = vlan.vrr_mac | default([]) %}
+  {% set vrr_add = vlan.address_virtual_nvue | default([]) %}
   {% if ipv4_addresses %}
   ipv4:
           address:
@@ -18,14 +17,13 @@
       igmp:
           state: enabled
   {% endif %}
-  {% if vrr_ip_add %}
+  {% if vrr_add %}
     vrr:
           address:
-      {% for ip_addr in vrr_ip_add %}
-      {{ ip_addr }}: {}
-      {% endfor %}
+      {% for addr in vrr_add %}
+      {{ addr.ip }}: {}
       {% for mac_addr in vrr_mac_add %}
-          mac-address: {{ mac_addr }}
+          mac-address: {{ addr[0].mac }}
       {% endfor %}
 
           vrr-state: up
