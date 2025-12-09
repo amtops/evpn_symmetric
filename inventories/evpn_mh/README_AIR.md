@@ -528,21 +528,25 @@ segment
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn multihoming esi
+
 ESInterface - Local interface, NHG - Nexthop group ID, DFPref - Designated
 forwarder preference, VNICnt - ESI EVPN instances, MacCnt - Mac entries using
-this ES as destination, RemoteVTEPs - Remote tunnel Endpoint
+this ES as destination, RemoteVTEPs - Remote tunnel Endpoint, Flags - * - ready-
+for_bgp, s - oper-up, x - non-designated-forward, r - remote, l - local, f -
+designated-forward, b - bridge-port, A - active
 
-ESI                            ESInterface  NHG        DFPref  VNICnt  MacCnt  Flags                 RemoteVTEPs
------------------------------  -----------  ---------  ------  ------  ------  --------------------  -----------
-03:44:38:39:be:ef:aa:00:00:01  bond1        5.369e+08  50000   1       3       bridge-port           10.10.10.2
-03:44:38:39:be:ef:aa:00:00:02  bond2        5.369e+08  50000   1       3       bridge-port           10.10.10.2
-03:44:38:39:be:ef:aa:00:00:03  bond3        5.369e+08  50000   1       3       bridge-port           10.10.10.2
-03:44:38:39:be:ef:bb:00:00:01               5.369e+08  0       0       3       nexthop-group-active  10.10.10.3
-                                                                                                     10.10.10.4
-03:44:38:39:be:ef:bb:00:00:02               5.369e+08  0       0       3       nexthop-group-active  10.10.10.3
-                                                                                                     10.10.10.4
-03:44:38:39:be:ef:bb:00:00:03               5.369e+08  0       0       3       nexthop-group-active  10.10.10.3
-                                                                                                     10.10.10.4
+ESI                            ESInterface  NHG        DFPref  VNICnt  MacCnt  RemoteVTEPs  Flags
+-----------------------------  -----------  ---------  ------  ------  ------  -----------  -------
+03:44:38:39:be:ef:aa:00:00:01  bond1        536870913  50000   1       3       10.10.10.2   lrf*bsA
+03:44:38:39:be:ef:aa:00:00:02  bond2        536870914  50000   1       3       10.10.10.2   lrf*bsA
+03:44:38:39:be:ef:aa:00:00:03  bond3        536870915  50000   1       3       10.10.10.2   lrf*bsA
+03:44:38:39:be:ef:bb:00:00:01               536870920  0       0       3       10.10.10.3   rA
+                                                                               10.10.10.4
+03:44:38:39:be:ef:bb:00:00:02               536870916  0       0       3       10.10.10.3   rA
+                                                                               10.10.10.4
+03:44:38:39:be:ef:bb:00:00:03               536870918  0       0       3       10.10.10.3   rA
+                                                                               10.10.10.4
+
 ```
 Verfify local VNI to ESI mapping:
 ```bash
@@ -1215,24 +1219,29 @@ Check PIM next hops using the `show ip pim nexthop` command in `vtysh` mode:
 ```bash
 cumulus@leaf01:mgmt:~$ sudo vtysh -c "show ip pim nexthop"
 Number of registered addresses: 4
-Address         Interface        Nexthop
----------------------------------------------
-10.10.10.3      swp52            10.10.10.102
-10.10.10.3      swp53            10.10.10.103
-10.10.10.3      swp51            10.10.10.101
-10.10.10.3      swp54            10.10.10.104
-10.10.100.100   swp52            10.10.10.102
-10.10.100.100   swp53            10.10.10.103
-10.10.100.100   swp51            10.10.10.101
-10.10.100.100   swp54            10.10.10.104
-10.10.10.4      swp52            10.10.10.102
-10.10.10.4      swp53            10.10.10.103
-10.10.10.4      swp51            10.10.10.101
-10.10.10.4      swp54            10.10.10.104
-10.10.10.2      swp52            10.10.10.102
-10.10.10.2      swp53            10.10.10.103
-10.10.10.2      swp51            10.10.10.101
-10.10.10.2      swp54            10.10.10.104
+ Address     Interface  Nexthop
+ 10.10.10.3  swp52      10.10.10.102
+ 10.10.10.3  swp51      10.10.10.101
+ 10.10.10.3  swp53      10.10.10.103
+ 10.10.10.3  swp54      10.10.10.104
+
+ Address        Interface  Nexthop
+ 10.10.100.100  swp52      10.10.10.102
+ 10.10.100.100  swp51      10.10.10.101
+ 10.10.100.100  swp53      10.10.10.103
+ 10.10.100.100  swp54      10.10.10.104
+
+ Address     Interface  Nexthop
+ 10.10.10.4  swp52      10.10.10.102
+ 10.10.10.4  swp51      10.10.10.101
+ 10.10.10.4  swp53      10.10.10.103
+ 10.10.10.4  swp54      10.10.10.104
+
+ Address     Interface  Nexthop
+ 10.10.10.2  swp52      10.10.10.102
+ 10.10.10.2  swp51      10.10.10.101
+ 10.10.10.2  swp53      10.10.10.103
+ 10.10.10.2  swp54      10.10.10.104
 ```
 
 Verify the MSDP session state on the RP (border leaves):
@@ -1267,46 +1276,44 @@ Verify NVE interface (VTEP) state and configuration:
 cumulus@leaf01:mgmt:~$ nv show nve vxlan
                           operational  applied
 ------------------------  -----------  ----------
-enable                    on           on
-arp-nd-suppress           on           on
-mac-learning              off          off
-mtu                       9216         9216
+state                     enabled      enabled
+mac-learning              disabled     disabled
 port                      4789         4789
-decapsulation
-  dscp
-    action                derive       derive
+arp-nd-suppress           enabled      enabled
+mtu                       9216         9216
+flooding
+  state                   enabled      enabled
+  [head-end-replication]  evpn         evpn
+source
+  address                 10.10.10.1   10.10.10.1
+mlag
+  shared-address          none         none
 encapsulation
   dscp
     action                derive       derive
-flooding
-  enable                  on           on
-  [head-end-replication]  evpn         evpn
-mlag
-  shared-address          none         none
-source
-  address                 10.10.10.1   10.10.10.1
+decapsulation
+  dscp
+    action                derive       derive
 ```
 
 Verify BGP peerings (IPv4 and EVPN AF):
 ```bash
 cumulus@leaf01:mgmt:~$ nv show vrf default router bgp neighbor brief
 
-AS - Remote Autonomous System, PeerEstablishedTime - Peer established time in
-UTC format, UpTime - Uptime in milliseconds, Afi-Safi - Address family, PfxSent
-- Transmitted prefix counter, PfxRcvd - Recieved prefix counter
+AS - Remote Autonomous System, Uptime - BGP session up time, ResetTime - Last
+connection reset time, Afi-Safi - Address family, PfxSent - Transmitted prefix
+counter, PfxRcvd - Recieved prefix counter
 
-Neighbor  AS     State        PeerEstablishedTime   UpTime   MsgRcvd  MsgSent  Afi-Safi      PfxSent  PfxRcvd
---------  -----  -----------  --------------------  -------  -------  -------  ------------  -------  -------
-swp51     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
-                                                                               l2vpn-evpn    120      90
-swp52     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
-                                                                               l2vpn-evpn    120      90
-swp53     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
-                                                                               l2vpn-evpn    120      90
-swp54     65100  established  2024-11-26T09:14:48Z  1400000  598      605      ipv4-unicast  11       7
-                                                                               l2vpn-evpn    120      90
-cumulus@leaf01:mgmt:~$
-
+Neighbor  AS     State        Uptime    ResetTime  MsgRcvd  MsgSent  Afi-Safi      PfxSent  PfxRcvd
+--------  -----  -----------  --------  ---------  -------  -------  ------------  -------  -------
+swp51     65100  established  12:40:31  12:40:32   15427    15446    ipv4-unicast  11       10
+                                                                     l2vpn-evpn    132      99
+swp52     65100  established  12:40:31  12:40:32   15427    15446    ipv4-unicast  11       10
+                                                                     l2vpn-evpn    132      99
+swp53     65100  established  12:40:31  12:40:32   15427    15446    ipv4-unicast  11       10
+                                                                     l2vpn-evpn    132      99
+swp54     65100  established  12:40:31  12:40:32   15428    15446    ipv4-unicast  11       10
+                                                                     l2vpn-evpn    132      99
 ```
 Verify EVPN VNI entries (use per VNI command):
 ```bash
@@ -1314,60 +1321,66 @@ cumulus@leaf01:mgmt:~$ nv show evpn vni 10
                    operational  applied
 -----------------  -----------  -------
 route-advertise
-  default-gateway  off
-  svi-ip           off
+  svi-ip           disabled
+  default-gateway  disabled
+route-target
+  [both]           65101:10
 [remote-vtep]      10.10.10.2
 [remote-vtep]      10.10.10.3
 [remote-vtep]      10.10.10.4
+vlan               10
 bridge-domain      br_default
-host-count         12
-local-vtep         10.10.10.1
+tenant-vrf         RED
+vxlan-interface    vxlan48
 mac-count          10
+host-count         12
 multicast-group    224.1.1.10
 remote-vtep-count  3
-tenant-vrf         RED
-vlan               10
-vxlan-interface    vxlan48 
+local-vtep         10.10.10.1 
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 20
                    operational  applied
 -----------------  -----------  -------
 route-advertise
-  default-gateway  off
-  svi-ip           off
+  svi-ip           disabled
+  default-gateway  disabled
+route-target
+  [both]           65101:20
 [remote-vtep]      10.10.10.2
 [remote-vtep]      10.10.10.3
 [remote-vtep]      10.10.10.4
+vlan               20
 bridge-domain      br_default
-host-count         12
-local-vtep         10.10.10.1
+tenant-vrf         RED
+vxlan-interface    vxlan48
 mac-count          10
+host-count         12
 multicast-group    224.1.1.20
 remote-vtep-count  3
-tenant-vrf         RED
-vlan               20
-vxlan-interface    vxlan48  
+local-vtep         10.10.10.1  
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 30
                    operational  applied
 -----------------  -----------  -------
 route-advertise
-  default-gateway  off
-  svi-ip           off
+  svi-ip           disabled
+  default-gateway  disabled
+route-target
+  [both]           65101:30
 [remote-vtep]      10.10.10.2
 [remote-vtep]      10.10.10.3
 [remote-vtep]      10.10.10.4
+vlan               30
 bridge-domain      br_default
-host-count         12
-local-vtep         10.10.10.1
+tenant-vrf         BLUE
+vxlan-interface    vxlan48
 mac-count          10
+host-count         12
 multicast-group    224.1.1.30
 remote-vtep-count  3
-tenant-vrf         BLUE
-vlan               30
-vxlan-interface    vxlan48  
+local-vtep         10.10.10.1  
 ```
 Or using the NCLU commands:
 ```bash
@@ -1388,13 +1401,18 @@ Flags: * - Kernel
 * 4001       L3   10.10.10.1:7          65101:4001                65101:4001                                          RED
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ nv show evpn vni -o raw
-VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF
-10         L2   vxlan48               10       10       3               RED
-30         L2   vxlan48               10       10       3               BLUE
-20         L2   vxlan48               10       10       3               RED
-4001       L3   vxlan99               3        3        n/a             RED
-4002       L3   vxlan99               3        3        n/a             BLUE
+cumulus@leaf01:mgmt:~$ nv show evpn vni
+
+NumMacs - Number of MACs (local and remote) known for this VNI, NumArps - Number
+of ARPs (IPv4 and IPv6, local and remote) known for this VNI , NumRemVteps -
+Number of Remote Vteps, Bridge - Bridge to which the vni belongs, Vlan - VLAN
+assoicated to MAC
+
+VNI  NumMacs  NumArps  NumRemVteps  TenantVrf  Bridge      Vlan
+---  -------  -------  -----------  ---------  ----------  ----
+10   10       12       3            RED        br_default  10
+20   10       12       3            RED        br_default  20
+30   10       12       3            BLUE       br_default  30
 ```
 
 Verify MAC entries are being learned on bridge `br_default`:
@@ -1469,120 +1487,165 @@ entry-id  age   bridge-domain  entry-type    interface   last-update  MAC addres
 Verify that `zero MAC` address is present for each L2-VNI and pointing to its BUM flooding multicast group:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table | grep 00:00:00:00:00:00
-27        00:00:00:00:00:00        vxlan48     224.1.1.10       10       permanent     12:15:35     0:00:04
-40        00:00:00:00:00:00        vxlan48     224.1.1.20       20       permanent     12:15:35     0:00:04
-46        00:00:00:00:00:00        vxlan48     224.1.1.30       30       permanent     12:15:35     0:00:05
+31        00:00:00:00:00:00        vxlan48     224.1.1.10       10       permanent     0:01:04      13:04:58
+36        00:00:00:00:00:00        vxlan48     224.1.1.30       30       permanent     0:00:13      13:04:58
+46        00:00:00:00:00:00        vxlan48     224.1.1.20       20       permanent     0:00:11      13:04:58
 ```
 Verify neighbor (ARP) entries are being learned on the border leaves:
 ```bash
-cumulus@border01:mgmt:~$ nv show int neighbor
-Interface    IP/IPV6                    LLADR(MAC)         State      Flag
------------  -------------------------  -----------------  ---------  ----------
-eth0         192.168.200.251            48:b0:2d:00:00:01  stale
-             192.168.200.1              48:b0:2d:fe:e4:62  reachable
-             192.168.200.250            44:38:39:33:01:05  reachable
-             fe80::4ab0:2dff:fe00:1     48:b0:2d:00:00:01  reachable  router
-swp1         fe80::4ab0:2dff:fe0a:682a  48:b0:2d:0a:68:2a  reachable
-swp2         fe80::4ab0:2dff:fe7e:d00   48:b0:2d:7e:0d:00  reachable
-swp3         fe80::4ab0:2dff:fe8b:e03   48:b0:2d:8b:0e:03  reachable
-swp4         fe80::4ab0:2dff:fe20:c356  48:b0:2d:20:c3:56  reachable
-swp51        169.254.0.1                48:b0:2d:15:f3:17  permanent
-             fe80::4ab0:2dff:fe15:f317  48:b0:2d:15:f3:17  reachable  router
-swp52        169.254.0.1                48:b0:2d:3f:f5:92  permanent
-             fe80::4ab0:2dff:fe3f:f592  48:b0:2d:3f:f5:92  reachable  router
-swp53        169.254.0.1                48:b0:2d:bf:36:96  permanent
-             fe80::4ab0:2dff:febf:3696  48:b0:2d:bf:36:96  reachable  router
-swp54        169.254.0.1                48:b0:2d:a0:0b:dd  permanent
-             fe80::4ab0:2dff:fea0:bdd   48:b0:2d:a0:0b:dd  reachable  router
-vlan3159_l3  10.10.10.1                 44:38:39:22:01:0b  noarp      |ext_learn
-             10.10.10.4                 44:38:39:22:01:0e  noarp      |ext_learn
-             10.10.10.3                 44:38:39:22:01:0d  noarp      |ext_learn
-             10.10.10.2                 44:38:39:22:01:0c  noarp      |ext_learn
-vlan3607_l3  10.10.10.3                 44:38:39:22:01:0d  noarp      |ext_learn
-             10.10.10.2                 44:38:39:22:01:0c  noarp      |ext_learn
-             10.10.10.1                 44:38:39:22:01:0b  noarp      |ext_learn
-             10.10.10.4                 44:38:39:22:01:0e  noarp      |ext_learn
-vxlan99      10.10.10.2                 44:38:39:22:01:0c  noarp      |ext_learn
-             10.10.10.3                 44:38:39:22:01:0d  noarp      |ext_learn
-             10.10.10.4                 44:38:39:22:01:0e  noarp      |ext_learn
-             10.10.10.1                 44:38:39:22:01:0b  noarp      |ext_learn
+cumulus@leaf01:mgmt:~$ nv show int neighbor
+Interface   IP/IPV6                   LLADR(MAC)        Neighbor State Flag      Last Used
+----------- ------------------------- ----------------- -------------- --------- ---------
+
+eth0        192.168.200.1             48:b0:2d:7c:fb:46 reachable                1:05:47
+            192.168.200.250           44:38:39:33:01:05 reachable                13:01:32
+            192.168.200.251           48:b0:2d:00:00:01 stale                    13:03:24
+            fe80::4ab0:2dff:fe00:1    48:b0:2d:00:00:01 reachable      router    0:21:23
+swp51       169.254.0.1               48:b0:2d:35:0a:2e permanent                1:03:25
+            fe80::4ab0:2dff:fe35:a2e  48:b0:2d:35:0a:2e reachable      router    13:05:52
+swp52       169.254.0.1               48:b0:2d:0d:5f:94 permanent                1:03:25
+            fe80::4ab0:2dff:fe0d:5f94 48:b0:2d:0d:5f:94 reachable      router    13:05:51
+swp53       169.254.0.1               48:b0:2d:38:6d:6a permanent                1:03:25
+            fe80::4ab0:2dff:fe38:6d6a 48:b0:2d:38:6d:6a reachable      router    13:05:51
+swp54       169.254.0.1               48:b0:2d:ba:58:e6 permanent                1:03:25
+            fe80::4ab0:2dff:feba:58e6 48:b0:2d:ba:58:e6 reachable      router    13:05:52
+vlan10      10.1.10.3                 44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            10.1.10.4                 44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            10.1.10.5                 44:38:39:22:01:0e noarp          ext_learn 13:05:50
+            10.1.10.101               3e:c0:6e:f4:96:1f reachable                13:03:24
+            10.1.10.104               56:02:f1:87:7c:05 noarp          ext_learn 13:03:21
+            fe80::3cc0:6eff:fef4:961f 3e:c0:6e:f4:96:1f reachable                13:04:32
+            fe80::4638:39ff:fe22:10c  44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            fe80::4638:39ff:fe22:10d  44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            fe80::4638:39ff:fe22:10e  44:38:39:22:01:0e noarp          ext_learn 13:05:50
+            fe80::5402:f1ff:fe87:7c05 56:02:f1:87:7c:05 noarp          ext_learn 13:04:32
+vlan10-v0   10.1.10.101               3e:c0:6e:f4:96:1f stale                    13:03:24
+            fe80::3cc0:6eff:fef4:961f 3e:c0:6e:f4:96:1f stale                    13:04:33
+            fe80::5402:f1ff:fe87:7c05 56:02:f1:87:7c:05 stale                    13:04:32
+vlan20      10.1.20.3                 44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            10.1.20.4                 44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            10.1.20.5                 44:38:39:22:01:0e noarp          ext_learn 13:05:50
+            10.1.20.102               86:81:7b:61:e7:89 reachable                13:03:24
+            10.1.20.105               86:84:80:8d:ec:64 noarp          ext_learn 13:03:24
+            fe80::4638:39ff:fe22:10c  44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            fe80::4638:39ff:fe22:10d  44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            fe80::4638:39ff:fe22:10e  44:38:39:22:01:0e noarp          ext_learn 13:05:50
+            fe80::8481:7bff:fe61:e789 86:81:7b:61:e7:89 reachable                13:04:33
+            fe80::8484:80ff:fe8d:ec64 86:84:80:8d:ec:64 noarp          ext_learn 13:04:32
+vlan20-v0   10.1.20.102               86:81:7b:61:e7:89 stale                    13:03:24
+            fe80::8481:7bff:fe61:e789 86:81:7b:61:e7:89 stale                    13:04:33
+            fe80::8484:80ff:fe8d:ec64 86:84:80:8d:ec:64 stale                    13:04:33
+vlan30      10.1.30.3                 44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            10.1.30.4                 44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            10.1.30.5                 44:38:39:22:01:0e noarp          ext_learn 13:05:50
+            10.1.30.103               92:bf:e0:57:d7:b6 reachable                13:02:48
+            10.1.30.106               e2:71:da:53:85:d7 noarp          ext_learn 13:03:21
+            fe80::90bf:e0ff:fe57:d7b6 92:bf:e0:57:d7:b6 reachable                13:04:32
+            fe80::4638:39ff:fe22:10c  44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            fe80::4638:39ff:fe22:10d  44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            fe80::4638:39ff:fe22:10e  44:38:39:22:01:0e noarp          ext_learn 13:05:50
+            fe80::e071:daff:fe53:85d7 e2:71:da:53:85:d7 noarp          ext_learn 13:04:32
+vlan30-v0   10.1.30.103               92:bf:e0:57:d7:b6 stale                    13:02:49
+            fe80::90bf:e0ff:fe57:d7b6 92:bf:e0:57:d7:b6 stale                    13:04:32
+            fe80::e071:daff:fe53:85d7 e2:71:da:53:85:d7 stale                    13:04:33
+vlan3159_l3 10.10.10.2                44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            10.10.10.3                44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            10.10.10.4                44:38:39:22:01:0e noarp          ext_learn 13:05:50
+vlan3607_l3 10.10.10.2                44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            10.10.10.3                44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            10.10.10.4                44:38:39:22:01:0e noarp          ext_learn 13:05:50
+vxlan99     10.10.10.2                44:38:39:22:01:0c noarp          ext_learn 1:03:24
+            10.10.10.3                44:38:39:22:01:0d noarp          ext_learn 13:03:21
+            10.10.10.4                44:38:39:22:01:0e noarp          ext_learn 13:05:50
 ```
 
 Verify routes are learned over L3VNI for inter-VLAN routed peers on VRFs RED and BLUE:
 ```bash
 cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip route vrf RED'
-Codes: K - kernel route, C - connected, S - static, R - RIP,
-       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+[sudo] password for cumulus:
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
-       Z - FRR,
+       t - Table-Direct, Z - FRR,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
 
 VRF RED:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 12:22:47
-C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 12:22:47
-C>* 10.1.10.0/24 is directly connected, vlan10, 12:22:47
-B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan3159_l3 onlink, weight 1, 00:22:22
-B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan3159_l3 onlink, weight 1, 00:22:22
-B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan3159_l3 onlink, weight 1, 00:22:11
-C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 12:22:47
-C>* 10.1.20.0/24 is directly connected, vlan20, 12:22:47
-B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan3159_l3 onlink, weight 1, 00:22:22
-B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan3159_l3 onlink, weight 1, 00:22:22
-B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan3159_l3 onlink, weight 1, 00:22:11
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 13:16:05
+C * 10.1.10.0/24 [0/1024] is directly connected, vlan10-v0, 13:16:05
+C>* 10.1.10.0/24 is directly connected, vlan10, 13:16:05
+L>* 10.1.10.1/32 is directly connected, vlan10-v0, 13:16:05
+L>* 10.1.10.2/32 is directly connected, vlan10, 13:16:05
+B>* 10.1.10.3/32 [20/0] via 10.10.10.2, vlan3159_l3 onlink, weight 1, 01:13:35
+B>* 10.1.10.4/32 [20/0] via 10.10.10.3, vlan3159_l3 onlink, weight 1, 13:13:33
+B>* 10.1.10.5/32 [20/0] via 10.10.10.4, vlan3159_l3 onlink, weight 1, 13:16:02
+B>* 10.1.10.104/32 [20/0] via 10.10.10.3, vlan3159_l3 onlink, weight 1, 13:13:33
+  *                       via 10.10.10.4, vlan3159_l3 onlink, weight 1, 13:13:33
+C * 10.1.20.0/24 [0/1024] is directly connected, vlan20-v0, 13:16:05
+C>* 10.1.20.0/24 is directly connected, vlan20, 13:16:05
+L>* 10.1.20.1/32 is directly connected, vlan20-v0, 13:16:05
+L>* 10.1.20.2/32 is directly connected, vlan20, 13:16:05
+B>* 10.1.20.3/32 [20/0] via 10.10.10.2, vlan3159_l3 onlink, weight 1, 01:13:35
+B>* 10.1.20.4/32 [20/0] via 10.10.10.3, vlan3159_l3 onlink, weight 1, 13:13:33
+B>* 10.1.20.5/32 [20/0] via 10.10.10.4, vlan3159_l3 onlink, weight 1, 13:16:02
+B>* 10.1.20.105/32 [20/0] via 10.10.10.3, vlan3159_l3 onlink, weight 1, 13:13:01
+  *                       via 10.10.10.4, vlan3159_l3 onlink, weight 1, 13:13:01
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip route vrf BLUE'
-Codes: K - kernel route, C - connected, S - static, R - RIP,
-       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, A - Babel, D - SHARP, F - PBR, f - OpenFabric,
-       Z - FRR,
+       t - Table-Direct, Z - FRR,
        > - selected route, * - FIB route, q - queued, r - rejected, b - backup
        t - trapped, o - offload failure
 
 VRF BLUE:
-K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 12:23:22
-C * 10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 12:23:22
-C>* 10.1.30.0/24 is directly connected, vlan30, 12:23:22
-B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan3607_l3 onlink, weight 1, 00:22:57
-B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan3607_l3 onlink, weight 1, 00:22:57
-B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan3607_l3 onlink, weight 1, 00:22:46
-
+K>* 0.0.0.0/0 [255/8192] unreachable (ICMP unreachable), 13:17:08
+C * 10.1.30.0/24 [0/1024] is directly connected, vlan30-v0, 13:17:08
+C>* 10.1.30.0/24 is directly connected, vlan30, 13:17:08
+L>* 10.1.30.1/32 is directly connected, vlan30-v0, 13:17:08
+L>* 10.1.30.2/32 is directly connected, vlan30, 13:17:08
+B>* 10.1.30.3/32 [20/0] via 10.10.10.2, vlan3607_l3 onlink, weight 1, 01:14:38
+B>* 10.1.30.4/32 [20/0] via 10.10.10.3, vlan3607_l3 onlink, weight 1, 13:14:36
+B>* 10.1.30.5/32 [20/0] via 10.10.10.4, vlan3607_l3 onlink, weight 1, 13:17:05
+B>* 10.1.30.106/32 [20/0] via 10.10.10.3, vlan3607_l3 onlink, weight 1, 13:14:36
+  *                       via 10.10.10.4, vlan3607_l3 onlink, weight 1, 13:14:36
 ```
 
 Verify that the MAC address of the remote server is being populated into EVPN (only VNI 10 is shown for reference):
 
-**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `4a:b0:2d:46:22:11`.
+**Note:** The MAC addresses could be different in your simulation. Choose one of the remote MACs for the EVPN routes in the next command. In our example we used `48:b0:2d:07:c1:3c`.
 
 ```bash
-cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac 
+cumulus@leaf01:mgmt:~$ nv show evpn vni 10 mac
 
 LocMobSeq - local mobility sequence, RemMobSeq - remote mobility sequence,
 RemoteVtep - Remote Vtep address, Esi - Remote Esi
 
-MAC address        Type    State  LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi
------------------  ------  -----  ---------  ---------  ---------  ----------  -----------------------------
-4a:b0:2d:46:22:11  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
-4a:b0:2d:82:8e:93  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
-4a:b0:2d:c1:44:f1  local          0          0          bond1
-4a:b0:2d:d2:3c:d9  local          0          0          bond1
-44:38:39:22:01:0b  local          0          0          vlan10
-44:38:39:22:01:0c  remote         0          0                     10.10.10.2
-44:38:39:22:01:0d  remote         0          0                     10.10.10.3
-44:38:39:22:01:0e  remote         0          0                     10.10.10.4
-48:b0:2d:46:22:11  remote         0          0                                 03:44:38:39:be:ef:bb:00:00:01
-48:b0:2d:c1:44:f1  local          0          0          bond1     
+MAC address        Type    LocMobSeq  RemMobSeq  Interface  RemoteVtep  Esi
+-----------------  ------  ---------  ---------  ---------  ----------  -----------------------------
+3e:c0:6e:f4:96:1f  local   0          0          bond1
+44:38:39:22:01:0b  local   0          0          vlan10
+44:38:39:22:01:0c  remote  0          0                     10.10.10.2
+44:38:39:22:01:0d  remote  0          0                     10.10.10.3
+44:38:39:22:01:0e  remote  0          0                     10.10.10.4
+48:b0:2d:07:c1:3c  remote  0          0                                 03:44:38:39:be:ef:bb:00:00:01
+48:b0:2d:46:84:4c  local   0          0          bond1
+48:b0:2d:b9:2b:5a  remote  0          0                                 03:44:38:39:be:ef:bb:00:00:01
+48:b0:2d:ea:00:6f  local   0          0          bond1
+56:02:f1:87:7c:05  remote  1          0                                 03:44:38:39:be:ef:bb:00:00:01       
 ```
 ```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn route type 2'| grep 4a:b0:2d:46:22:11
-*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
-*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
-*> [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
-*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.3:9
-*> [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
-*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
-*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
-*  [2]:[0]:[48]:[4a:b0:2d:46:22:11] RD 10.10.10.4:9
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn route type 2'| grep 48:b0:2d:07:c1:3c
+ *> [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.3:9
+ *  [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.3:9
+ *  [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.3:9
+ *  [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.3:9
+ *> [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.4:4
+ *  [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.4:4
+ *  [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.4:4
+ *  [2]:[0]:[48]:[48:b0:2d:07:c1:3c] RD 10.10.10.4:4
 ```
 
 <!-- AIR:page -->
