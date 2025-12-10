@@ -5,14 +5,14 @@
       {{ vlan.name }}:
         vlan: {{ vlan.id }}
         type: svi
-  {% if ipv4_addresses %}
+  {% if ipv4_addresses is defined and ipv4_addresses %}
       ipv4:
           address:
       {% for addr in ipv4_addresses %}
       {{ addr }}: {}
       {% endfor %}
   {% endif %}
-  {% if loopback.igmp is defined %}
+  {% if loopback.igmp is defined and loopback.igmp %}
 igmp:
             state: enabled
   {% endif %}
@@ -26,7 +26,7 @@ igmp:
       vrr-state:
               up: {}
   {% endif %}
-  {% if vlan.vrf is defined %}
+  {% if vlan.vrf is defined and vlan.vrf %}
     vrf: {{ vlan.vrf }}
   {% endif %}
 
