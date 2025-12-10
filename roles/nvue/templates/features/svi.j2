@@ -11,7 +11,7 @@
       {% for addr in ipv4_addresses %}
       {{ addr }}: {}
       {% endfor %}
-  {% endif %}
+{% endif %}
 
   {% if vrr_add is defined and vrr_add %}
       vrr:
@@ -22,10 +22,10 @@
       {% endfor %}
       vrr-state:
               up: {}
-  {% endif %}
+{% endif %}
   {% if vlan.vrf is defined and vlan.vrf %}
     vrf: {{ vlan.vrf }}
-  {% endif %}
+{% endif %}
 
 {% endif %}
 {% if loopback.igmp is defined and loopback.igmp %}
