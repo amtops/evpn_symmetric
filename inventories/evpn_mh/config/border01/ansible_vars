@@ -69,8 +69,6 @@ bridge:
     ports:
     - vniRED
     - vniBLUE
-cumulus_hashed_passord: $5$.bZqNaSoq2PqQPCV$LKR8zu5u7whr1F8YRLYtOrO7NaF9kE7EEHw.ER3ylO4
-cumulus_user: cumulus
 dns:
     domain: cumulusnetworks.com
     search_domain:
