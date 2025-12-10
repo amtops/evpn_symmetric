@@ -8,17 +8,17 @@
 {% if ipv4_addresses is defined and ipv4_addresses %}
         ipv4:
           address:
-      {% for addr in ipv4_addresses %}
+{% for addr in ipv4_addresses %}
           {{ addr }}: {}
-      {% endfor %}
+{% endfor %}
 {% endif %}
 {% if vrr_add is defined and vrr_add %}
           vrr:
             address:
-      {% for addr in vrr_add %}
+{% for addr in vrr_add %}
             {{ addr.ip }}: {}
             mac-address: {{ addr.mac }}
-      {% endfor %}
+{% endfor %}
           vrr-state:
               up: {}
 {% endif %}
