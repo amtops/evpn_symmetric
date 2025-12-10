@@ -168,7 +168,6 @@ timezone: Etc/UTC
 vlan10:
     id: 10
     name: vlan10
-vlan10_border:
     address:
     - 10.1.10.3/24
     address_virtual_nvue:
@@ -180,7 +179,6 @@ vlan10_subnet: 10.1.10.0/24
 vlan20:
     id: 20
     name: vlan20
-vlan20_border:
     address:
     - 10.1.20.3/24
     address_virtual_nvue:
@@ -192,7 +190,6 @@ vlan20_subnet: 10.1.20.0/24
 vlan30:
     id: 30
     name: vlan30
-vlan30_border:
     address:
     - 10.1.30.3/24
     address_virtual_nvue:

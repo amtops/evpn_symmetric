@@ -52,9 +52,9 @@ mlag:
   backup: "{{ hostvars[ mlag_neighbor ].loopback.vxlan_local_tunnel_ip | ipaddr('address') }}"
   init_delay: 10
 vlans:
-  - "{{ vlan10_border }}"
-  - "{{ vlan20_border }}"
-  - "{{ vlan30_border }}"
+  - "{{ vlan10 }}"
+  - "{{ vlan20 }}"
+  - "{{ vlan30 }}"
 #  - "{{ vlan101 }}"
 #  - "{{ vlan102 }}"
 vrfs:
@@ -86,3 +86,4 @@ bfd:
   detect_multiplier: "{{ bfd.detect_multiplier }}"
   min_rx_interval: "{{ bfd.min_rx_interval }}"
   min_tx_interval: "{{ bfd.min_tx_interval }}"
+  profile: "{{ bfd.profile }}"
