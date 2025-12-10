@@ -139,3 +139,4 @@ bfd:
   detect_multiplier: "{{ bfd.detect_multiplier }}"
   min_rx_interval: "{{ bfd.min_rx_interval }}"
   min_tx_interval: "{{ bfd.min_tx_interval }}"
+  profile: "{{ bfd.profile }}"

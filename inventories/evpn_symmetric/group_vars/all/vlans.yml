@@ -2,7 +2,7 @@
 vlan10_subnet: "10.1.10.0/24"
 vlan20_subnet: "10.1.20.0/24"
 vlan30_subnet: "10.1.30.0/24"
-mac_prefix: 00:00:00:00:00
+mac_prefix: 00:00:5e:00:01
 vlan10:
   name: vlan10
   id: 10

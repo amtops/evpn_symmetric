@@ -10,3 +10,4 @@ bfd:
   detect_multiplier: 3
   min_rx_interval: 300
   min_tx_interval: 300
+  profile: bgp-underlay-bfd
