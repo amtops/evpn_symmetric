@@ -9,6 +9,7 @@ mac_prefix: 00:00:5e:00:01
 vlan10:
   name: vlan10
   id: 10
+  vrf: RED
   address:
     - "{{ vlan10_subnet|nthhost( id%2+2 ) }}/{{ vlan10_subnet|ipaddr( 'prefix' ) }}"
 #  address_virtual:
@@ -19,6 +20,7 @@ vlan10:
 vlan20:
   name: vlan20
   id: 20
+  vrf: RED
   address:
     - "{{ vlan20_subnet|nthhost( id%2+2 ) }}/{{ vlan20_subnet|ipaddr( 'prefix' ) }}"
 #  address_virtual:
@@ -29,6 +31,7 @@ vlan20:
 vlan30:
   name: vlan30
   id: 30
+  vrf: BLUE
   address:
     - "{{ vlan30_subnet|nthhost( id%2+2 ) }}/{{ vlan30_subnet|ipaddr( 'prefix' ) }}"
 #  address_virtual:

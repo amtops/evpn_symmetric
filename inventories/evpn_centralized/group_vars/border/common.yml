@@ -52,9 +52,9 @@ mlag:
   backup: "{{ hostvars[ mlag_neighbor ].loopback.vxlan_local_tunnel_ip | ipaddr('address') }}"
   init_delay: 10
 vlans:
-#  - "{{ vlan10 }}"
-#  - "{{ vlan20 }}"
-#  - "{{ vlan30 }}"
+  - "{{ vlan10 }}"
+  - "{{ vlan20 }}"
+  - "{{ vlan30 }}"
 #  - "{{ vlan101 }}"
 #  - "{{ vlan102 }}"
 vrfs:
