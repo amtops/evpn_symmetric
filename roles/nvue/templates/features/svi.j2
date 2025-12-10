@@ -25,10 +25,9 @@
 {% if vlan.vrf is defined and vlan.vrf %}
         vrf: {{ vlan.vrf }}
 {% endif %}
-
 {% endif %}
 {% if loopback.igmp is defined and loopback.igmp %}
-        igmp:
-          state: enabled
+          igmp:
+            state: enabled
 {% endif %}
 {% endfor %}
