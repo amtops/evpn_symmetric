@@ -252,7 +252,31 @@ syslog:
     servers:
     - 192.168.200.1
 sysmac: FF
-
+vlans:
+  - name: vlan10
+    id: 10
+    vrf: RED
+    address:
+      - 10.1.10.64/24
+    address_virtual_nvue:
+    - ip: 10.1.10.1/24
+      mac: 00:00:5e:00:01:10
+  - name: vlan20
+    id: 20
+    vrf: RED
+    address:
+      - 10.1.20.64/24
+    address_virtual_nvue:
+    - ip: 10.1.20.1/24
+      mac: 00:00:5e:00:01:20
+  - name: vlan30
+    id: 30
+    vrf: BLUE
+    address:
+      - 10.1.30.64/24
+    address_virtual_nvue:
+    - ip: 10.1.30.1/24
+      mac: 00:00:5e:00:01:30
 vni10:
     bridge:
         access: 10
