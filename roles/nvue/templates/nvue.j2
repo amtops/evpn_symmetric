@@ -12,7 +12,8 @@
         anycast-mac: {{ global_anycast_mac }}
 {% endif %}
 {% if timezone is defined %}
-      timezone: {{ timezone }}
+      date-time:
+        timezone: {{ timezone }}
 {% endif %}
 {% include './features/message.j2' %}
 {% if vlans is defined %}
