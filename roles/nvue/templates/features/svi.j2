@@ -9,7 +9,7 @@
         ipv4:
           address:
 {% for addr in ipv4_addresses %}
-          {{ addr }}: {}
+            {{ addr }}: {}
 {% endfor %}
 {% endif %}
 {% if loopback.igmp is defined and loopback.igmp %}
@@ -20,7 +20,7 @@
           vrr:
             address:
 {% for addr in vrr_add %}
-            {{ addr.ip }}: {}
+              {{ addr.ip }}: {}
             mac-address: {{ addr.mac }}
 {% endfor %}
           vrr-state:
