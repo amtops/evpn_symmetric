@@ -12,15 +12,14 @@
         {{ addr }}: {}
       {% endfor %}
 {% endif %}
-
 {% if vrr_add is defined and vrr_add %}
-      vrr:
-            address:
+        vrr:
+          address:
       {% for addr in vrr_add %}
-        {{ addr.ip }}: {}
+          {{ addr.ip }}: {}
             mac-address: {{ addr.mac }}
       {% endfor %}
-      vrr-state:
+          vrr-state:
               up: {}
 {% endif %}
 {% if vlan.vrf is defined and vlan.vrf %}
