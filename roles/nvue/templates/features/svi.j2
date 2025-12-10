@@ -16,7 +16,7 @@
 igmp:
             state: enabled
   {% endif %}
-  {% if vrr_add is defined %}
+  {% if vrr_add is defined and vrr_add %}
       vrr:
             address:
       {% for addr in vrr_add %}
