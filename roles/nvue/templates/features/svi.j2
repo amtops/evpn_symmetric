@@ -12,10 +12,7 @@
       {{ addr }}: {}
       {% endfor %}
   {% endif %}
-  {% if loopback.igmp is defined and loopback.igmp %}
-igmp:
-            state: enabled
-  {% endif %}
+
   {% if vrr_add is defined and vrr_add %}
       vrr:
             address:
@@ -31,4 +28,8 @@ igmp:
   {% endif %}
 
 {% endif %}
+{% if loopback.igmp is defined and loopback.igmp %}
+igmp:
+            state: enabled
+  {% endif %}
 {% endfor %}
