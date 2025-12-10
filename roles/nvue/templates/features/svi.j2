@@ -5,7 +5,7 @@
       {{ vlan.name }}:
         vlan: {{ vlan.id }}
         type: svi
-  {% if ipv4_addresses is defined and ipv4_addresses %}
+{% if ipv4_addresses is defined and ipv4_addresses %}
       ipv4:
           address:
       {% for addr in ipv4_addresses %}
@@ -13,7 +13,7 @@
       {% endfor %}
 {% endif %}
 
-  {% if vrr_add is defined and vrr_add %}
+{% if vrr_add is defined and vrr_add %}
       vrr:
             address:
       {% for addr in vrr_add %}
@@ -23,7 +23,7 @@
       vrr-state:
               up: {}
 {% endif %}
-  {% if vlan.vrf is defined and vlan.vrf %}
+{% if vlan.vrf is defined and vlan.vrf %}
     vrf: {{ vlan.vrf }}
 {% endif %}
 
