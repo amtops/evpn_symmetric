@@ -28,5 +28,5 @@ snmp_server:
   rocommunity: public
   rocommunity_access: any
   vrf: mgmt
-  system-location: {{ fabric_name }}
+  system-location: "{{ fabric_name }}"
   
