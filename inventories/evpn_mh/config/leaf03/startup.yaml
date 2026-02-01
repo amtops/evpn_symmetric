@@ -1,247 +1,12 @@
-- header:
-    model: vx
-    nvue-api-version: nvue_v1
-    rev-id: 1.0
-    version: Cumulus Linux 5.15.0
 - set:
-    bridge:
-      domain:
-        br_default:
-          type: vlan-aware
-          vlan:
-            '10':
-              vni:
-                '10':
-                  flooding:
-                    multicast-group: 224.1.1.10
-                    state: enabled
-            '20':
-              vni:
-                '20':
-                  flooding:
-                    multicast-group: 224.1.1.20
-                    state: enabled
-            '30':
-              vni:
-                '30':
-                  flooding:
-                    multicast-group: 224.1.1.30
-                    state: enabled
-    evpn:
-      multihoming:
-        startup-delay: 10
-        state: enabled
-      route-advertise:
-        svi-ip: enabled
-      state: enabled
-    interface:
-      bond1:
-        bond:
-          lacp-bypass: enabled
-          member:
-            swp1: {}
-          mode: lacp
-        bridge:
-          domain:
-            br_default:
-              access: 10
-              stp:
-                admin-edge: enabled
-                auto-edge: enabled
-                bpdu-guard: enabled
-        evpn:
-          multihoming:
-            segment:
-              df-preference: 50000
-              local-id: 1
-              mac-address: 44:38:39:BE:EF:BB
-              state: enabled
-        link:
-          mtu: 9216
-        type: bond
-      bond2:
-        bond:
-          lacp-bypass: enabled
-          member:
-            swp2: {}
-          mode: lacp
-        bridge:
-          domain:
-            br_default:
-              access: 20
-              stp:
-                admin-edge: enabled
-                auto-edge: enabled
-                bpdu-guard: enabled
-        evpn:
-          multihoming:
-            segment:
-              df-preference: 50000
-              local-id: 2
-              mac-address: 44:38:39:BE:EF:BB
-              state: enabled
-        link:
-          mtu: 9216
-        type: bond
-      bond3:
-        bond:
-          lacp-bypass: enabled
-          member:
-            swp3: {}
-          mode: lacp
-        bridge:
-          domain:
-            br_default:
-              access: 30
-              stp:
-                admin-edge: enabled
-                auto-edge: enabled
-                bpdu-guard: enabled
-        evpn:
-          multihoming:
-            segment:
-              df-preference: 50000
-              local-id: 3
-              mac-address: 44:38:39:BE:EF:BB
-              state: enabled
-        link:
-          mtu: 9216
-        type: bond
-      eth0:
-        ipv4:
-          dhcp-client:
-            set-hostname: enabled
-            state: enabled
-        type: eth
-        vrf: mgmt
-      lo:
-        ipv4:
-          address:
-            10.10.10.3/32: {}
-        router:
-          pim:
-            address-family:
-              ipv4-unicast:
-                use-source: 10.10.10.3
-            state: enabled
-        type: loopback
-      swp51:
-        evpn:
-          multihoming:
-            uplink: enabled
-        link:
-          state:
-            up: {}
-        router:
-          pim:
-            state: enabled
-        type: swp
-      swp52:
-        evpn:
-          multihoming:
-            uplink: enabled
-        link:
-          state:
-            up: {}
-        router:
-          pim:
-            state: enabled
-        type: swp
-      swp53:
-        evpn:
-          multihoming:
-            uplink: enabled
-        link:
-          state:
-            up: {}
-        router:
-          pim:
-            state: enabled
-        type: swp
-      swp54:
-        evpn:
-          multihoming:
-            uplink: enabled
-        link:
-          state:
-            up: {}
-        router:
-          pim:
-            state: enabled
-        type: swp
-      vlan10:
-        ipv4:
-          address:
-            10.1.10.4/24: {}
-          igmp:
-            state: enabled
-          vrr:
-            address:
-              10.1.10.1/24: {}
-            mac-address: 00:00:5e:00:01:10
-            state: enabled
-            vrr-state:
-              up: {}
-        type: svi
-        vlan: 10
-        vrf: RED
-      vlan20:
-        ipv4:
-          address:
-            10.1.20.4/24: {}
-          igmp:
-            state: enabled
-          vrr:
-            address:
-              10.1.20.1/24: {}
-            mac-address: 00:00:5e:00:01:20
-            state: enabled
-            vrr-state:
-              up: {}
-        type: svi
-        vlan: 20
-        vrf: RED
-      vlan30:
-        ipv4:
-          address:
-            10.1.30.4/24: {}
-          igmp:
-            state: enabled
-          vrr:
-            address:
-              10.1.30.1/24: {}
-            mac-address: 00:00:5e:00:01:30
-            state: enabled
-            vrr-state:
-              up: {}
-        type: svi
-        vlan: 30
-        vrf: BLUE
-    nve:
-      vxlan:
-        arp-nd-suppress: enabled
-        source:
-          address: 10.10.10.3
-        state: enabled
-    router:
-      bfd:
-        profile:
-          bgp-underlay-bfd:
-            detect-multiplier: 3
-            min-rx-interval: 300
-            min-tx-interval: 300
-        state: enabled
-      bgp:
-        graceful-restart:
-          mode: helper-only
-        state: enabled
-      pim:
-        state: enabled
-        timers:
-          keepalive: 3600
-      vrr:
-        state: enabled
     system:
+      hostname: leaf03
+      dns:
+        server:
+          1.1.1.1:
+            vrf: mgmt
+          8.8.8.8:
+            vrf: mgmt
       aaa:
         class:
           nvapply:
@@ -286,56 +51,8 @@
             inbound: {}
           acl-default-whitelist:
             inbound: {}
-      dns:
-        server:
-          1.1.1.1:
-            vrf: mgmt
-          8.8.8.8:
-            vrf: mgmt
-      docker:
-        state: enabled
-        vrf: mgmt
-      hostname: leaf03
-      message:
-        post-login: "#####################################################################################\
-          \ \n#                     You are successfully logged in to: leaf03    \
-          \                 # \n#####################################################################################"
-        pre-login: "#####################################################################################\
-          \ \n#  Welcome to NVIDIA Cumulus VX (TM) 5.15.0                        \
-          \                    # \n#  NVIDIA Cumulus VX (TM) is a community supported\
-          \ virtual appliance designed       # \n#  for experiencing, testing and\
-          \ prototyping NVIDIA Cumulus' latest technology.     # \n#  For any questions\
-          \ or technical support, visit our community site at:             # \n# \
-          \ https://www.nvidia.com/en-us/support                                 \
-          \            # \n#####################################################################################"
-      ntp:
-        server:
-          0.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-          1.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-          2.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-          3.cumulusnetworks.pool.ntp.org:
-            iburst: enabled
-        vrf: mgmt
-      snmp-server:
-        listening-address:
-          all:
-            vrf: mgmt
-          all-v6:
-            vrf: mgmt
-        readonly-community:
-          $nvsec$9cb7a999fcb470bcd67cf6b040983cbc:
-            access:
-              any: {}
-        state: enabled
       ssh-server:
         state: enabled
-      syslog:
-        server:
-          192.168.200.1:
-            vrf: mgmt
       wjh:
         channel:
           forwarding:
@@ -344,54 +61,111 @@
               l3: {}
               tunnel: {}
         state: enabled
+      docker:
+        state: enabled
+        vrf: mgmt
+      ntp:
+        server:
+          0.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+            
+          1.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+            
+          2.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+            
+          3.cumulusnetworks.pool.ntp.org:
+            iburst: enabled
+            
+        vrf: mgmt
+      syslog:
+        server:
+          192.168.200.1:          
+            vrf: mgmt
+
+      snmp-server:
+        listening-address:
+          all:
+            vrf: mgmt
+          all-v6:
+            vrf: mgmt
+        readonly-community:
+          public:
+            access:
+              any: {}
+        state: enabled
+        system-location: evpn_mh
+
+      message:
+        pre-login: "#####################################################################################
+                \n#  Welcome to NVIDIA Cumulus VX (TM) 5.15.0                                            #
+                \n#  NVIDIA Cumulus VX (TM) is a community supported virtual appliance designed       #
+                \n#  for experiencing, testing and prototyping NVIDIA Cumulus' latest technology.     #
+                \n#  For any questions or technical support, visit our community site at:             #
+                \n#  https://www.nvidia.com/en-us/support                                             #
+                \n#####################################################################################"
+        post-login: "#####################################################################################
+                \n#                     You are successfully logged in to: leaf03                     #
+                \n#####################################################################################"
+       
+    bridge: 
+      domain: 
+        br_default:
+          type: vlan-aware
+          vlan:
+           '10':
+             vni:
+               '10':
+                 flooding:
+                   state: enabled
+                   multicast-group: 224.1.1.10
+           '20':
+             vni:
+               '20':
+                 flooding:
+                   state: enabled
+                   multicast-group: 224.1.1.20
+           '30':
+             vni:
+               '30':
+                 flooding:
+                   state: enabled
+                   multicast-group: 224.1.1.30
+    nve:
+      vxlan:
+        state: enabled
+        source:
+          address: 10.10.10.3
+        arp-nd-suppress: enabled
+    evpn:
+      state: enabled
+      route-advertise:
+        svi-ip: enabled
+      multihoming:
+        state: enabled
+        startup-delay: 10
+    router:
+      bgp:
+        state: enabled
+        graceful-restart:
+          mode: helper-only
+      bfd:
+        state: enabled
+        profile:
+          bgp-underlay-bfd:
+            detect-multiplier: 3
+            min-tx-interval: 300
+            min-rx-interval: 300
+      pim:
+        state: enabled
+        timers:
+          keepalive: 3600
     vrf:
-      BLUE:
-        evpn:
-          state: enabled
-          vni:
-            '4002': {}
-        router:
-          bgp:
-            address-family:
-              ipv4-unicast:
-                redistribute:
-                  connected:
-                    state: enabled
-                state: enabled
-              l2vpn-evpn:
-                state: enabled
-            autonomous-system: 65103
-            router-id: 10.10.10.3
-            state: enabled
-      RED:
-        evpn:
-          state: enabled
-          vni:
-            '4001': {}
-        router:
-          bgp:
-            address-family:
-              ipv4-unicast:
-                redistribute:
-                  connected:
-                    state: enabled
-                state: enabled
-              l2vpn-evpn:
-                state: enabled
-            autonomous-system: 65103
-            router-id: 10.10.10.3
-            state: enabled
       default:
         router:
           bgp:
-            address-family:
-              ipv4-unicast:
-                redistribute:
-                  connected:
-                    state: enabled
-                state: enabled
-              l2vpn-evpn:
-                state: enabled
+            router-id: 10.10.10.3
             autonomous-system: 65103
             neighbor:
               swp51:
@@ -406,18 +180,25 @@
               swp54:
                 peer-group: underlay
                 type: unnumbered
+            state: enabled
             peer-group:
               underlay:
-                address-family:
-                  l2vpn-evpn:
-                    state: enabled
                 bfd:
                   profile: bgp-underlay-bfd
                 remote-as: external
-            router-id: 10.10.10.3
-            state: enabled
-          pim:
+                address-family:
+                  l2vpn-evpn:
+                    state: enabled
             address-family:
+              ipv4-unicast:
+                redistribute:
+                  connected:
+                    state: enabled
+                state: enabled
+              l2vpn-evpn:
+                state: enabled
+          pim:
+            address-family: 
               ipv4:
                 rp:
                   10.10.100.100:
@@ -426,11 +207,228 @@
             ecmp:
               state: enabled
             state: enabled
+      RED:
+        router:
+          bgp:
+            autonomous-system: 65103
+            state: enabled
+            router-id: 10.10.10.3
+            address-family:
+              ipv4-unicast:
+                redistribute:
+                  connected:
+                    state: enabled
+                state: enabled
+              l2vpn-evpn:
+                state: enabled
+        evpn:
+          vni:
+            '4001': {}
+          state: enabled
+      BLUE:
+        router:
+          bgp:
+            autonomous-system: 65103
+            state: enabled
+            router-id: 10.10.10.3
+            address-family:
+              ipv4-unicast:
+                redistribute:
+                  connected:
+                    state: enabled
+                state: enabled
+              l2vpn-evpn:
+                state: enabled
+        evpn:
+          vni:
+            '4002': {}
+          state: enabled
       mgmt:
         router:
           static:
             0.0.0.0/0:
-              address-family: ipv4-unicast
               via:
                 192.168.200.1:
                   type: ipv4-address
+              address-family: ipv4-unicast
+    interface:
+      eth0:
+        ipv4:
+          dhcp-client:
+            set-hostname: enabled
+            state: enabled
+        type: eth
+        vrf: mgmt
+
+      lo:
+        ipv4:
+          address:
+            10.10.10.3/32: {}
+        router:
+          pim:
+            address-family:
+              ipv4-unicast:
+                use-source: 10.10.10.3
+            state: enabled   
+        type: loopback
+      swp51:
+        link:
+          state:
+            up: {}
+        type: swp
+        evpn:
+          multihoming:
+            uplink: enabled
+        router:
+          pim:
+            state: enabled          
+      swp52:
+        link:
+          state:
+            up: {}
+        type: swp
+        evpn:
+          multihoming:
+            uplink: enabled
+        router:
+          pim:
+            state: enabled          
+      swp53:
+        link:
+          state:
+            up: {}
+        type: swp
+        evpn:
+          multihoming:
+            uplink: enabled
+        router:
+          pim:
+            state: enabled          
+      swp54:
+        link:
+          state:
+            up: {}
+        type: swp
+        evpn:
+          multihoming:
+            uplink: enabled
+        router:
+          pim:
+            state: enabled          
+      bond1:
+        bond:
+          mode: lacp
+          member:
+            swp1: {}
+          lacp-bypass: enabled
+        type: bond
+        bridge:
+          domain:
+            br_default:
+              access: 10
+              stp:
+                bpdu-guard: enabled
+                auto-edge: enabled
+                admin-edge: enabled
+        evpn:
+          multihoming:
+            segment:
+              df-preference: 50000
+              state: enabled
+              local-id: 1
+              mac-address: 44:38:39:BE:EF:BB
+        link:
+          mtu: 9216
+      bond2:
+        bond:
+          mode: lacp
+          member:
+            swp2: {}
+          lacp-bypass: enabled
+        type: bond
+        bridge:
+          domain:
+            br_default:
+              access: 20
+              stp:
+                bpdu-guard: enabled
+                auto-edge: enabled
+                admin-edge: enabled
+        evpn:
+          multihoming:
+            segment:
+              df-preference: 50000
+              state: enabled
+              local-id: 2
+              mac-address: 44:38:39:BE:EF:BB
+        link:
+          mtu: 9216
+      bond3:
+        bond:
+          mode: lacp
+          member:
+            swp3: {}
+          lacp-bypass: enabled
+        type: bond
+        bridge:
+          domain:
+            br_default:
+              access: 30
+              stp:
+                bpdu-guard: enabled
+                auto-edge: enabled
+                admin-edge: enabled
+        evpn:
+          multihoming:
+            segment:
+              df-preference: 50000
+              state: enabled
+              local-id: 3
+              mac-address: 44:38:39:BE:EF:BB
+        link:
+          mtu: 9216
+      vlan10:
+        vlan: 10
+        type: svi
+        ipv4:
+          address:
+            10.1.10.4/24: {}
+          igmp:
+            state: enabled
+          vrr:
+            address:
+              10.1.10.1/24: {}
+            mac-address: 00:00:5e:00:01:10
+            vrr-state:
+              up: {}
+        vrf: RED
+      vlan20:
+        vlan: 20
+        type: svi
+        ipv4:
+          address:
+            10.1.20.4/24: {}
+          igmp:
+            state: enabled
+          vrr:
+            address:
+              10.1.20.1/24: {}
+            mac-address: 00:00:5e:00:01:20
+            vrr-state:
+              up: {}
+        vrf: RED
+      vlan30:
+        vlan: 30
+        type: svi
+        ipv4:
+          address:
+            10.1.30.4/24: {}
+          igmp:
+            state: enabled
+          vrr:
+            address:
+              10.1.30.1/24: {}
+            mac-address: 00:00:5e:00:01:30
+            vrr-state:
+              up: {}
+        vrf: BLUE
