@@ -28,8 +28,7 @@
     var: command_results.stdout 
 
 - name: remove previous startup.yaml
-  become: true
-  command: rm -f /etc/nvue.d/startup.yaml
+  ansible.builtin.shell: rm -f /etc/nvue.d/startup.yaml
 
 - name: nvue config save
   ansible.builtin.shell: nv config save
