@@ -1,4 +1,3 @@
-{% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
 - set:
     system:
       hostname: {{ inventory_hostname }}
