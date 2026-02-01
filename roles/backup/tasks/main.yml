@@ -10,6 +10,11 @@
   tags:
     - local
 
+- name: remove previous startup.yaml
+  ansible.builtin.shell: rm -f /etc/nvue.d/startup.yaml
+- name: nvue config apply
+  ansible.builtin.shell: nv config apply -y
+
 - name: Fetch config (/etc/nvue.d/startup.yaml) from remote switch and save to the config directory
   fetch:
     src: "/etc/nvue.d/startup.yaml"

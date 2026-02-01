@@ -20,15 +20,11 @@
 - debug:
     var: command_results.stdout 
 
-
 - name: nvue config apply
   ansible.builtin.shell: nv config apply -y
   register: command_results
 - debug:
     var: command_results.stdout 
-
-- name: remove previous startup.yaml
-  ansible.builtin.shell: rm -f /etc/nvue.d/startup.yaml
 
 - name: nvue config save
   ansible.builtin.shell: nv config save
