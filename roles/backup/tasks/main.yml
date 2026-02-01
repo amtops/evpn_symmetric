@@ -10,10 +10,6 @@
   tags:
     - local
 
-- name: remove previous startup.yaml
-  become: true
-  command: rm -f /etc/nvue.d/startup.yaml
-
 - name: Fetch config (/etc/nvue.d/startup.yaml) from remote switch and save to the config directory
   fetch:
     src: "/etc/nvue.d/startup.yaml"
