@@ -1,4 +1,3 @@
-{% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
       dns:
         server:
 {% for server in dns.servers.ipv4|default([]) %}

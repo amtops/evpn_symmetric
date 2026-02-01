@@ -1,6 +1,7 @@
 - set:
     system:
       hostname: {{ inventory_hostname }}
+{% set vrf_str = dns.servers.vrf|string if dns.servers.vrf is defined else "default" %}
 {% include './features/dns.j2' %}
 {% include './features/aaa.j2' %}
 {% include './features/ntp_switch.j2' %}
