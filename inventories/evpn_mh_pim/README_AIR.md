@@ -394,7 +394,7 @@ Configuration of `leaf01`:
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show
 ```
-[Configuration backup](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.16/inventories/evpn_mh/config/leaf01/startup.yaml)
+[Configuration backup](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.16/inventories/evpn_mh_pim/config/leaf01/startup.yaml)
 
 Border leaf extra PIM RP configuration (and an additioanl loopback IP address for PIM):
 ```bash
@@ -419,7 +419,7 @@ You can also check the exact CLI commands set into the system by using the `nv c
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show -o commands
 ```
-[Configuration backup of nv set config](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.16/inventories/evpn_mh/config/leaf01/startup_set.yaml)
+[Configuration backup of nv set config](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.16/inventories/evpn_mh_pim/config/leaf01/startup_set.yaml)
 
 
 ```bash
@@ -1715,7 +1715,7 @@ ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.16
 ```
 4. Verify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible pod1 -i inventories/evpn_mh/hosts -m ping
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible pod1 -i inventories/evpn_mh_pim/hosts -m ping
 fw1 | SUCCESS => {
     "ansible_facts": {
         "discovered_interpreter_python": "/usr/bin/python"
@@ -1859,7 +1859,7 @@ server07 | SUCCESS => {
 ```
 5. Run `nvue.yaml` ansible playbook to deploy the demo on the fabric:
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_mh/hosts
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ ansible-playbook playbooks/nvue.yml -i inventories/evpn_mh_pim/hosts
 ```
 
 ### Playbook Structure
@@ -1868,7 +1868,7 @@ The playbooks have the following important structure:
 * Variables and inventories are stored in the same directory `inventories/`
 * Backup configurations are stored in the `config/` folder of the inventory 
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ cd inventories/evpn_mh/config
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ cd inventories/evpn_mh_pim/config
 ```
 
 <!-- AIR:tour -->

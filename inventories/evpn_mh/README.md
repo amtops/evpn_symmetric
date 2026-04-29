@@ -28,9 +28,10 @@ When using EVPN-MH you get these benefits:
 
 With EVPN-MH ToR switches are divided into Ethernet Segments (ES). All segment peers synchronize their MAC database based on their unique ES-ID to forward traffic to the connected servers. 
 
-Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
 
-Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
+Head End Replication (HER) in NVIDIA Cumulus Linux is a method used to handle Broadcast, Unknown Unicast, and Multicast (BUM) traffic in a VXLAN EVPN network. Instead of relying on an external service node or underlay multicast to replicate packets, each Virtual Tunnel Endpoint (VTEP) generates its own copy of BUM traffic to send to all other VTEPs.
+
+HER is the default way to replicate BUM traffic to remote VTEPs, where the ingress VTEP generates the same number of copies as VTEPs for each overlay BUM packet. In certain deployments, this is not optimal.
 
 ## Features and Services
 
@@ -40,7 +41,6 @@ This demo includes the following features and services:
  * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
  * [Graceful-Restart](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Border-Gateway-Protocol-BGP/Optional-BGP-Configuration/#graceful-bgp-restart)
  * [BFD](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Bidirectional-Forwarding-Detection-BFD/)
- * [PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
  * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
  * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/) overlay encapsulation data plane
  * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
@@ -70,7 +70,7 @@ The topology consist of 10 switches running Cumulus Linux 5.16.1, 8 Ubuntu serve
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BPG IPv4 and EVPN AF on the uplinks, and PIM-SM configuration to connect the rest of the topology. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
+**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BGP IPv4 and EVPN AF on the uplinks. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
 
 <!-- AIR:page -->
 
@@ -388,7 +388,7 @@ rtt min/avg/max/mdev = 1.918/2.350/3.133/0.557 ms
 
 Although Cumulus Linux 5.16.1 uses NVUE configuration commands.
 
-In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on the `border01`.
+In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. 
 
 Configuration of `leaf01`: 
 ```bash
@@ -396,24 +396,6 @@ cumulus@leaf01:mgmt:~$ nv config show
 ```
 [Configuration backup](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.15/inventories/evpn_mh/config/leaf01/startup.yaml)
 
-Border leaf extra PIM RP configuration (and an additioanl loopback IP address for PIM):
-```bash
-          pim:
-          ...
-          ...
-            msdp-mesh-group:
-              rpmesh:
-                member-address:
-                  10.10.10.64: {}
-                source-address: 10.10.10.63
-...
-...
-      lo:
-        ip:
-          address:
-            10.10.10.63/32: {}
-            10.10.100.100/32: {}
-```
 
 You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
 ```bash
@@ -422,14 +404,6 @@ cumulus@leaf01:mgmt:~$ nv config show -o commands
 [Configuration backup of nv set config](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.15/inventories/evpn_mh/config/leaf01/startup_set.yaml)
 
 
-```bash
-cumulus@border01:mgmt:~$ nv config show -o commands
-...
-nv set vrf default router pim msdp-mesh-group rpmesh member-address 10.10.10.64
-nv set vrf default router pim msdp-mesh-group rpmesh source-address 10.10.10.63
-...
-nv set interface lo ip address 10.10.100.100/32
-```
 
 To view the startup-configuration, you can print the `startup.yaml` file by `sudo cat /etc/nvue.d/startup.yaml`.
 
@@ -1125,150 +1099,6 @@ cumulus@leaf01:mgmt:~$
 ```
 <!-- AIR:page -->
 
-#### PIM
-
-Verify PIM state:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip pim state'
-Codes: J -> Pim Join, I -> IGMP Report, S -> Source, * -> Inherited from (*,G), V -> VxLAN, M -> Muted
-Active Source           Group            RPT  IIF               OIL
-1      *                224.1.1.10       y    swp54             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.10       n    lo                ipmr-lo(   *M), swp53( J   ), swp52( J   ), swp51( J   )
-1      10.10.10.2       224.1.1.10       n    swp53             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.10       n    swp51             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.10       n    swp53             ipmr-lo(   * )
-1      *                224.1.1.20       y    swp53             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.20       n    lo                ipmr-lo(   *M), swp53( J   ), swp52( J   ), swp54( J   )
-1      10.10.10.2       224.1.1.20       n    swp51             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.20       n    swp51             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.20       n    swp54             ipmr-lo(   * )
-1      *                224.1.1.30       y    swp52             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.30       n    lo                ipmr-lo(   *M), swp53( J   ), swp52( J   ), swp51( J   )
-1      10.10.10.2       224.1.1.30       n    swp51             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.30       n    swp54             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.30       n    swp51             ipmr-lo(   * )
-
-```
-Verify PIM multicast routing table:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip mroute'
-IP Multicast Routing Table
-Flags: S - Sparse, C - Connected, P - Pruned
-       R - SGRpt Pruned, F - Register flag, T - SPT-bit set
- Source      Group       Flags  Proto  Input  Output   TTL  Uptime
- *           224.1.1.10  S      IGMP   swp54  pimreg   1    1250:18:1
-                                              ipmr-lo  1
- 10.10.10.1  224.1.1.10  SFT    PIM    lo     swp53    1    1250:18:1
-                                PIM           swp52    1
-                                PIM           swp51    1
- 10.10.10.2  224.1.1.10  ST     STAR   swp53  ipmr-lo  1    1250:17:4
- 10.10.10.3  224.1.1.10  ST     STAR   swp51  ipmr-lo  1    1250:17:5
- 10.10.10.4  224.1.1.10  ST     STAR   swp53  ipmr-lo  1    1250:17:4
- *           224.1.1.20  S      IGMP   swp53  pimreg   1    1250:18:1
-                                              ipmr-lo  1
- 10.10.10.1  224.1.1.20  SFT    PIM    lo     swp53    1    1250:18:1
-                                PIM           swp52    1
-                                PIM           swp54    1
- 10.10.10.2  224.1.1.20  ST     STAR   swp51  ipmr-lo  1    1250:17:4
- 10.10.10.3  224.1.1.20  ST     STAR   swp51  ipmr-lo  1    1250:18:0
- 10.10.10.4  224.1.1.20  ST     STAR   swp54  ipmr-lo  1    1250:17:4
- *           224.1.1.30  S      IGMP   swp52  pimreg   1    1250:18:1
-                                              ipmr-lo  1
- 10.10.10.1  224.1.1.30  SFT    PIM    lo     swp53    1    1250:18:1
-                                PIM           swp52    1
-                                PIM           swp51    1
- 10.10.10.2  224.1.1.30  ST     STAR   swp51  ipmr-lo  1    1250:17:4
- 10.10.10.3  224.1.1.30  ST     STAR   swp54  ipmr-lo  1    1250:17:4
- 10.10.10.4  224.1.1.30  ST     STAR   swp51  ipmr-lo  1    1250:17:4
-
-cumulus@leaf01:mgmt:~$
-```
-Verify all PIM interfaces:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip pim interface'
- Interface  State  Address     PIM Nbrs  PIM DR        FHR  IfChannels
- ipmr-lo    up     10.10.10.1  0         local         0    3
- lo         up     10.10.10.1  0         local         0    0
- pimreg     up     0.0.0.0     0         local         0    0
- swp51      up     10.10.10.1  1         10.10.10.101  0    2
- swp52      up     10.10.10.1  1         10.10.10.102  0    3
- swp53      up     10.10.10.1  1         10.10.10.103  0    3
- swp54      up     10.10.10.1  1         10.10.10.104  0    1
-```
-Check the active multicast source interface on the switch:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip pim upstream'
- Iif    Source      Group       State   Uptime     JoinTimer  RSTimer   KATimer   RefCnt
- swp54  *           224.1.1.10  J       1250:19:3  00:00:25   --:--:--  --:--:--  2
- lo     10.10.10.1  224.1.1.10  J,RegP  1250:19:4  --:--:--   00:00:59  00:59:38  5
- swp53  10.10.10.2  224.1.1.10  J       1250:19:1  00:00:25   --:--:--  00:59:42  1
- swp51  10.10.10.3  224.1.1.10  J       01:44:31   00:00:25   --:--:--  00:59:45  1
- swp53  10.10.10.4  224.1.1.10  J       1250:19:1  00:00:25   --:--:--  00:59:39  1
- swp53  *           224.1.1.20  J       1250:19:3  00:00:25   --:--:--  --:--:--  2
- lo     10.10.10.1  224.1.1.20  J,RegP  1250:19:4  --:--:--   00:01:03  00:59:42  5
- swp51  10.10.10.2  224.1.1.20  J       1250:19:1  00:00:25   --:--:--  00:59:43  1
- swp51  10.10.10.3  224.1.1.20  J       01:44:31   00:00:25   --:--:--  00:59:45  1
- swp54  10.10.10.4  224.1.1.20  J       1250:19:1  00:00:25   --:--:--  00:59:45  1
- swp52  *           224.1.1.30  J       1250:19:3  00:00:25   --:--:--  --:--:--  2
- lo     10.10.10.1  224.1.1.30  J,RegP  1250:19:4  --:--:--   00:00:10  00:59:38  6
- swp51  10.10.10.2  224.1.1.30  J       1250:19:1  00:00:25   --:--:--  00:59:43  1
- swp54  10.10.10.3  224.1.1.30  J       01:44:31   00:00:25   --:--:--  00:59:51  1
- swp51  10.10.10.4  224.1.1.30  J       1250:19:1  00:00:25   --:--:--  00:59:35  1
-``` 
-Check PIM next hops using the `show ip pim nexthop` command in `vtysh` mode:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c "show ip pim nexthop"
-Number of registered addresses: 4
- Address     Interface  Nexthop
- 10.10.10.3  swp52      10.10.10.102
- 10.10.10.3  swp51      10.10.10.101
- 10.10.10.3  swp53      10.10.10.103
- 10.10.10.3  swp54      10.10.10.104
-
- Address        Interface  Nexthop
- 10.10.100.100  swp52      10.10.10.102
- 10.10.100.100  swp51      10.10.10.101
- 10.10.100.100  swp53      10.10.10.103
- 10.10.100.100  swp54      10.10.10.104
-
- Address     Interface  Nexthop
- 10.10.10.4  swp52      10.10.10.102
- 10.10.10.4  swp51      10.10.10.101
- 10.10.10.4  swp53      10.10.10.103
- 10.10.10.4  swp54      10.10.10.104
-
- Address     Interface  Nexthop
- 10.10.10.2  swp52      10.10.10.102
- 10.10.10.2  swp51      10.10.10.101
- 10.10.10.2  swp53      10.10.10.103
- 10.10.10.2  swp54      10.10.10.104
-```
-
-Verify the MSDP session state on the RP (border leaves):
-```bash
-cumulus@border01:mgmt:~$ sudo vtysh -c 'sh ip msdp mesh-group'
-Mesh group : rpmesh
-  Source : 10.10.10.63
-  Member                 State
-  10.10.10.64      established
-```
-Verify only the border leaves are set as PIM RP:
-```bash
-cumulus@border01:mgmt:~$ sudo vtysh -c 'sh ip pim rp-info'
- RP address     group/prefix-list  OIF  I am RP  Source  Group-Type
- 10.10.100.100  224.1.1.0/24       lo   yes      Static  ASM
-```
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh ip pim rp-info'
- RP address     group/prefix-list  OIF    I am RP  Source  Group-Type
- 10.10.100.100  224.1.1.0/24       swp52  no       Static  ASM
-
-```
-
-For more information about PIM, show commands and troubleshooting, check out PIM [documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Protocol-Independent-Multicast-PIM/#troubleshooting). 
-
-<!-- AIR:page -->
-
 #### VXLAN and BGP-EVPN
 
 Verify NVE interface (VTEP) state and configuration:
@@ -1320,69 +1150,132 @@ Verify EVPN VNI entries (use per VNI command):
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10
                    operational  applied
 -----------------  -----------  -------
-route-advertise
-  svi-ip           disabled
-  default-gateway  disabled
-route-target
-  [both]           65101:10
-[remote-vtep]      10.10.10.2
-[remote-vtep]      10.10.10.3
-[remote-vtep]      10.10.10.4
-vlan               10
-bridge-domain      br_default
-tenant-vrf         RED
-vxlan-interface    vxlan48
-mac-count          10
-host-count         12
-multicast-group    224.1.1.10
-remote-vtep-count  3
-local-vtep         10.10.10.1 
+route-advertise                        
+  svi-ip           disabled            
+  default-gateway  disabled            
+route-target                           
+  [both]           65101:10            
+[remote-vtep]      10.10.10.2          
+[remote-vtep]      10.10.10.3          
+[remote-vtep]      10.10.10.4          
+vlan               10                  
+bridge-domain      br_default          
+tenant-vrf         RED                 
+vxlan-interface    vxlan48             
+mac-count          10                  
+host-count         12                  
+remote-vtep-count  3                   
+local-vtep         10.10.10.1   
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 20
                    operational  applied
 -----------------  -----------  -------
-route-advertise
-  svi-ip           disabled
-  default-gateway  disabled
-route-target
-  [both]           65101:20
-[remote-vtep]      10.10.10.2
-[remote-vtep]      10.10.10.3
-[remote-vtep]      10.10.10.4
-vlan               20
-bridge-domain      br_default
-tenant-vrf         RED
-vxlan-interface    vxlan48
-mac-count          10
-host-count         12
-multicast-group    224.1.1.20
-remote-vtep-count  3
+route-advertise                        
+  svi-ip           disabled            
+  default-gateway  disabled            
+route-target                           
+  [both]           65101:20            
+[remote-vtep]      10.10.10.2          
+[remote-vtep]      10.10.10.3          
+[remote-vtep]      10.10.10.4          
+vlan               20                  
+bridge-domain      br_default          
+tenant-vrf         RED                 
+vxlan-interface    vxlan48             
+mac-count          10                  
+host-count         12                  
+remote-vtep-count  3                   
 local-vtep         10.10.10.1  
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 30
                    operational  applied
 -----------------  -----------  -------
-route-advertise
-  svi-ip           disabled
-  default-gateway  disabled
-route-target
-  [both]           65101:30
-[remote-vtep]      10.10.10.2
-[remote-vtep]      10.10.10.3
-[remote-vtep]      10.10.10.4
-vlan               30
-bridge-domain      br_default
-tenant-vrf         BLUE
-vxlan-interface    vxlan48
-mac-count          10
-host-count         12
-multicast-group    224.1.1.30
-remote-vtep-count  3
-local-vtep         10.10.10.1  
+route-advertise                        
+  svi-ip           disabled            
+  default-gateway  disabled            
+route-target                           
+  [both]           65101:30            
+[remote-vtep]      10.10.10.2          
+[remote-vtep]      10.10.10.3          
+[remote-vtep]      10.10.10.4          
+vlan               30                  
+bridge-domain      br_default          
+tenant-vrf         BLUE                
+vxlan-interface    vxlan48             
+mac-count          10                  
+host-count         10                  
+remote-vtep-count  3                   
+local-vtep         10.10.10.1      
 ```
-Or using the NCLU commands:
+Or using the FRR commands:
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh evpn vni 10'
+VNI: 10
+ Type: L2
+ Vlan: 10
+ Bridge: br_default
+ Tenant VRF: RED
+ VxLAN interface: vxlan48
+ VxLAN ifIndex: 16
+ SVI interface: vlan10
+ SVI ifIndex: 25
+ Local VTEP IP: 10.10.10.1
+ Mcast group: 0.0.0.0
+ Remote VTEPs for this VNI:
+  10.10.10.4 flood: HER
+  10.10.10.3 flood: HER
+  10.10.10.2 flood: HER
+ Number of MACs (local and remote) known for this VNI: 10
+ Number of ARPs (IPv4 and IPv6, local and remote) known for this VNI: 12
+ Advertise-gw-macip: No
+ Advertise-svi-macip: No
+```
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh evpn vni 20'
+VNI: 20
+ Type: L2
+ Vlan: 20
+ Bridge: br_default
+ Tenant VRF: RED
+ VxLAN interface: vxlan48
+ VxLAN ifIndex: 16
+ SVI interface: vlan20
+ SVI ifIndex: 28
+ Local VTEP IP: 10.10.10.1
+ Mcast group: 0.0.0.0
+ Remote VTEPs for this VNI:
+  10.10.10.4 flood: HER
+  10.10.10.3 flood: HER
+  10.10.10.2 flood: HER
+ Number of MACs (local and remote) known for this VNI: 10
+ Number of ARPs (IPv4 and IPv6, local and remote) known for this VNI: 12
+ Advertise-gw-macip: No
+ Advertise-svi-macip: No
+```
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh evpn vni 30'
+VNI: 30
+ Type: L2
+ Vlan: 30
+ Bridge: br_default
+ Tenant VRF: BLUE
+ VxLAN interface: vxlan48
+ VxLAN ifIndex: 16
+ SVI interface: vlan30
+ SVI ifIndex: 19
+ Local VTEP IP: 10.10.10.1
+ Mcast group: 0.0.0.0
+ Remote VTEPs for this VNI:
+  10.10.10.4 flood: HER
+  10.10.10.3 flood: HER
+  10.10.10.2 flood: HER
+ Number of MACs (local and remote) known for this VNI: 10
+ Number of ARPs (IPv4 and IPv6, local and remote) known for this VNI: 10
+ Advertise-gw-macip: No
+ Advertise-svi-macip: No
+```
 ```bash
 cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn vni'
 Advertise Gateway Macip: Disabled

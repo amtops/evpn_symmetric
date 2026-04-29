@@ -2,7 +2,7 @@
 
 # Topology
 
-![air_simulation](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/CL_demo_reference_topology.png?ref_type=heads&inline=false) 
+![air_simulation](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.15/CL_demo_reference_topology.png?ref_type=heads&inline=false) 
 
 # Distributed EVPN Symmetric Routing With Multi-Homing
 
@@ -28,9 +28,10 @@ When using EVPN-MH you get these benefits:
 
 With EVPN-MH ToR switches are divided into Ethernet Segments (ES). All segment peers synchronize their MAC database based on their unique ES-ID to forward traffic to the connected servers. 
 
-Using the default Head-End-Replication (HER) method to replicate BUM (Broadcast, Unknown-Unicast and Multicast) overlay traffic in this deployment type is not optimal as there can be much more VTEPs than in other deployment types. So in EVPN-MH environments, we use [Protocol Independent Multicast Sparse Mode - PIM-SM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Protocol-Independent-Multicast-PIM/) to handle the BUM traffic. To forward BUM traffic to remote VTEPs, L2 VNIs (VLANs) are added to a multicast group. Then, BUM traffic is forwarded to the group member VTEPs. That way, only the group members receive the traffic rather than all VTEPs on the HER list. Each L2 VNI (VLAN) should be set to a single multicast group for optimal underlay bandwidth utilization.
 
-Check out [EVPN BUM Traffic with PIM-SM documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/EVPN-PIM/) for more information and configuration examples.
+Head End Replication (HER) in NVIDIA Cumulus Linux is a method used to handle Broadcast, Unknown Unicast, and Multicast (BUM) traffic in a VXLAN EVPN network. Instead of relying on an external service node or underlay multicast to replicate packets, each Virtual Tunnel Endpoint (VTEP) generates its own copy of BUM traffic to send to all other VTEPs.
+
+HER is the default way to replicate BUM traffic to remote VTEPs, where the ingress VTEP generates the same number of copies as VTEPs for each overlay BUM packet. In certain deployments, this is not optimal.
 
 ## Features and Services
 
@@ -40,7 +41,6 @@ This demo includes the following features and services:
  * [BGP](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Border-Gateway-Protocol-BGP/) underlay fabric using [BGP unnumbered](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Border-Gateway-Protocol-BGP/#bgp-unnumbered) interfaces
  * [Graceful-Restart](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Border-Gateway-Protocol-BGP/Optional-BGP-Configuration/#graceful-bgp-restart)
  * [BFD](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Bidirectional-Forwarding-Detection-BFD/)
- * [PIM](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Protocol-Independent-Multicast-PIM/) to handle BUM traffic replication
  * Management, default and custom [VRFs](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/VRFs/Virtual-Routing-and-Forwarding-VRF/) for mgmt., underlay and overlay traffic 
  * [VXLAN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/) overlay encapsulation data plane
  * [EVPN](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/) overlay control plane
@@ -70,7 +70,7 @@ The topology consist of 10 switches running Cumulus Linux 5.16.1, 8 Ubuntu serve
 |          |            |           | server07   |              |
 |          |            |           | server08   |              |
 
-**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BPG IPv4 and EVPN AF on the uplinks, and PIM-SM configuration to connect the rest of the topology. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
+**Note:** `border01` and `border02` have no downlinks configuration. They are preconfigured only with VXLAN L2/L3 VNIs, BGP IPv4 and EVPN AF on the uplinks. `server07`, `server08`, `fw1`, and `fw2` are connected to the border leaves and have no configuration either. They exist in the topology for your convenience if you want to try other technologies and configurations related to this EVPN environment. E.g. [Prefix-based Routing (EVPN Type-5)](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Network-Virtualization/Ethernet-Virtual-Private-Network-EVPN/Inter-subnet-Routing/#prefix-based-routing), custom fw apps to route between VRFs, services running on the servers, etc. 
 
 <!-- AIR:page -->
 
@@ -388,48 +388,22 @@ rtt min/avg/max/mdev = 1.918/2.350/3.133/0.557 ms
 
 Although Cumulus Linux 5.16.1 uses NVUE configuration commands.
 
-In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. The border leaves serve as the Multicast Rendezvous Points (RP), they have additional PIM configuration and will be presented on the `border01`.
+In the verification steps below, we use the combination of NVUE commands. We present all outputs on `leaf01` as a reference. 
 
 Configuration of `leaf01`: 
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show
 ```
-[Configuration backup](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.16/inventories/evpn_mh/config/leaf01/startup.yaml)
+[Configuration backup](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.15/inventories/evpn_mh/config/leaf01/startup.yaml)
 
-Border leaf extra PIM RP configuration (and an additioanl loopback IP address for PIM):
-```bash
-          pim:
-          ...
-          ...
-            msdp-mesh-group:
-              rpmesh:
-                member-address:
-                  10.10.10.64: {}
-                source-address: 10.10.10.63
-...
-...
-      lo:
-        ip:
-          address:
-            10.10.10.63/32: {}
-            10.10.100.100/32: {}
-```
 
 You can also check the exact CLI commands set into the system by using the `nv config show -o commands` command:
 ```bash
 cumulus@leaf01:mgmt:~$ nv config show -o commands
 ```
-[Configuration backup of nv set config](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.16/inventories/evpn_mh/config/leaf01/startup_set.yaml)
+[Configuration backup of nv set config](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/blob/evpn_demo_nvue_5.15/inventories/evpn_mh/config/leaf01/startup_set.yaml)
 
 
-```bash
-cumulus@border01:mgmt:~$ nv config show -o commands
-...
-nv set vrf default router pim msdp-mesh-group rpmesh member-address 10.10.10.64
-nv set vrf default router pim msdp-mesh-group rpmesh source-address 10.10.10.63
-...
-nv set interface lo ip address 10.10.100.100/32
-```
 
 To view the startup-configuration, you can print the `startup.yaml` file by `sudo cat /etc/nvue.d/startup.yaml`.
 
@@ -468,10 +442,10 @@ vxlan48        forwarding
 
 Verify bonds operational state:
 ```bash
-cumulus@leaf01:mgmt:~$  nv show interface | grep bond
-bond1        up            up           1G     9216   bond                                                                                           
-bond2        up            up           1G     9216   bond                                                                                           
-bond3        up            up           1G     9216   bond  
+cumulus@leaf01:mgmt:~$ nv show interface | grep bond
+bond1       up     1G     9216   bond
+bond2       up     1G     9216   bond
+bond3       up     1G     9216   bond 
 ```
 Verfify EVPN-MH is operational, and MH uplinks are set and active:
 ```bash
@@ -504,7 +478,7 @@ segment
   identifier     1
   mac-address    44:38:39:be:ef:aa  44:38:39:BE:EF:AA
   df-preference                     50000
-
+cumulus@leaf01:mgmt:~$
 cumulus@leaf01:mgmt:~$ nv show int bond2 evpn multihoming
                  operational        applied
 ---------------  -----------------  -----------------
@@ -515,7 +489,6 @@ segment
   identifier     2
   mac-address    44:38:39:be:ef:aa  44:38:39:BE:EF:AA
   df-preference                     50000
-  
 cumulus@leaf01:mgmt:~$ nv show int bond3 evpn multihoming
                  operational        applied
 ---------------  -----------------  -----------------
@@ -1126,150 +1099,6 @@ cumulus@leaf01:mgmt:~$
 ```
 <!-- AIR:page -->
 
-#### PIM
-
-Verify PIM state:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip pim state'
-Codes: J -> Pim Join, I -> IGMP Report, S -> Source, * -> Inherited from (*,G), V -> VxLAN, M -> Muted
-Active Source           Group            RPT  IIF               OIL
-1      *                224.1.1.10       y    swp54             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.10       n    lo                ipmr-lo(   *M), swp53( J   ), swp52( J   ), swp51( J   )
-1      10.10.10.2       224.1.1.10       n    swp53             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.10       n    swp51             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.10       n    swp53             ipmr-lo(   * )
-1      *                224.1.1.20       y    swp53             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.20       n    lo                ipmr-lo(   *M), swp53( J   ), swp52( J   ), swp54( J   )
-1      10.10.10.2       224.1.1.20       n    swp51             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.20       n    swp51             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.20       n    swp54             ipmr-lo(   * )
-1      *                224.1.1.30       y    swp52             pimreg(I    ), ipmr-lo(     )
-1      10.10.10.1       224.1.1.30       n    lo                ipmr-lo(   *M), swp53( J   ), swp52( J   ), swp51( J   )
-1      10.10.10.2       224.1.1.30       n    swp51             ipmr-lo(   * )
-1      10.10.10.3       224.1.1.30       n    swp54             ipmr-lo(   * )
-1      10.10.10.4       224.1.1.30       n    swp51             ipmr-lo(   * )
-
-```
-Verify PIM multicast routing table:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip mroute'
-IP Multicast Routing Table
-Flags: S - Sparse, C - Connected, P - Pruned
-       R - SGRpt Pruned, F - Register flag, T - SPT-bit set
- Source      Group       Flags  Proto  Input  Output   TTL  Uptime
- *           224.1.1.10  S      IGMP   swp54  pimreg   1    1250:18:1
-                                              ipmr-lo  1
- 10.10.10.1  224.1.1.10  SFT    PIM    lo     swp53    1    1250:18:1
-                                PIM           swp52    1
-                                PIM           swp51    1
- 10.10.10.2  224.1.1.10  ST     STAR   swp53  ipmr-lo  1    1250:17:4
- 10.10.10.3  224.1.1.10  ST     STAR   swp51  ipmr-lo  1    1250:17:5
- 10.10.10.4  224.1.1.10  ST     STAR   swp53  ipmr-lo  1    1250:17:4
- *           224.1.1.20  S      IGMP   swp53  pimreg   1    1250:18:1
-                                              ipmr-lo  1
- 10.10.10.1  224.1.1.20  SFT    PIM    lo     swp53    1    1250:18:1
-                                PIM           swp52    1
-                                PIM           swp54    1
- 10.10.10.2  224.1.1.20  ST     STAR   swp51  ipmr-lo  1    1250:17:4
- 10.10.10.3  224.1.1.20  ST     STAR   swp51  ipmr-lo  1    1250:18:0
- 10.10.10.4  224.1.1.20  ST     STAR   swp54  ipmr-lo  1    1250:17:4
- *           224.1.1.30  S      IGMP   swp52  pimreg   1    1250:18:1
-                                              ipmr-lo  1
- 10.10.10.1  224.1.1.30  SFT    PIM    lo     swp53    1    1250:18:1
-                                PIM           swp52    1
-                                PIM           swp51    1
- 10.10.10.2  224.1.1.30  ST     STAR   swp51  ipmr-lo  1    1250:17:4
- 10.10.10.3  224.1.1.30  ST     STAR   swp54  ipmr-lo  1    1250:17:4
- 10.10.10.4  224.1.1.30  ST     STAR   swp51  ipmr-lo  1    1250:17:4
-
-cumulus@leaf01:mgmt:~$
-```
-Verify all PIM interfaces:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip pim interface'
- Interface  State  Address     PIM Nbrs  PIM DR        FHR  IfChannels
- ipmr-lo    up     10.10.10.1  0         local         0    3
- lo         up     10.10.10.1  0         local         0    0
- pimreg     up     0.0.0.0     0         local         0    0
- swp51      up     10.10.10.1  1         10.10.10.101  0    2
- swp52      up     10.10.10.1  1         10.10.10.102  0    3
- swp53      up     10.10.10.1  1         10.10.10.103  0    3
- swp54      up     10.10.10.1  1         10.10.10.104  0    1
-```
-Check the active multicast source interface on the switch:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show ip pim upstream'
- Iif    Source      Group       State   Uptime     JoinTimer  RSTimer   KATimer   RefCnt
- swp54  *           224.1.1.10  J       1250:19:3  00:00:25   --:--:--  --:--:--  2
- lo     10.10.10.1  224.1.1.10  J,RegP  1250:19:4  --:--:--   00:00:59  00:59:38  5
- swp53  10.10.10.2  224.1.1.10  J       1250:19:1  00:00:25   --:--:--  00:59:42  1
- swp51  10.10.10.3  224.1.1.10  J       01:44:31   00:00:25   --:--:--  00:59:45  1
- swp53  10.10.10.4  224.1.1.10  J       1250:19:1  00:00:25   --:--:--  00:59:39  1
- swp53  *           224.1.1.20  J       1250:19:3  00:00:25   --:--:--  --:--:--  2
- lo     10.10.10.1  224.1.1.20  J,RegP  1250:19:4  --:--:--   00:01:03  00:59:42  5
- swp51  10.10.10.2  224.1.1.20  J       1250:19:1  00:00:25   --:--:--  00:59:43  1
- swp51  10.10.10.3  224.1.1.20  J       01:44:31   00:00:25   --:--:--  00:59:45  1
- swp54  10.10.10.4  224.1.1.20  J       1250:19:1  00:00:25   --:--:--  00:59:45  1
- swp52  *           224.1.1.30  J       1250:19:3  00:00:25   --:--:--  --:--:--  2
- lo     10.10.10.1  224.1.1.30  J,RegP  1250:19:4  --:--:--   00:00:10  00:59:38  6
- swp51  10.10.10.2  224.1.1.30  J       1250:19:1  00:00:25   --:--:--  00:59:43  1
- swp54  10.10.10.3  224.1.1.30  J       01:44:31   00:00:25   --:--:--  00:59:51  1
- swp51  10.10.10.4  224.1.1.30  J       1250:19:1  00:00:25   --:--:--  00:59:35  1
-``` 
-Check PIM next hops using the `show ip pim nexthop` command in `vtysh` mode:
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c "show ip pim nexthop"
-Number of registered addresses: 4
- Address     Interface  Nexthop
- 10.10.10.3  swp52      10.10.10.102
- 10.10.10.3  swp51      10.10.10.101
- 10.10.10.3  swp53      10.10.10.103
- 10.10.10.3  swp54      10.10.10.104
-
- Address        Interface  Nexthop
- 10.10.100.100  swp52      10.10.10.102
- 10.10.100.100  swp51      10.10.10.101
- 10.10.100.100  swp53      10.10.10.103
- 10.10.100.100  swp54      10.10.10.104
-
- Address     Interface  Nexthop
- 10.10.10.4  swp52      10.10.10.102
- 10.10.10.4  swp51      10.10.10.101
- 10.10.10.4  swp53      10.10.10.103
- 10.10.10.4  swp54      10.10.10.104
-
- Address     Interface  Nexthop
- 10.10.10.2  swp52      10.10.10.102
- 10.10.10.2  swp51      10.10.10.101
- 10.10.10.2  swp53      10.10.10.103
- 10.10.10.2  swp54      10.10.10.104
-```
-
-Verify the MSDP session state on the RP (border leaves):
-```bash
-cumulus@border01:mgmt:~$ sudo vtysh -c 'sh ip msdp mesh-group'
-Mesh group : rpmesh
-  Source : 10.10.10.63
-  Member                 State
-  10.10.10.64      established
-```
-Verify only the border leaves are set as PIM RP:
-```bash
-cumulus@border01:mgmt:~$ sudo vtysh -c 'sh ip pim rp-info'
- RP address     group/prefix-list  OIF  I am RP  Source  Group-Type
- 10.10.100.100  224.1.1.0/24       lo   yes      Static  ASM
-```
-```bash
-cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh ip pim rp-info'
- RP address     group/prefix-list  OIF    I am RP  Source  Group-Type
- 10.10.100.100  224.1.1.0/24       swp52  no       Static  ASM
-
-```
-
-For more information about PIM, show commands and troubleshooting, check out PIM [documentation](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-516/Layer-3/Protocol-Independent-Multicast-PIM/#troubleshooting). 
-
-<!-- AIR:page -->
-
 #### VXLAN and BGP-EVPN
 
 Verify NVE interface (VTEP) state and configuration:
@@ -1321,69 +1150,132 @@ Verify EVPN VNI entries (use per VNI command):
 cumulus@leaf01:mgmt:~$ nv show evpn vni 10
                    operational  applied
 -----------------  -----------  -------
-route-advertise
-  svi-ip           disabled
-  default-gateway  disabled
-route-target
-  [both]           65101:10
-[remote-vtep]      10.10.10.2
-[remote-vtep]      10.10.10.3
-[remote-vtep]      10.10.10.4
-vlan               10
-bridge-domain      br_default
-tenant-vrf         RED
-vxlan-interface    vxlan48
-mac-count          10
-host-count         12
-multicast-group    224.1.1.10
-remote-vtep-count  3
-local-vtep         10.10.10.1 
+route-advertise                        
+  svi-ip           disabled            
+  default-gateway  disabled            
+route-target                           
+  [both]           65101:10            
+[remote-vtep]      10.10.10.2          
+[remote-vtep]      10.10.10.3          
+[remote-vtep]      10.10.10.4          
+vlan               10                  
+bridge-domain      br_default          
+tenant-vrf         RED                 
+vxlan-interface    vxlan48             
+mac-count          10                  
+host-count         12                  
+remote-vtep-count  3                   
+local-vtep         10.10.10.1   
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 20
                    operational  applied
 -----------------  -----------  -------
-route-advertise
-  svi-ip           disabled
-  default-gateway  disabled
-route-target
-  [both]           65101:20
-[remote-vtep]      10.10.10.2
-[remote-vtep]      10.10.10.3
-[remote-vtep]      10.10.10.4
-vlan               20
-bridge-domain      br_default
-tenant-vrf         RED
-vxlan-interface    vxlan48
-mac-count          10
-host-count         12
-multicast-group    224.1.1.20
-remote-vtep-count  3
+route-advertise                        
+  svi-ip           disabled            
+  default-gateway  disabled            
+route-target                           
+  [both]           65101:20            
+[remote-vtep]      10.10.10.2          
+[remote-vtep]      10.10.10.3          
+[remote-vtep]      10.10.10.4          
+vlan               20                  
+bridge-domain      br_default          
+tenant-vrf         RED                 
+vxlan-interface    vxlan48             
+mac-count          10                  
+host-count         12                  
+remote-vtep-count  3                   
 local-vtep         10.10.10.1  
 ```
 ```bash
 cumulus@leaf01:mgmt:~$ nv show evpn vni 30
                    operational  applied
 -----------------  -----------  -------
-route-advertise
-  svi-ip           disabled
-  default-gateway  disabled
-route-target
-  [both]           65101:30
-[remote-vtep]      10.10.10.2
-[remote-vtep]      10.10.10.3
-[remote-vtep]      10.10.10.4
-vlan               30
-bridge-domain      br_default
-tenant-vrf         BLUE
-vxlan-interface    vxlan48
-mac-count          10
-host-count         12
-multicast-group    224.1.1.30
-remote-vtep-count  3
-local-vtep         10.10.10.1  
+route-advertise                        
+  svi-ip           disabled            
+  default-gateway  disabled            
+route-target                           
+  [both]           65101:30            
+[remote-vtep]      10.10.10.2          
+[remote-vtep]      10.10.10.3          
+[remote-vtep]      10.10.10.4          
+vlan               30                  
+bridge-domain      br_default          
+tenant-vrf         BLUE                
+vxlan-interface    vxlan48             
+mac-count          10                  
+host-count         10                  
+remote-vtep-count  3                   
+local-vtep         10.10.10.1      
 ```
-Or using the NCLU commands:
+Or using the FRR commands:
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh evpn vni 10'
+VNI: 10
+ Type: L2
+ Vlan: 10
+ Bridge: br_default
+ Tenant VRF: RED
+ VxLAN interface: vxlan48
+ VxLAN ifIndex: 16
+ SVI interface: vlan10
+ SVI ifIndex: 25
+ Local VTEP IP: 10.10.10.1
+ Mcast group: 0.0.0.0
+ Remote VTEPs for this VNI:
+  10.10.10.4 flood: HER
+  10.10.10.3 flood: HER
+  10.10.10.2 flood: HER
+ Number of MACs (local and remote) known for this VNI: 10
+ Number of ARPs (IPv4 and IPv6, local and remote) known for this VNI: 12
+ Advertise-gw-macip: No
+ Advertise-svi-macip: No
+```
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh evpn vni 20'
+VNI: 20
+ Type: L2
+ Vlan: 20
+ Bridge: br_default
+ Tenant VRF: RED
+ VxLAN interface: vxlan48
+ VxLAN ifIndex: 16
+ SVI interface: vlan20
+ SVI ifIndex: 28
+ Local VTEP IP: 10.10.10.1
+ Mcast group: 0.0.0.0
+ Remote VTEPs for this VNI:
+  10.10.10.4 flood: HER
+  10.10.10.3 flood: HER
+  10.10.10.2 flood: HER
+ Number of MACs (local and remote) known for this VNI: 10
+ Number of ARPs (IPv4 and IPv6, local and remote) known for this VNI: 12
+ Advertise-gw-macip: No
+ Advertise-svi-macip: No
+```
+```bash
+cumulus@leaf01:mgmt:~$ sudo vtysh -c 'sh evpn vni 30'
+VNI: 30
+ Type: L2
+ Vlan: 30
+ Bridge: br_default
+ Tenant VRF: BLUE
+ VxLAN interface: vxlan48
+ VxLAN ifIndex: 16
+ SVI interface: vlan30
+ SVI ifIndex: 19
+ Local VTEP IP: 10.10.10.1
+ Mcast group: 0.0.0.0
+ Remote VTEPs for this VNI:
+  10.10.10.4 flood: HER
+  10.10.10.3 flood: HER
+  10.10.10.2 flood: HER
+ Number of MACs (local and remote) known for this VNI: 10
+ Number of ARPs (IPv4 and IPv6, local and remote) known for this VNI: 10
+ Advertise-gw-macip: No
+ Advertise-svi-macip: No
+```
 ```bash
 cumulus@leaf01:mgmt:~$ sudo vtysh -c 'show bgp l2vpn evpn vni'
 Advertise Gateway Macip: Disabled
@@ -1419,79 +1311,80 @@ VNI  NumMacs  NumArps  NumRemVteps  TenantVrf  Bridge      Vlan
 Verify MAC entries are being learned on bridge `br_default`:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table
-entry-id  MAC address        vlan  interface   remote-dst       src-vni  entry-type    last-update  age    
---------  -----------------  ----  ----------  ---------------  -------  ------------  -----------  -------
-1         b2:4d:13:67:ec:27  10    vxlan48                               extern_learn  0:55:13      0:55:13
-2         d6:01:19:44:f0:30  30    vxlan48                               extern_learn  0:55:18      0:55:18
-3         6e:17:91:96:7b:06  20    vxlan48                               extern_learn  0:55:22      0:55:22
-4         4a:b0:2d:6b:40:85  20    vxlan48                               extern_learn  0:55:37      0:55:37
-5         4a:b0:2d:86:31:3d  30    vxlan48                               extern_learn  0:55:37      0:55:37
-6         4a:b0:2d:63:b0:e1  10    vxlan48                               extern_learn  0:55:37      0:55:37
-7         4a:b0:2d:ca:6a:e7  30    vxlan48                               extern_learn  0:55:37      0:55:37
-8         4a:b0:2d:6e:6d:20  10    vxlan48                               extern_learn  0:55:37      0:55:37
-9         4a:b0:2d:02:84:c8  20    vxlan48                               extern_learn  0:55:37      0:55:37
-10        44:38:39:22:01:81  10    vxlan48                               extern_learn  0:55:48      0:55:48
-11        44:38:39:22:01:81  30    vxlan48                               extern_learn  0:55:48      0:55:48
-12        44:38:39:22:01:81  20    vxlan48                               extern_learn  0:55:48      0:55:48
-13        44:38:39:22:01:80  10    vxlan48                               extern_learn  0:55:48      0:55:48
-14        44:38:39:22:01:80  30    vxlan48                               extern_learn  0:55:08      0:55:48
-15        44:38:39:22:01:80  20    vxlan48                               extern_learn  0:55:48      0:55:48
-16        44:38:39:22:01:7f  10    vxlan48                               extern_learn  0:55:48      0:55:48
-17        44:38:39:22:01:7f  30    vxlan48                               extern_learn  0:55:48      0:55:48
-18        44:38:39:22:01:7f  20    vxlan48                               extern_learn  0:01:52      0:55:48
-19        86:31:65:d7:2c:9b        vxlan48                               permanent     0:55:53      0:55:53
-20        44:38:39:22:01:80        vxlan48     10.10.10.3       10       extern_learn  0:55:48      0:55:48
-21        4a:b0:2d:ca:6a:e7        vxlan48     nhid: 536870916  30       extern_learn  0:55:37      0:55:37
-22        b2:4d:13:67:ec:27        vxlan48     nhid: 536870920  10       extern_learn  0:55:13      0:55:13
-23        44:38:39:22:01:7f        vxlan48     10.10.10.2       30       extern_learn  0:55:48      0:55:48
-24        00:00:00:00:00:00        vxlan48     224.1.1.10       10       permanent     0:00:43      0:55:53
-25        00:00:00:00:00:00        vxlan48     224.1.1.20       20       permanent     0:00:14      0:55:53
-26        44:38:39:22:01:81        vxlan48     10.10.10.4       20       extern_learn  0:55:48      0:55:48
-27        44:38:39:22:01:7f        vxlan48     10.10.10.2       10       extern_learn  0:55:48      0:55:48
-28        44:38:39:22:01:81        vxlan48     10.10.10.4       30       extern_learn  0:55:48      0:55:48
-29        4a:b0:2d:63:b0:e1        vxlan48     nhid: 536870920  10       extern_learn  0:55:37      0:55:37
-30        4a:b0:2d:6e:6d:20        vxlan48     nhid: 536870920  10       extern_learn  0:55:37      0:55:37
-31        6e:17:91:96:7b:06        vxlan48     nhid: 536870919  20       extern_learn  0:55:22      0:55:22
-32        44:38:39:22:01:7f        vxlan48     10.10.10.2       20       extern_learn  0:01:52      0:55:48
-33        44:38:39:22:01:80        vxlan48     10.10.10.3       30       extern_learn  0:55:14      0:55:48
-34        4a:b0:2d:02:84:c8        vxlan48     nhid: 536870919  20       extern_learn  0:55:37      0:55:37
-35        44:38:39:22:01:80        vxlan48     10.10.10.3       20       extern_learn  0:55:48      0:55:48
-36        00:00:00:00:00:00        vxlan48     224.1.1.30       30       permanent     0:00:06      0:55:53
-37        4a:b0:2d:6b:40:85        vxlan48     nhid: 536870919  20       extern_learn  0:55:37      0:55:37
-38        4a:b0:2d:86:31:3d        vxlan48     nhid: 536870916  30       extern_learn  0:55:37      0:55:37
-39        d6:01:19:44:f0:30        vxlan48     nhid: 536870916  30       extern_learn  0:55:18      0:55:18
-40        44:38:39:22:01:81        vxlan48     10.10.10.4       10       extern_learn  0:55:48      0:55:48
-41        e2:6f:e8:32:21:67  10    bond1                                 static        0:42:37      0:02:02
-42        4a:b0:2d:fb:be:cc  10    bond1                                 static        0:55:37      0:55:37
-43        4a:b0:2d:fb:0c:5b  10    bond1                                 static        0:55:37      0:00:06
-44        48:b0:2d:f5:c4:15        bond1                                 permanent     0:55:53      0:55:53
-45        4a:f6:4e:c2:15:1e  20    bond2                                 static        0:55:21      0:01:52
-46        4a:b0:2d:d0:d2:9a  20    bond2                                 static        0:55:37      0:55:37
-47        4a:b0:2d:82:e9:54  20    bond2                                 static        0:55:37      0:00:06
-48        48:b0:2d:df:29:b6        bond2                                 permanent     0:55:53      0:55:53
-49        42:9c:fc:ed:2b:61  30    bond3                                 static        0:27:27      0:01:46
-50        4a:b0:2d:3a:01:d5  30    bond3                                 static        0:55:37      0:55:37
-51        4a:b0:2d:ab:52:15  30    bond3                                 static        0:55:37      0:00:06
-52        48:b0:2d:e6:69:b6        bond3                                 permanent     0:55:53      0:55:53
-53        00:00:5e:00:01:30        br_default                            permanent                         
-54        00:00:5e:00:01:10        br_default                            permanent                         
-55        00:00:5e:00:01:20        br_default                            permanent                         
-56        00:00:5e:00:01:20  20    br_default                            permanent     0:55:52      0:55:52
-57        44:38:39:22:01:7e  20    br_default                            permanent     0:55:52      0:55:52
-58        00:00:5e:00:01:10  10    br_default                            permanent     0:55:52      0:55:52
-59        44:38:39:22:01:7e  10    br_default                            permanent     0:55:52      0:55:52
-60        00:00:5e:00:01:30  30    br_default                            permanent     0:55:52      0:55:52
-61        44:38:39:22:01:7e  30    br_default                            permanent     0:55:52      0:55:52
-62        44:38:39:22:01:7e  1     br_default                            permanent     0:55:53      0:55:53
-63        44:38:39:22:01:7e        br_default                            permanent     0:55:53      0:55:53
+entry-id  MAC address        vlan  interface   remote-dst       src-vni  entry-type    last-update      age            
+--------  -----------------  ----  ----------  ---------------  -------  ------------  ---------------  ---------------
+1         4a:f6:4e:c2:15:1e  20    bond2                                 static        15:55:11         0:00:30        
+2         4a:b0:2d:d0:d2:9a  20    bond2                                 static        15:55:11         1 day, 16:56:54
+3         4a:b0:2d:82:e9:54  20    bond2                                               15:55:15         0:00:22        
+4         48:b0:2d:df:29:b6        bond2                                 permanent     1 day, 16:57:10  1 day, 16:57:10
+5         42:9c:fc:ed:2b:61  30    bond3                                 static        15:55:11         0:39:56        
+6         4a:b0:2d:3a:01:d5  30    bond3                                 static        15:55:11         1 day, 16:56:54
+7         4a:b0:2d:ab:52:15  30    bond3                                               15:55:15         0:00:22        
+8         48:b0:2d:e6:69:b6        bond3                                 permanent     1 day, 16:57:10  1 day, 16:57:10
+9         6e:17:91:96:7b:06  20    vxlan48                               extern_learn  15:46:32         15:46:32       
+10        4a:b0:2d:ca:6a:e7  30    vxlan48                               extern_learn  15:49:09         15:49:09       
+11        4a:b0:2d:6e:6d:20  10    vxlan48                               extern_learn  15:49:09         15:49:09       
+12        4a:b0:2d:02:84:c8  20    vxlan48                               extern_learn  15:49:09         15:49:09       
+13        4a:b0:2d:63:b0:e1  10    vxlan48                               extern_learn  15:49:09         15:49:09       
+14        4a:b0:2d:6b:40:85  20    vxlan48                               extern_learn  15:49:09         15:49:09       
+15        b2:4d:13:67:ec:27  10    vxlan48                               extern_learn  15:49:30         15:49:30       
+16        d6:01:19:44:f0:30  30    vxlan48                               extern_learn  15:49:32         15:49:32       
+17        4a:b0:2d:86:31:3d  30    vxlan48                               extern_learn  15:49:32         15:49:32       
+18        44:38:39:22:01:81  10    vxlan48                               extern_learn  15:49:42         15:49:42       
+19        44:38:39:22:01:81  30    vxlan48                               extern_learn  15:49:42         15:49:42       
+20        44:38:39:22:01:81  20    vxlan48                               extern_learn  15:49:42         15:49:42       
+21        44:38:39:22:01:80  10    vxlan48                               extern_learn  15:49:42         15:49:42       
+22        44:38:39:22:01:80  30    vxlan48                               extern_learn  15:49:42         15:49:42       
+23        44:38:39:22:01:80  20    vxlan48                               extern_learn  15:49:42         15:49:42       
+24        44:38:39:22:01:7f  10    vxlan48                               extern_learn  15:49:42         15:49:42       
+25        44:38:39:22:01:7f  30    vxlan48                               extern_learn  15:49:42         15:49:42       
+26        44:38:39:22:01:7f  20    vxlan48                               extern_learn  0:00:31          15:49:42       
+27        ee:f3:4a:4c:fb:46        vxlan48                               permanent     1 day, 16:57:10  1 day, 16:57:10
+28        4a:b0:2d:86:31:3d        vxlan48     nhid: 536870916  30       extern_learn  15:49:32         15:49:32       
+29        00:00:00:00:00:00        vxlan48     10.10.10.2       10       permanent     0:01:55          15:49:42       
+30        00:00:00:00:00:00        vxlan48     10.10.10.3       10       permanent     0:01:55          15:49:42       
+31        00:00:00:00:00:00        vxlan48     10.10.10.4       10       permanent     0:01:55          15:49:42       
+32        6e:17:91:96:7b:06        vxlan48     nhid: 536870920  20       extern_learn  15:46:32         15:46:32       
+33        d6:01:19:44:f0:30        vxlan48     nhid: 536870916  30       extern_learn  15:49:32         15:49:32       
+34        4a:b0:2d:02:84:c8        vxlan48     nhid: 536870920  20       extern_learn  15:49:09         15:49:09       
+35        44:38:39:22:01:81        vxlan48     10.10.10.4       30       extern_learn  15:49:42         15:49:42       
+36        44:38:39:22:01:7f        vxlan48     10.10.10.2       20       extern_learn  0:00:31          15:49:42       
+37        44:38:39:22:01:7f        vxlan48     10.10.10.2       10       extern_learn  15:49:42         15:49:42       
+38        00:00:00:00:00:00        vxlan48     10.10.10.2       30       permanent     0:02:21          15:49:42       
+39        00:00:00:00:00:00        vxlan48     10.10.10.3       30       permanent     0:02:21          15:49:42       
+40        00:00:00:00:00:00        vxlan48     10.10.10.4       30       permanent     0:02:21          15:49:42       
+41        4a:b0:2d:6b:40:85        vxlan48     nhid: 536870920  20       extern_learn  15:49:09         15:49:09       
+42        44:38:39:22:01:7f        vxlan48     10.10.10.2       30       extern_learn  15:49:42         15:49:42       
+43        4a:b0:2d:6e:6d:20        vxlan48     nhid: 536870918  10       extern_learn  15:49:09         15:49:09       
+44        4a:b0:2d:ca:6a:e7        vxlan48     nhid: 536870916  30       extern_learn  15:49:09         15:49:09       
+45        44:38:39:22:01:81        vxlan48     10.10.10.4       10       extern_learn  15:49:42         15:49:42       
+46        44:38:39:22:01:80        vxlan48     10.10.10.3       10       extern_learn  15:49:42         15:49:42       
+47        44:38:39:22:01:80        vxlan48     10.10.10.3       30       extern_learn  15:49:42         15:49:42       
+48        44:38:39:22:01:80        vxlan48     10.10.10.3       20       extern_learn  15:49:42         15:49:42       
+49        44:38:39:22:01:81        vxlan48     10.10.10.4       20       extern_learn  15:49:42         15:49:42       
+50        00:00:00:00:00:00        vxlan48     10.10.10.2       20       permanent     0:01:17          15:49:42       
+51        00:00:00:00:00:00        vxlan48     10.10.10.3       20       permanent     0:01:17          15:49:42       
+52        00:00:00:00:00:00        vxlan48     10.10.10.4       20       permanent     0:01:17          15:49:42       
+53        4a:b0:2d:63:b0:e1        vxlan48     nhid: 536870918  10       extern_learn  15:49:09         15:49:09       
+54        b2:4d:13:67:ec:27        vxlan48     nhid: 536870918  10       extern_learn  15:49:30         15:49:30       
+55        4a:b0:2d:fb:0c:5b  10    bond1                                 static        15:49:42         0:00:22        
+56        4a:b0:2d:fb:be:cc  10    bond1                                 static        15:55:11         15:55:11       
+57        e2:6f:e8:32:21:67  10    bond1                                 static        15:46:52         0:04:28        
+58        48:b0:2d:f5:c4:15        bond1                                 permanent     1 day, 16:57:10  1 day, 16:57:10
+59        00:00:5e:00:01:30        br_default                            permanent                                     
+60        00:00:5e:00:01:10        br_default                            permanent                                     
+61        00:00:5e:00:01:20        br_default                            permanent                                     
+62        00:00:5e:00:01:20  20    br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+63        44:38:39:22:01:7e  20    br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+64        00:00:5e:00:01:10  10    br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+65        44:38:39:22:01:7e  10    br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+66        00:00:5e:00:01:30  30    br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+67        44:38:39:22:01:7e  30    br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+68        44:38:39:22:01:7e  1     br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+69        44:38:39:22:01:7e        br_default                            permanent     1 day, 16:57:10  1 day, 16:57:10
+cumulus@leaf01:mgmt:~$ 
 ```
-Verify that `zero MAC` address is present for each L2-VNI and pointing to its BUM flooding multicast group:
-```bash
-cumulus@leaf01:mgmt:~$ nv show bridge domain br_default mac-table | grep 00:00:00:00:00:00
-31        00:00:00:00:00:00        vxlan48     224.1.1.10       10       permanent     0:01:04      13:04:58
-36        00:00:00:00:00:00        vxlan48     224.1.1.30       30       permanent     0:00:13      13:04:58
-46        00:00:00:00:00:00        vxlan48     224.1.1.20       20       permanent     0:00:11      13:04:58
-```
+
 Verify neighbor (ARP) entries are being learned on the border leaves:
 ```bash
 cumulus@leaf01:mgmt:~$ nv show int neighbor
@@ -1703,15 +1596,15 @@ In case you want to make configuration changes or re-apply all/partial original 
 ```bash
 ubuntu@oob-mgmt-server:~$ cd Cumulus-Linux-demo/
 ```
-3. Make sure you are on the `evpn_demo_nvue_5.16` branch:
+3. Make sure you are on the `evpn_demo_nvue_5.15` branch:
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git status | grep evpn_demo_nvue_5.16
-On branch evpn_demo_nvue_5.16
-Your branch is up to date with 'origin/evpn_demo_nvue_5.16'.
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git status | grep evpn_demo_nvue_5.15
+On branch evpn_demo_nvue_5.15
+Your branch is up to date with 'origin/evpn_demo_nvue_5.15'.
 ```
-*In case you are on another branch, use the `git checkout` command to move the `evpn_demo_nvue_5.16` branch*
+*In case you are on another branch, use the `git checkout` command to move the `evpn_demo_nvue_5.15` branch*
 ```bash
-ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.16
+ubuntu@oob-mgmt-server:~/Cumulus-Linux-demo$ git checkout evpn_demo_nvue_5.15
 ```
 4. Verify `oob-mgmt-server` still can connect to all topology devices using the ansible `ping` module:
 ```bash
