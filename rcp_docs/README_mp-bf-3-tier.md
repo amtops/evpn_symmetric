@@ -18,7 +18,7 @@ This Spectrum™-X demo cluster topology is comprised of 2 PODs with 2 scalable 
 
 Each of the four rails in an SU connects to a dedicated leaf switch in both planes. The two planes are identical Clos fabrics, forming a dual-plane cluster architecture. Within each plane, every leaf in the SUs is connected through a mesh topology to a dedicated rail-spine layer. This arrangement forms "rail blocks" that support intra-rail communication within the POD. Inter-rail and inter-POD communication occurs through the super-spine layer, which consists of switch groups featuring a dedicated SSP for each spine within every rail block. Both planes are identical and contain an equal number of switches.
 
-![Demo Topology](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/mp-bf-3-tier_topology.png?ref_type=heads)
+![Demo Topology](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/mp-bf-3-tier_topology.png?ref_type=heads)
 
 ***Note:*** *On first launch of the demo, devices may be placed inconsistently on the canvas. This is only cosmetic. You can drag and drop nodes on the canvas to move them.*
 
@@ -63,9 +63,9 @@ Hosts (8 total — 2 PODs × 2 SUs × 2 nodes/SU):
 
 After the demo is loaded, double click any node to access its console.
 
-![Console](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/oob_srv.png?ref_type=heads)
+![Console](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/oob_srv.png?ref_type=heads)
 
-![Console_2](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/console.png?ref_type=heads)
+![Console_2](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/console.png?ref_type=heads)
 
 Use the default access credentials to log in to the `oob-mgmt-server`. You will be prompted to change the password:
 
@@ -94,7 +94,7 @@ Alternatively, you can SSH into the `oob-mgmt-server` from your local machine in
 
 Click **Services > Services List** to view the SSH service information.
 
-![SSH Service](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/ssh_service.png?ref_type=heads)
+![SSH Service](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/ssh_service.png?ref_type=heads)
 
 If your browser allows, click on the service to automatically open the service with an associated app. You can also use the information to manually SSH into the service from your SSH client.  
 
@@ -158,7 +158,7 @@ RCP configures the network based on the parameters set in `config.yaml`. It is t
 
 The following configuration parameters were set in `config.yaml` to configure this demo. All other parameters are either not supported in Air, or are not relevant for this demo. Do not modify any other parameters. You can read more about RCP parameters in the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857).
 
-**Note:** You can view/download the prebuilt [`config.yaml`](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/configs/mp-bf-3-tier/config.yaml?ref_type=heads) and [`hosts`](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/configs/mp-bf-3-tier/hosts?ref_type=heads) files used in this demo from this repository.
+**Note:** You can view/download the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-bf-3-tier/config.yaml?ref_type=heads) and [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-bf-3-tier/hosts?ref_type=heads) files used in this demo from this repository.
 
 - `is_simulation`: `true` # True | False
 - `pod_num`: `1`  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.

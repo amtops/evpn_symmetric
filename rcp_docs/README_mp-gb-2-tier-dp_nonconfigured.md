@@ -23,7 +23,7 @@ As this demo runs on Air, only the SN5600 Spectrum™-4 switches running [Cumulu
 This Spectrum™-X cluster topology is comprised of 2 scalable units (SU) with two nodes from a single GB rack. Every GPU (rail) on a GB tray is one hop away from the respective GPUs (rail) on the other GB tray within a given SU.
 Each of the four rails in the SU connects to a dedicated leaf switch in both planes. The two planes are identical Clos fabrics, forming a dual-plane cluster architecture. Within each plane, all SUs connect through a spine layer that enables intra- and inter-rail communication and provides mesh connectivity to all leaf switches. Both planes include an equal number of switches.
 
-![Demo Topology](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/mp-gb-2-tier-dp_nonconfigured_topology.png?ref_type=heads)
+![Demo Topology](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/mp-gb-2-tier-dp_nonconfigured_topology.png?ref_type=heads)
 
 **Note:** Sometimes the devices may be ordered differently on the canvas, drag them to reorder.
 
@@ -58,9 +58,9 @@ Each plane contains 4 leaf switches per SU (one per rail) and 6 spine switches.
 
 After the demo is loaded, double click any node to access its console.
 
-![Console](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/oob_srv.png?ref_type=heads)
+![Console](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/oob_srv.png?ref_type=heads)
 
-![Console_2](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/console.png?ref_type=heads)
+![Console_2](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/console.png?ref_type=heads)
 
 Use the default access credentials to log in to the `oob-mgmt-server`. You will be prompted to change the password:
 
@@ -89,7 +89,7 @@ Alternatively, you can SSH into the `oob-mgmt-server` from your local machine in
 
 Click **Services > Services List** to view the SSH service information.
 
-![SSH Service](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/images/ssh_service.png?ref_type=heads)
+![SSH Service](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/ssh_service.png?ref_type=heads)
 
 If your browser allows, click on the service to automatically open the service with an associated app. You can also use the information to manually SSH into the service from your SSH client.  
 
@@ -251,7 +251,7 @@ The `config.yaml` file is the main RCP configuration file. It is located in the 
 
 Edit the `config.yaml` file to match the demo topology. 
 
-**Note:** You can copy the prebuild [`config.yaml`](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml?ref_type=heads) file located in this repository.
+**Note:** You can copy the prebuild [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml?ref_type=heads) file located in this repository.
 
 These configuration elements are mandatory for this demo topology.
 
@@ -455,7 +455,7 @@ gb-su01-r[01:02]-h[00:17]
 
 **Note:** Change the default devices' access credentials if needed. This demo topology was preconfigured with `ubuntu|nvidia` for hosts and `cumulus|Cumu1usLinux!` for switches.
 
-**Note:** You can copy the prebuild [`hosts`](https://gitlab-master.nvidia.com/eth-tech-mktg/spectrum-x-rcp-tme/-/raw/shilatm-mp-for-berkin/docs/simulations/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
+**Note:** You can copy the prebuild [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
 
 <!-- AIR:page -->
 
