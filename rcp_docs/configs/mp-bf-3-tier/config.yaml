@@ -1,0 +1,136 @@
+# Generated RCP config.yaml for variant: mp-bf-3-tier
+# Description: GB 3-Tier Dual Plane (legacy mp-bf-3-tier CI job name).
+# Corresponding README: docs/simulations/README_mp-bf-3-tier.md
+# Corresponding CI job: mp-bf-3-tier in .gitlab-ci.yml
+# This file mirrors the as-deployed state produced by ci/air/run_simulation.py
+# on top of spcx_core/initial_config.yaml, with air.sh hardware defaults applied
+# for --system-type. Edit freely to reconfigure the demo.
+#
+# RCP Configuration File
+# For RCP user manual, please contact your CPM.
+
+# Cluster Environment
+is_simulation: True # true | false
+
+# Cluster Size
+pod_num: 2  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
+pod_size: 2 # 1-64, Number of SUs per POD for non-blocking-ratio. 1-96, with blocking-ratio.
+
+# Cluster Topology Design
+topology: "3-tier" # 2-tier | 2-tier-poc | 3-tier
+system_type: "gb" # h100 | gb | b300 | b200
+hwlb_mode: "none"  # none | multiplane
+
+# NIC Type
+nic_type: "ConnectX-8"  # BlueField-3 | ConnectX-7 | ConnectX-8
+
+# K8S environment
+is_k8s: false # true or false
+k8s_net_operator_version: ""  # Set the expected NetworkOperator version (e.g., v26.1.0)
+
+####################################### Networking configuration parameters #########################################
+
+# Spectrum-XGS (Giga Scale) Configuration
+is_long_haul: false  # true | false - Enable long-haul cross-datacenter QoS tuning
+long_haul_rtt_threshold: 18000  # RTT threshold (usec) to trigger long-haul CC slot. Default 18000 fits ~2KM distance.
+
+# E-W Mulit-tenancy
+overlay: "l3evpn" # none | l3evpn
+# Configure 1 Tenant for L3 EVPN
+l3evpn_config: { "vrf": "tenant1",
+                 "vni": 4001 }
+
+# ip protocol version
+ip_version: "ipv4" # ipv4 | ipv6
+
+################################### GB300/B300 only system-type parameters ######################################
+# planes_num and cx_card_breakout must be set identical.
+# leaf_downlinks_breakout and switch_breakout must be set identical.
+planes_num: 2 # 1 for ConnectX-7, BlueField-3 | 2/4 for ConnectX-8
+cx_card_breakout: 2 # 1 for ConnectX-7, BlueField-3 | 2/4 for ConnectX-8
+leaf_downlinks_breakout: 2 # 2 for ConnectX-7, BlueField-3, ConnectX-8 (dual-plane) | 4 for ConnectX-8 (quad-plane)
+switch_breakout: 2 # leaf-spine and spine-ssp breakout, must be identical to leaf_downlinks_breakout
+num_of_racks_per_su: 3 # 2/3/7 (2/3 - SWLB, 3/7 - HWPLB)
+blocking_ratio: false  # GB 3-tier only: apply 3:1 blocking ratio (spine_downlinks:spine_uplinks)
+
+######################################### Host parameters ##############################################
+# List 8 (H100/B200/B300) or 4 (GB) host NICS net devices / pci addresses ordered by GPU0-GPU7 (H100/B200/B300) / GPU0-GPU3 (GB).
+# For GPU to NIC mapping, check the server vendor documentation.
+
+# Ports renaming is used by default. Providing ports_rename together with host_interfaces is not allowed.
+#
+# In GB systems with ConnectX-8 (breakout):
+# - ports_rename is mandatory, using host_interfaces will fail.
+# - List only the master PCI address of each HCA, e.g. xxxx:xx:xx.0, yyyy:yy:yy.0,...
+
+# Ports renaming - RDMA and netdev names
+# Specify pci addresses per each vendor in your cluster (vendor type for each host must be specified in inventory file).
+ports_rename:
+  rdma_prefix: "roce_"
+  netdev_prefix: "eth_"
+  pci_addr:
+    #dell: ["0000:1a:00.0", "0000:3c:00.0", "0000:4d:00.0", "0000:5e:00.0", "0000:9c:00.0", "0000:bc:00.0", "0000:cc:00.0", "0000:dc:00.0"] 
+    GB: ["0002:03:00.0", "0000:03:00.0", "0012:03:00.0", "0010:03:00.0"] 
+
+# Uncomment to use host_interfaces, list the Net device names.
+# host_interfaces: ["enp26s0f0np0", "enp60s0f0np0", "enp77s0f0np0", "enp94s0f0np0", "enp156s0f0np0", "enp188s0f0np0", "enp204s0f0np0", "enp220s0f0np0"]
+
+# Host IPv4 address first octet. IPv6 is predefined.
+# Defaults: 
+#   2-tier - X.16/12
+#   3-tier – X/8
+# For 2-tier, use host_first_octet "172", for 3-tier, use "10".
+host_first_octet: "172"
+
+# Telemetry - host configuration
+# Uncomment to use DOCA Telemetry Service (DTS). DTS container must run before running RCP.
+# telemetry_dts_config_path: "/opt/mellanox/doca/services/telemetry/config/" # DTS configuration directory.
+
+# Host configuration method
+host_configurator: "linux" # linux | dms
+
+# DMS with certificate authorization mode:
+# If true, root's ca certificate (ca.crt) and private-key (ca.key) files must be located at config/certs/ folder.
+dms_certificate_mode: False # true | false
+
+############################################### Switch parameters ###############################################
+
+# Number of rails connect to leaf - 2 for H100/H200/B200/GB200 and 1 for B300/GB300.
+leaf_rails: 1
+
+# Telemetry - switch configuration
+telemetry_histogram: "internal" # none | internal | netq
+
+# For OTLP streaming, uncomment telemetry_otlp_destinations. You can add more than one destination
+# telemetry_otlp_destinations:
+#   -  telemetry_otlp_dest: ""
+#      telemetry_otlp_port: 4317
+#   -  telemetry_otlp_dest: ""
+#      telemetry_otlp_port: 4317
+
+# Configure Cable validater tool (CVT) ACL on switches
+cable_validator: True # true | false
+
+# Uncomment section to use switch_rsyslog
+#switch_rsyslog: >
+#  *.* action( action.resumeRetryCount="-1" queue.filename="Data-Lake-forwarding.queue" queue.maxDiskSpace="9g"
+#  queue.maxFileSize="50m" queue.saveOnShutdown="on" queue.timeoutEnqueue="0" queue.type="linkedlist"
+#  target="127.0.0.1" port="54526" protocol="udp" device="mgmt"
+#  template="RSYSLOG_SyslogProtocol23Format" type="omfwd" )
+
+################################################## Packages #########################################################
+# REQUIRED: Set to the exact .deb filename you placed under /doca inside the RCP container.
+# Example: "doca-host_3.3.0-046000-26.01-ubuntu2204_amd64.deb"
+doca_for_host_pkg: ""
+
+# REQUIRED: Set to the exact firmware filename you placed under /doca.
+# - For BlueField-3 use a .bfb bundle (e.g. "bf-fwbundle-<ver>.bfb")
+# - For ConnectX-7/8 use a .bin file (e.g. "fw-ConnectX7-rel-<ver>.bin")
+firmware: ""
+
+# Set the expected Firmware version (Only applicable for validation)
+# Example: "32.48.0382"
+desired_fw_version: ""
+
+# N/S (Only applicable for BCM)
+bfb_image: "bf-bundle-3.3.0-77_26.01_ubuntu-22.04_prod.bfb"
