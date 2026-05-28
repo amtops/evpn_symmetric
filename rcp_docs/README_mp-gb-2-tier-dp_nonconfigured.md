@@ -406,7 +406,11 @@ As RCP is based on Ansible, it requires an inventory `hosts` file to define the 
 **Note:** The RCP `hosts` file must be manually created in addition to the Ansible `hosts` file in the `/etc/ansible/` folder that is automaticaly crested on the `oob-mgmt-server` when the simulation is built in Air.
 
 The inventory file is based on a template and is built in a specific structure. The order of the device groups and hostnames within them is crucial, so make sure to list them sequentially.
-Check out the full `hosts` file inscturctions in the [RCP v2.1 Documentation](http://pid/1153857).
+Check out the full `hosts` file instructions in the [RCP v2.1 Documentation](http://pid/1153857).
+
+**Note:** You can copy the prebuild [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
+
+**Note:** All four switch groups (`leaf`, `spine`, `super_spine`, `interplane`) must be declared in the inventory and listed under `[switch:children]`, even if some of them are empty for your topology. Omitting an unused group (for example `[interplane]` in a non-multiplane deployment) will cause `rcp-tool switch configure` to fail on the leaf hosts with `'dict object' has no attribute 'interplane'`.
 
 Create the RCP `hosts` file and start filling the device hostnames.
 
@@ -437,11 +441,14 @@ spine-p1-s[00:05]
 
 [super_spine]
 
+[interplane]
+
 [host]
 gb-su00-r[00:02]-h[00:17]
 gb-su01-r[00:02]-h[00:17]
 
 [switch:children]
+interplane
 super_spine
 spine
 leaf
@@ -454,8 +461,6 @@ gb-su01-r[01:02]-h[00:17]
 ```
 
 **Note:** Change the default devices' access credentials if needed. This demo topology was preconfigured with `ubuntu|nvidia` for hosts and `cumulus|Cumu1usLinux!` for switches.
-
-**Note:** You can copy the prebuild [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
 
 <!-- AIR:page -->
 
