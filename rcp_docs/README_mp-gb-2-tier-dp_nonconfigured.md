@@ -158,10 +158,10 @@ There are two ways to install the RCP container on the `oob-mgmt-server`:
 
 ### install the RCP container from NVIDIA's GitLab-master:
 
-1. Login to the GitLab-master using your GitLab account (NVIDIA email) and access token.
+1. Login to the GitLab-master using your GitLab account (NVIDIA email) and access token. This will ask you to enter your Gitlab password (Personal Access Token) to login to gitlab docker repository:
 
 ```bash
-ubuntu@oob-mgmt-server:~$ sudo docker login gitlab-master.nvidia.com:5005 -u <nvidia gitlab account> -p <access token>
+ubuntu@oob-mgmt-server:~$ sudo docker login gitlab-master.nvidia.com:5005 -u <nvidia gitlab account>
 ```
 
 **Note:** Make sure you have created a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token) with `read_registry` scope. 
@@ -175,7 +175,16 @@ ubuntu@oob-mgmt-server:~$ mkdir -p ~/spectrum-x-rcp/topology/out ~/spectrum-x-rc
 3. Pull and run the RCP V2.1.0-GA2 container with the following parameters.
 
 ```bash
-ubuntu@oob-mgmt-server:~$ sudo docker run -itd  --network host -v ~/spectrum-x-rcp/config:/root/spectrum-x-rcp/config -v ~/spectrum-x-rcp/inventory:/root/spectrum-x-rcp/inventory:rw -v ~/spectrum-x-rcp/topology/out:/root/spectrum-x-rcp/topology/out:rw -v ~/spectrum-x-rcp/var/log:/var/log:rw -v /etc/hosts:/etc/hosts:ro -v /etc/resolv.conf:/etc/resolv.conf:ro --name spectrum-x-rcp gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2
+sudo docker run -itd \
+  --network host \
+  -v ~/spectrum-x-rcp/config:/root/spectrum-x-rcp/config \
+  -v ~/spectrum-x-rcp/inventory:/root/spectrum-x-rcp/inventory:rw \
+  -v ~/spectrum-x-rcp/topology/out:/root/spectrum-x-rcp/topology/out:rw \
+  -v ~/spectrum-x-rcp/var/log:/var/log:rw \
+  -v /etc/hosts:/etc/hosts:ro \
+  -v /etc/resolv.conf:/etc/resolv.conf:ro \
+  --name spectrum-x-rcp-440bdfbe \
+  gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2
 ```
 
 4. Check that the container is running on the `oob-mgmt-server`.

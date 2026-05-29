@@ -99,7 +99,7 @@ dms_certificate_mode: False # true | false
 leaf_rails: 1
 
 # Telemetry - switch configuration
-telemetry_histogram: "internal" # none | internal | netq
+telemetry_histogram: "netq" # none | internal | netq
 
 # For OTLP streaming, uncomment telemetry_otlp_destinations. You can add more than one destination
 # telemetry_otlp_destinations:
