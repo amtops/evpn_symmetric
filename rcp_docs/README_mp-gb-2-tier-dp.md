@@ -165,10 +165,7 @@ The following configuration parameters were set in `config.yaml` to configure th
 - `switch_breakout`: `2` # leaf-spine and spine-ssp breakout
 - `host_first_octet`: `"172"`
 - `leaf_rails`: `1`
-- `telemetry_histogram`: `"netq"` # none | internal | netq
-- `telemetry_otlp_destinations`:
-   -  `telemetry_otlp_dest`: `"192.168.200.1"`
-   -  `telemetry_otlp_port`: `4317`
+- `telemetry_histogram`: `"internal"` # none | internal | netq
 
 As this is a prebuilt topology, you can only reconfigure the `host_first_octet`, `overlay` type and `l3evpn_config`, `ip_version`, and telemetry-related parameters. The rest of the parameters above must not be changed.
 
@@ -180,10 +177,7 @@ Here are the available parameters to reconfigure the fabric:
 - `l3evpn_config`: `{"vrf": "tenant1", "vni": 4001}`
 - `ip_version`: `"ipv4"` # ipv4 | ipv6
 - `host_first_octet`: `"172"`
-- `telemetry_histogram`: `"netq"` # none | internal | netq
-- `telemetry_otlp_destinations`:
-   -  `telemetry_otlp_dest`: `"192.168.200.1"`
-   -  `telemetry_otlp_port`: `4317`
+- `telemetry_histogram`: `"internal"` # none | internal | netq
 
 **IMPORTANT:** As this environment is already preconfigured, before reconfiguring, make sure to revert the configuration to its defaults using the below commands.
 

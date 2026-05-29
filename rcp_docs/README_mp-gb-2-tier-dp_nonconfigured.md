@@ -183,7 +183,7 @@ sudo docker run -itd \
   -v ~/spectrum-x-rcp/var/log:/var/log:rw \
   -v /etc/hosts:/etc/hosts:ro \
   -v /etc/resolv.conf:/etc/resolv.conf:ro \
-  --name spectrum-x-rcp-440bdfbe \
+  --name spectrum-x-rcp \
   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2
 ```
 
@@ -282,10 +282,7 @@ These configuration elements are optional for this demo. You can set different v
 - `l3evpn_config`: `{"vrf": "tenant1", "vni": 4001}`
 - `ip_version`: `"ipv4"` # ipv4 | ipv6
 - `host_first_octet`: `"172"`
-- `telemetry_histogram`: `"netq"` # none | internal | netq
-- `telemetry_otlp_destinations`:
-   -  `telemetry_otlp_dest`: `"192.168.200.1"`
-   -  `telemetry_otlp_port`: `4317`
+- `telemetry_histogram`: `"internal"` # none | internal | netq
 
 The remaining configuration elements are not supported in Air simulations, so they must be left with their default values.
 
@@ -371,12 +368,12 @@ dms_certificate_mode: false # True | False
 leaf_rails: 1
 
 # Telemetry - switch configuration
-telemetry_histogram: "netq" # none | internal | netq
+telemetry_histogram: "internal" # none | internal | netq
 
 # For OTLP streaming, uncomment telemetry_otlp_destinations. You can add more than one destination
-telemetry_otlp_destinations:
-  -  telemetry_otlp_dest: "192.168.200.250"
-     telemetry_otlp_port: 4317
+# telemetry_otlp_destinations:
+#   -  telemetry_otlp_dest: ""
+#      telemetry_otlp_port: 4317
 #   -  telemetry_otlp_dest: ""
 #      telemetry_otlp_port: 4317
 

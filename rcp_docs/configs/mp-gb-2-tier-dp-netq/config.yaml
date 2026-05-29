@@ -101,10 +101,12 @@ leaf_rails: 1
 # Telemetry - switch configuration
 telemetry_histogram: "netq" # none | internal | netq
 
-# For OTLP streaming, uncomment telemetry_otlp_destinations. You can add more than one destination
-# telemetry_otlp_destinations:
-#   -  telemetry_otlp_dest: ""
-#      telemetry_otlp_port: 4317
+# For OTLP streaming, uncomment telemetry_otlp_destinations. You can add more than one destination.
+# In this variant the destination is the AIR-provided netq-master VM (192.168.200.250),
+# which listens for switch telemetry over OTLP/gRPC on port 4317.
+telemetry_otlp_destinations:
+  -  telemetry_otlp_dest: "192.168.200.250"
+     telemetry_otlp_port: 4317
 #   -  telemetry_otlp_dest: ""
 #      telemetry_otlp_port: 4317
 
