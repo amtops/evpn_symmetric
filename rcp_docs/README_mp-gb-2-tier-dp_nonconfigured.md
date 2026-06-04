@@ -4,7 +4,7 @@
 
 This demo environment includes a non-provisioned Spectrum™-X 2.1 GB 2-tier dual-plane compute network (East-West) topology following the [Spectrum™-X 2.1.0 Reference Architecture for B/GB300 Systems with CX-8 SuperNICs](https://apps.nvidia.com/PID/ContentLibraries/Detail/1151337). In this guide, you will go through a step-by-step process for configuring the East-West network using the [Reference Configuration Playbook v2.1 - spectrum-x-rcp-V2.1.0-GA2.tar](https://apps.nvidia.com/pid/contentlibraries/detail?id=1151215) (RCP) tool.
 
-Check out the [00 Spectrum™-X v2.1: Preconfigured GB 2-Tier Dual Plane Topology](https://ngc.air-inside.nvidia.com/demos?demo=82fee2fb-3b45-443f-9d7f-163f82a9dd13) demo in Air Marketplace to view the applied East-West network configuration.
+Check out the [Spectrum™-X v2.1: Preconfigured GB 2-Tier Dual Plane Topology](https://ngc.air-inside.nvidia.com/demos?demo=82fee2fb-3b45-443f-9d7f-163f82a9dd13) demo in Air Marketplace to view the applied East-West network configuration.
 
 ## RCP Overview
 
