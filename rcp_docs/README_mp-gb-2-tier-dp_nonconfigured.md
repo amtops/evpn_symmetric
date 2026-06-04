@@ -4,7 +4,7 @@
 
 This demo environment includes a non-provisioned Spectrum™-X 2.1 GB 2-tier dual-plane compute network (East-West) topology following the [Spectrum™-X 2.1.0 Reference Architecture for B/GB300 Systems with CX-8 SuperNICs](https://apps.nvidia.com/PID/ContentLibraries/Detail/1151337). In this guide, you will go through a step-by-step process for configuring the East-West network using the [Reference Configuration Playbook v2.1 - spectrum-x-rcp-V2.1.0-GA2.tar](https://apps.nvidia.com/pid/contentlibraries/detail?id=1151215) (RCP) tool.
 
-Check out the [00 Spectrum™-X v2.1: Preconfigured GB 2-Tier Dual Plane Topology](https://air-inside.nvidia.com/demos?demo=0c3068e3-5655-4467-8d11-e73253f87616) demo in Air Marketplace to view the applied East-West network configuration.
+Check out the [00 Spectrum™-X v2.1: Preconfigured GB 2-Tier Dual Plane Topology](https://ngc.air-inside.nvidia.com/demos?demo=82fee2fb-3b45-443f-9d7f-163f82a9dd13) demo in Air Marketplace to view the applied East-West network configuration.
 
 ## RCP Overview
 
@@ -154,14 +154,14 @@ Oct 28 12:34:21 oob-mgmt-server systemd[1]: Started Docker Application Container
 There are two ways to install the RCP container on the `oob-mgmt-server`:
 
 - Pull it from the NVIDIA internal GitLab-Master directly to the server. This method is the recommended (and faster) for internal NVIDIA users.
-- Download it from the Product Information Delivery (PID) portal via this [link](https://apps.nvidia.com/pid/contentlibraries/detail?id=1151215), and upload it to the server. This method is for partners or for non-simulated environments (POC, custerms, etc.).
+- Download it from the Product Information Delivery (PID) portal via this [link](https://apps.nvidia.com/pid/contentlibraries/detail?id=1151215), and upload it to the server. This method is for partners or for non-simulated environments (POC, customers, etc.).
 
 ### install the RCP container from NVIDIA's GitLab-master:
 
-1. Login to the GitLab-master using your GitLab account (NVIDIA email) and access token. This will ask you to enter your Gitlab password (Personal Access Token) to login to gitlab docker repository:
+1. Login to the GitLab-master using your GitLab account (NVIDIA email) and access token.
 
 ```bash
-ubuntu@oob-mgmt-server:~$ sudo docker login gitlab-master.nvidia.com:5005 -u <nvidia gitlab account>
+ubuntu@oob-mgmt-server:~$ sudo docker login gitlab-master.nvidia.com:5005 -u <nvidia gitlab account> -p <access token>
 ```
 
 **Note:** Make sure you have created a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token) with `read_registry` scope. 
@@ -175,16 +175,7 @@ ubuntu@oob-mgmt-server:~$ mkdir -p ~/spectrum-x-rcp/topology/out ~/spectrum-x-rc
 3. Pull and run the RCP V2.1.0-GA2 container with the following parameters.
 
 ```bash
-sudo docker run -itd \
-  --network host \
-  -v ~/spectrum-x-rcp/config:/root/spectrum-x-rcp/config \
-  -v ~/spectrum-x-rcp/inventory:/root/spectrum-x-rcp/inventory:rw \
-  -v ~/spectrum-x-rcp/topology/out:/root/spectrum-x-rcp/topology/out:rw \
-  -v ~/spectrum-x-rcp/var/log:/var/log:rw \
-  -v /etc/hosts:/etc/hosts:ro \
-  -v /etc/resolv.conf:/etc/resolv.conf:ro \
-  --name spectrum-x-rcp \
-  gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2
+ubuntu@oob-mgmt-server:~$ sudo docker run -itd  --network host -v ~/spectrum-x-rcp/config:/root/spectrum-x-rcp/config -v ~/spectrum-x-rcp/inventory:/root/spectrum-x-rcp/inventory:rw -v ~/spectrum-x-rcp/topology/out:/root/spectrum-x-rcp/topology/out:rw -v ~/spectrum-x-rcp/var/log:/var/log:rw -v /etc/hosts:/etc/hosts:ro -v /etc/resolv.conf:/etc/resolv.conf:ro --name spectrum-x-rcp gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2
 ```
 
 4. Check that the container is running on the `oob-mgmt-server`.
@@ -231,7 +222,7 @@ REPOSITORY   TAG       IMAGE ID       CREATED      SIZE
 ubuntu@oob-mgmt-server:~$ sudo docker run -itd  --network host -v ~/spectrum-x-rcp/config:/root/spectrum-x-rcp/config -v ~/spectrum-x-rcp/inventory:/root/spectrum-x-rcp/inventory:rw -v ~/spectrum-x-rcp/topology/out:/root/spectrum-x-rcp/topology/out:rw -v ~/spectrum-x-rcp/var/log:/var/log:rw -v /etc/hosts:/etc/hosts:ro -v /etc/resolv.conf:/etc/resolv.conf:ro --name spectrum-x-rcp <IMAGE ID>
 ```
 
-7. Check that the container is runnning on the `oob-mgmt-server` (the `IMAGE` will be as the `IMAGE ID` used in the previous command).
+7. Check that the container is running on the `oob-mgmt-server` (the `IMAGE` will be as the `IMAGE ID` used in the previous command).
 
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo docker ps
@@ -260,7 +251,7 @@ The `config.yaml` file is the main RCP configuration file. It is located in the 
 
 Edit the `config.yaml` file to match the demo topology. 
 
-**Note:** You can copy the prebuild [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml?ref_type=heads) file located in this repository.
+**Note:** You can copy the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml?ref_type=heads) file located in this repository.
 
 These configuration elements are mandatory for this demo topology.
 
@@ -269,7 +260,7 @@ These configuration elements are mandatory for this demo topology.
 - `pod_size`: `2` # 1-64, Number of SUs per POD.
 - `topology`: `"2-tier"` # 2-tier | 2-tier-poc | 3-tier
 - `system_type`: `"gb"` # H100 | GB
-- `hca_type`: `"ConnectX-8"`  # BlueField-3 | ConnectX-7 | ConnectX-8
+- `nic_type`: `"ConnectX-8"`  # BlueField-3 | ConnectX-7 | ConnectX-8
 - `planes_num`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8) 
 - `cx_card_breakout`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8)
 - `leaf_downlinks_breakout`: `2`
@@ -292,46 +283,61 @@ spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # nano config/config.yaml
 
 ```bash
 # RCP Configuration File
-# For rcp user manual, please contact your CPM.
+# For RCP user manual, please contact your CPM.
 
 # Cluster Environment
-is_simulation: true # True | False
+is_simulation: True # true | false
 
 # Cluster Size
 pod_num: 1  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
-pod_size: 2 # 1-64, Number of SUs per POD.
+pod_size: 2 # 1-64, Number of SUs per POD for non-blocking-ratio. 1-96, with blocking-ratio.
 
 # Cluster Topology Design
 topology: "2-tier" # 2-tier | 2-tier-poc | 3-tier
-system_type: "gb" # H100 | GB
+system_type: "gb" # h100 | gb | b300 | b200
+hwlb_mode: "none"  # none | multiplane
 
-# HCA Type
-hca_type: "ConnectX-8"  # BlueField-3 | ConnectX-7 | ConnectX-8
+# NIC Type
+nic_type: "ConnectX-8"  # BlueField-3 | ConnectX-7 | ConnectX-8
+
+# K8S environment
+is_k8s: false # true or false
+k8s_net_operator_version: ""  # Set the expected NetworkOperator version (e.g., v26.1.0)
 
 ####################################### Networking configuration parameters #########################################
+
+# Spectrum-XGS (Giga Scale) Configuration
+is_long_haul: false  # true | false - Enable long-haul cross-datacenter QoS tuning
+long_haul_rtt_threshold: 18000  # RTT threshold (usec) to trigger long-haul CC slot. Default 18000 fits ~2KM distance.
+
 # E-W Mulit-tenancy
 overlay: "l3evpn" # none | l3evpn
 # Configure 1 Tenant for L3 EVPN
-l3evpn_config: {"vrf": "tenant1", "vni": 4001}
+l3evpn_config: { "vrf": "tenant1",
+                 "vni": 4001 }
 
 # ip protocol version
 ip_version: "ipv4" # ipv4 | ipv6
 
-################################### GB-only system-type parameters ######################################
-planes_num: 2 # 1 (for ConnectX-7) | 2 (for ConnectX-8) 
-cx_card_breakout: 2 # 1 (for ConnectX-7) | 2 (for ConnectX-8)
-leaf_downlinks_breakout: 2
-switch_breakout: 2 # leaf-spine and spine-ssp breakout
+################################### GB300/B300 only system-type parameters ######################################
+# planes_num and cx_card_breakout must be set identical.
+# leaf_downlinks_breakout and switch_breakout must be set identical.
+planes_num: 2 # 1 for ConnectX-7, BlueField-3 | 2/4 for ConnectX-8
+cx_card_breakout: 2 # 1 for ConnectX-7, BlueField-3 | 2/4 for ConnectX-8
+leaf_downlinks_breakout: 2 # 2 for ConnectX-7, BlueField-3, ConnectX-8 (dual-plane) | 4 for ConnectX-8 (quad-plane)
+switch_breakout: 2 # leaf-spine and spine-ssp breakout, must be identical to leaf_downlinks_breakout
+num_of_racks_per_su: 3 # 2/3/7 (2/3 - SWLB, 3/7 - HWPLB)
+blocking_ratio: false  # GB 3-tier only: apply 3:1 blocking ratio (spine_downlinks:spine_uplinks)
 
-######################################### Host parameters ############################################## 
-# List 8 (H100) or 4 (GB) host NICS net devices / pci addresses ordered by GPU0-GPU7 (H100) / GPU0-GPU3 (GB).
+######################################### Host parameters ##############################################
+# List 8 (H100/B200/B300) or 4 (GB) host NICS net devices / pci addresses ordered by GPU0-GPU7 (H100/B200/B300) / GPU0-GPU3 (GB).
 # For GPU to NIC mapping, check the server vendor documentation.
 
-# Ports renaming is used by default. Providing ports_rename together with host_interfaces is not allowed. 
+# Ports renaming is used by default. Providing ports_rename together with host_interfaces is not allowed.
 #
 # In GB systems with ConnectX-8 (breakout):
 # - ports_rename is mandatory, using host_interfaces will fail.
-# - List only the master PCI address of each HCA, e.g. xxxx:xx:xx.0, yyyy:yy:yy.0,... 
+# - List only the master PCI address of each HCA, e.g. xxxx:xx:xx.0, yyyy:yy:yy.0,...
 
 # Ports renaming - RDMA and netdev names
 # Specify pci addresses per each vendor in your cluster (vendor type for each host must be specified in inventory file).
@@ -339,32 +345,33 @@ ports_rename:
   rdma_prefix: "roce_"
   netdev_prefix: "eth_"
   pci_addr:
-#    dell: ["0000:1a:00.0", "0000:3c:00.0", "0000:4d:00.0", "0000:5e:00.0", "0000:9c:00.0",
-#      "0000:bc:00.0", "0000:cc:00.0", "0000:dc:00.0"]
-    GB: ["0000:03:00.0", "0002:03:00.0", "0010:03:00.0", "0012:03:00.0"] 
+    #dell: ["0000:1a:00.0", "0000:3c:00.0", "0000:4d:00.0", "0000:5e:00.0", "0000:9c:00.0", "0000:bc:00.0", "0000:cc:00.0", "0000:dc:00.0"] 
+    GB: ["0002:03:00.0", "0000:03:00.0", "0012:03:00.0", "0010:03:00.0"] 
 
 # Uncomment to use host_interfaces, list the Net device names.
 # host_interfaces: ["enp26s0f0np0", "enp60s0f0np0", "enp77s0f0np0", "enp94s0f0np0", "enp156s0f0np0", "enp188s0f0np0", "enp204s0f0np0", "enp220s0f0np0"]
 
-# Host IPv4 address first octet. 
+# Host IPv4 address first octet. IPv6 is predefined.
 # Defaults: 
-#   2-tier - x.16/12
-#   3-tier – X/8.
+#   2-tier - X.16/12
+#   3-tier – X/8
+# For 2-tier, use host_first_octet "172", for 3-tier, use "10".
 host_first_octet: "172"
 
 # Telemetry - host configuration
-telemetry_dts_host_enable: false # True | False. True value requires the DTS container to run on the host before running RCP
+# Uncomment to use DOCA Telemetry Service (DTS). DTS container must run before running RCP.
+# telemetry_dts_config_path: "/opt/mellanox/doca/services/telemetry/config/" # DTS configuration directory.
 
 # Host configuration method
-host_configurator: "dms" # linux | dms
+host_configurator: "linux" # linux | dms
 
 # DMS with certificate authorization mode:
-# If True, root's ca certificate (ca.crt) and private-key (ca.key) files must be located at config/certs/ folder.
-dms_certificate_mode: false # True | False
+# If true, root's ca certificate (ca.crt) and private-key (ca.key) files must be located at config/certs/ folder.
+dms_certificate_mode: False # true | false
 
 ############################################### Switch parameters ###############################################
 
-# Number of rails connect to leaf can be 1 or 2 for H100 and 1 for GB.
+# Number of rails connect to leaf - 2 for H100/H200/B200/GB200 and 1 for B300/GB300.
 leaf_rails: 1
 
 # Telemetry - switch configuration
@@ -378,10 +385,7 @@ telemetry_histogram: "internal" # none | internal | netq
 #      telemetry_otlp_port: 4317
 
 # Configure Cable validater tool (CVT) ACL on switches
-cable_validator: false # True | False
-
-# Enable Prescriptive Topology Manager (PTM) on switches
-prescriptive_topology_manager: false # True | False. 
+cable_validator: True # true | false
 
 # Uncomment section to use switch_rsyslog
 #switch_rsyslog: >
@@ -391,14 +395,21 @@ prescriptive_topology_manager: false # True | False.
 #  template="RSYSLOG_SyslogProtocol23Format" type="omfwd" )
 
 ################################################## Packages #########################################################
-doca_for_host_pkg: "doca-host_3.1.0-091513-25.07-ubuntu2204_amd64.deb"
-doca_spcx_cc: "doca-spcx-cc_3.1.0105-1_amd64.deb"
+# REQUIRED: Set to the exact .deb filename you placed under /doca inside the RCP container.
+# Example: "doca-host_3.3.0-046000-26.01-ubuntu2204_amd64.deb"
+doca_for_host_pkg: ""
 
-# Bluefield Super NIC FW (bfb). The package(s) must be located in /doca
-# E/W
-firmware: "bf-fwbundle-3.1.0-81_25.07-prod.bfb"
+# REQUIRED: Set to the exact firmware filename you placed under /doca.
+# - For BlueField-3 use a .bfb bundle (e.g. "bf-fwbundle-<ver>.bfb")
+# - For ConnectX-7/8 use a .bin file (e.g. "fw-ConnectX7-rel-<ver>.bin")
+firmware: ""
+
+# Set the expected Firmware version (Only applicable for validation)
+# Example: "32.48.0382"
+desired_fw_version: ""
+
 # N/S (Only applicable for BCM)
-bfb_image: "bf-bundle-3.1.0-81_25.07_ubuntu-22.04_prod.bfb"
+bfb_image: "bf-bundle-3.3.0-77_26.01_ubuntu-22.04_prod.bfb"
 ```
 
 The `config.yaml` file contains mandatory and optional parameters; some have defaults that can be changed according to the configured cluster, and some are not used for all topologies. Check out the configuration elements and their meanings in the [RCP v2.1 Documentation](http://pid/1153857).
@@ -413,10 +424,6 @@ As RCP is based on Ansible, it requires an inventory `hosts` file to define the 
 
 The inventory file is based on a template and is built in a specific structure. The order of the device groups and hostnames within them is crucial, so make sure to list them sequentially.
 Check out the full `hosts` file instructions in the [RCP v2.1 Documentation](http://pid/1153857).
-
-**Note:** You can copy the prebuild [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
-
-**Note:** All four switch groups (`leaf`, `spine`, `super_spine`, `interplane`) must be declared in the inventory and listed under `[switch:children]`, even if some of them are empty for your topology. Omitting an unused group (for example `[interplane]` in a non-multiplane deployment) will cause `rcp-tool switch configure` to fail on the leaf hosts with `'dict object' has no attribute 'interplane'`.
 
 Create the RCP `hosts` file and start filling the device hostnames.
 
@@ -435,6 +442,8 @@ ansible_user=cumulus
 ansible_become_pass=Cumu1usLinux!
 ansible_ssh_pass=Cumu1usLinux!
 
+[interplane]
+
 [leaf]
 leaf-p0-su00-r[0:3]
 leaf-p0-su01-r[0:3]
@@ -447,14 +456,11 @@ spine-p1-s[00:05]
 
 [super_spine]
 
-[interplane]
-
 [host]
 gb-su00-r[00:02]-h[00:17]
 gb-su01-r[00:02]-h[00:17]
 
 [switch:children]
-interplane
 super_spine
 spine
 leaf
@@ -467,6 +473,8 @@ gb-su01-r[01:02]-h[00:17]
 ```
 
 **Note:** Change the default devices' access credentials if needed. This demo topology was preconfigured with `ubuntu|nvidia` for hosts and `cumulus|Cumu1usLinux!` for switches.
+
+**Note:** You can copy the prebuilt [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
 
 <!-- AIR:page -->
 
@@ -499,9 +507,19 @@ Check out the recommended topology file.
 ```bash
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # ls -l | grep recommended
 -rw-r--r-- 1 root   root   35546 Oct 28 14:24 recommended.dot
+
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # cat recommended.dot
+graph network {
+"gb-su00-r00-h00" [ role="host" su="0" ]
+.
+.
+.
+.
+"leaf-p1-su01-r3":"swp59s1" -- "spine-p1-s05":"swp36s1"
+}
+
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # ls -l topology/out/
-total 28
+total 52
 -rw-r--r-- 1 root root 35546 Oct 28 14:24 desired-network.dot
 ```
 
@@ -896,45 +914,56 @@ Run the switch configuration validation. The command output will show if there a
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # rcp-tool validation switch-config
 ...
 ...
-TASK [Fetch Switch current config] *********************************************
-ok: [leaf-p0-su00-r0]
-Tuesday 28 October 2025  09:31:01 +0000 (0:00:00.211)       0:00:09.660 *******
 
-TASK [Get desired config] ******************************************************
-ok: [leaf-p0-su00-r0]
-Tuesday 28 October 2025  09:31:01 +0000 (0:00:00.148)       0:00:09.808 *******
+PLAY RECAP *********************************************************************
+leaf-p0-su00-r0            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su00-r1            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su00-r2            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su00-r3            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su01-r0            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su01-r1            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su01-r2            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p0-su01-r3            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su00-r0            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su00-r1            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su00-r2            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su00-r3            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su01-r0            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su01-r1            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su01-r2            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+leaf-p1-su01-r3            : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p0-s00               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p0-s01               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p0-s02               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p0-s03               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p0-s04               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p0-s05               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p1-s00               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p1-s01               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p1-s02               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p1-s03               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p1-s04               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+spine-p1-s05               : ok=8    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+===============================================================================
+Fetch Switch current config --------------------------------------------- 0.63s
+Fetch Switch current config --------------------------------------------- 0.57s
+Fail if differences are found ------------------------------------------- 0.20s
+Fail if differences are found ------------------------------------------- 0.17s
+Set templates dir ------------------------------------------------------- 0.13s
+Show the difference ----------------------------------------------------- 0.13s
+Set templates dir ------------------------------------------------------- 0.12s
+Show the difference ----------------------------------------------------- 0.12s
+Get desired config ------------------------------------------------------ 0.11s
+Collect limitations ----------------------------------------------------- 0.10s
+Expand desired config commands ------------------------------------------ 0.09s
+Detect per-interface VRF usage ------------------------------------------ 0.08s
+Get desired config ------------------------------------------------------ 0.08s
+Detect per-interface VRF usage ------------------------------------------ 0.07s
+Expand desired config commands ------------------------------------------ 0.07s
+Expand current config commands ------------------------------------------ 0.07s
+Expand current config commands ------------------------------------------ 0.07s
+Collect limitations ----------------------------------------------------- 0.05s
 
-TASK [Show the difference] *****************************************************
---- before
-+++ after
-@@ -337,6 +337,8 @@
- nv set vrf default router bgp peer-group underlay_spine bfd min-tx-interval 300
- nv set vrf default router bgp peer-group underlay_spine description underaly_switch_interconnect_to_spine
- nv set vrf default router bgp peer-group underlay_spine remote-as external
-+nv set vrf tenant1 evpn enable on
-+nv set vrf tenant1 evpn vni 4001
- nv set vrf tenant1 router bgp address-family ipv4-unicast aggregate-route 172.16.0.0/26 summary-only on
- nv set vrf tenant1 router bgp address-family ipv4-unicast aggregate-route 172.24.0.0/26 summary-only on
- nv set vrf tenant1 router bgp address-family ipv4-unicast enable on
-changed: [leaf-p0-su00-r0]
-...
-...
-TASK [Get desired config] ******************************************************
-ok: [spine-p0-s02]
-Tuesday 28 October 2025  09:31:06 +0000 (0:00:00.046)       0:00:14.399 *******
-
-TASK [Show the difference] *****************************************************
---- before
-+++ after
-@@ -166,6 +166,7 @@
- nv set vrf default router bgp address-family ipv4-unicast enable on
- nv set vrf default router bgp address-family ipv4-unicast redistribute connected enable on
- nv set vrf default router bgp address-family ipv4-unicast redistribute connected route-map lo-to-bgp
-+nv set vrf default router bgp address-family l2vpn-evpn enable on
- nv set vrf default router bgp enable on
- nv set vrf default router bgp neighbor 10.254.2.0 description to-leaf-p0-su00-r0-swp49s0
- nv set vrf default router bgp neighbor 10.254.2.0 peer-group underlay_leaf
-changed: [spine-p0-s02]
 ```
 
 It is possible to validate only a specific POD and SUs, use the `--limit` flag. The filter format is '<pod_id>:<su_id>,<su_id>...'
@@ -955,9 +984,9 @@ You can use the `--debug` flag to view the actual host configuration validation 
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # rcp-tool validation host-config --debug
 ```
 
-Using the `--generate` flag, RCP creates a standalone `host_config_validator.py` Python script. This script is created in the `topology/out` folder within the RCP container and can be exported, allowing you to check any host configuration locally without needing RCP. This script has a built-in command syntax help via the `-h` or `--help` options. For more infomration and usage of this script, check out the [RCP v2.1 Documentation](http://pid/1153857).
+Using the `--generate` flag, RCP creates a standalone `host_config_validator.py` Python script. This script is created in the `topology/out` folder within the RCP container and can be exported, allowing you to check any host configuration locally without needing RCP. This script has a built-in command syntax help via the `-h` or `--help` options. For more information and usage of this script, check out the [RCP v2.1 Documentation](http://pid/1153857).
 
-RCP provides a basic network IP reachability check by running the `rcp-tool validation ping` command. This test does an all-to-all PING test and verifies reachability between ConnectX-8 SuperNICs in the same rail and then between all rails. Starting with RCP **V2.1.0-GA2**, the validation supports dual-plane topologies natively — it runs a per-interface `ping -I <src-ip>` pass followed by a second `bind-to-device` pass so that traffic is forced onto the correct plane.
+RCP provides a basic network IP reachability check by running the `rcp-tool validation ping` command. This test performs an all-to-all ping test and verifies reachability between ConnectX-8 SuperNICs in the same rail and then between all rails. Starting with RCP **V2.1.0-GA2**, the validation supports dual-plane topologies natively — it runs a per-interface `ping -I <src-ip>` pass followed by a second `bind-to-device` pass so that traffic is forced onto the correct plane.
 
 Run the connectivity check. If the cluster is configured correctly, all pings should succeed.
 
