@@ -1,12 +1,12 @@
 <!-- AIR:tour -->
 
-# Spectrum™-X RA v2.1: Preconfigured Demo of GB 3-Tier Dual Plane (NCCL LB) Topology
+# Spectrum™-X RA v2.1: Preconfigured Demo of H100 3-Tier Dual Plane (NCCL LB) Topology
 
-This environment demonstrates a fully provisioned Spectrum™-X environment of the 3-tier dual-plane (NCCL load-balancing) topology featuring GB systems. The topology design and configuration follow the [Spectrum™-X 2.1.0 Reference Architecture for B/GB300 Systems with CX-8 SuperNICs](https://apps.nvidia.com/PID/ContentLibraries/Detail/1151337) and [NVIDIA Spectrum-X Fabric Optimized for AI Cloud - Deployment Guide v2.1.3](https://apps.nvidia.com/pid/contentlibraries/detail?id=1155261) and were **fully preconfigured** using the [Reference Configuration Playbook v2.1 - spectrum-x-rcp-V2.1.0-GA2.tar](https://apps.nvidia.com/pid/contentlibraries/detail?id=1151215) (RCP) tool.
+This environment demonstrates a fully provisioned Spectrum™-X environment of the 3-tier dual-plane (NCCL load-balancing) topology featuring H100 systems. The topology design and configuration follow the [Spectrum™-X 2.1.0 Reference Architecture for B/GB300 Systems with CX-8 SuperNICs](https://apps.nvidia.com/PID/ContentLibraries/Detail/1151337) and [NVIDIA Spectrum-X Fabric Optimized for AI Cloud - Deployment Guide v2.1.3](https://apps.nvidia.com/pid/contentlibraries/detail?id=1155261) and were **fully preconfigured** using the [Reference Configuration Playbook v2.1 - spectrum-x-rcp-V2.1.0-GA2.tar](https://apps.nvidia.com/pid/contentlibraries/detail?id=1151215) (RCP) tool.
 
 **IMPORTANT: Make sure to read the Spectrum™-X 2.1 RA and deployment guide before taking this demo.**
 
-In this demo environment, the SN5600 Spectrum™-4 switches run [Cumulus VX](https://www.nvidia.com/en-us/networking/ethernet-switching/cumulus-vx/) 5.16.1 and the GB nodes run standard Ubuntu 22.04.2 servers with regular NICs (no ConnectX-8 SuperNICs nor GPUs are simulated). The network is preconfigured for routed EVPN (L3EVPN) with all the necessary [NVIDIA Cumulus Linux](https://www.nvidia.com/en-us/networking/ethernet-switching/cumulus-linux/) (CL) switch configuration, IP addresses, and routing on the hosts. It can be [easily reconfigured to a pure L3 network configuration](#demo-configuration-using-rcp).
+In this demo environment, the SN5600 Spectrum™-4 switches run [Cumulus VX](https://www.nvidia.com/en-us/networking/ethernet-switching/cumulus-vx/) 5.16.1 and the H100 nodes run standard Ubuntu 22.04.2 servers with regular NICs (no ConnectX-8 SuperNICs nor GPUs are simulated). The network is preconfigured for routed EVPN (L3EVPN) with all the necessary [NVIDIA Cumulus Linux](https://www.nvidia.com/en-us/networking/ethernet-switching/cumulus-linux/) (CL) switch configuration, IP addresses, and routing on the hosts. It can be [easily reconfigured to a pure L3 network configuration](#demo-configuration-using-rcp).
 
 **NOTE:** No host packages are installed by RCP.
 
@@ -14,7 +14,7 @@ In this demo environment, the SN5600 Spectrum™-4 switches run [Cumulus VX](htt
 
 # Demo Topology Overview
 
-This Spectrum™-X demo cluster topology is comprised of 2 PODs with 2 scalable units (SUs) per POD, each SU containing two nodes from a single GB rack. Every GPU (rail) on a GB tray is one hop away from the respective GPUs (rail) on the other GB tray within a given SU.
+This Spectrum™-X demo cluster topology is comprised of 2 PODs with 2 scalable units (SUs) per POD, each SU containing two nodes from a single H100 rack. Every GPU (rail) on a H100 tray is one hop away from the respective GPUs (rail) on the other H100 tray within a given SU.
 
 Each of the four rails in an SU connects to a dedicated leaf switch in both planes. The two planes are identical Clos fabrics, forming a dual-plane cluster architecture. Within each plane, every leaf in the SUs is connected through a mesh topology to a dedicated rail-spine layer. This arrangement forms "rail blocks" that support intra-rail communication within the POD. Inter-rail and inter-POD communication occurs through the super-spine layer, which consists of switch groups featuring a dedicated SSP for each spine within every rail block. Both planes are identical and contain an equal number of switches.
 
@@ -72,7 +72,7 @@ Use the default access credentials to log in to the `oob-mgmt-server`. You will 
 - Username: ***ubuntu***
 - Password: ***nvidia***
 
-Log in to GB nodes with the following credentials:
+Log in to H100 nodes with the following credentials:
 
 - Username: ***ubuntu***
 - Password: ***nvidia***
@@ -114,7 +114,7 @@ Read about SSH advantages and watch a step-by-step instructional video for enabl
 
 # E-W Network Configuration 
 
-This demo provides access to a fully provisioned Spectrum-X™ GB three-tier dual-plane environment. Use the deployment guide to review the configuration for both the hosts and switches. The guide includes also configuration examples, desired network state instructions, and verification commands to validate the E-W configuration. The demo starts in an L3EVPN fabric configuration, which you can modify using RCP and then revalidate the updated configuration.
+This demo provides access to a fully provisioned Spectrum-X™ H100 three-tier dual-plane environment. Use the deployment guide to review the configuration for both the hosts and switches. The guide includes also configuration examples, desired network state instructions, and verification commands to validate the E-W configuration. The demo starts in an L3EVPN fabric configuration, which you can modify using RCP and then revalidate the updated configuration.
 
 Log in to the switches and hosts to inspect their configurations. Use the verification commands from the deployment guide and compare the outputs with the expected states outlined in each section. You can also view the switch running configuration and the Netplan files on the hosts by using the commands provided below.
 
@@ -164,7 +164,7 @@ The following configuration parameters were set in `config.yaml` to configure th
 - `pod_num`: `1`  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
 - `pod_size`: `1` # 1-64, Number of SUs per POD.
 - `topology`: `"3-tier"` # 2-tier | 2-tier-poc | 3-tier
-- `system_type`: `"gb"` # h100 | gb | b300
+- `system_type`: `"h100"` # h100 | gb | b300
 - `hca_type`: `"ConnectX-8"`  # BlueField-3 | ConnectX-7 | ConnectX-8
 - `overlay`: `"l3evpn"` # none | l3evpn
 - `l3evpn_config`: `{"vrf": "tenant1", "vni": 4001}`

@@ -18,7 +18,7 @@ pod_size: 2 # 1-64, Number of SUs per POD for non-blocking-ratio. 1-96, with blo
 
 # Cluster Topology Design
 topology: "3-tier" # 2-tier | 2-tier-poc | 3-tier
-system_type: "gb" # h100 | gb | b300 | b200
+system_type: "h100" # h100 | gb | b300 | b200
 hwlb_mode: "none"  # none | multiplane
 
 # NIC Type
