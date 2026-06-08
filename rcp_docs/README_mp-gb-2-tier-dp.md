@@ -225,18 +225,23 @@ Here is an example of a pure L3 cluster configuration.
 
 **Note:** When setting `ip_version`: `"ipv6"`, `l3evpn_config` and `host_first_octet` are ignored.
 
-*In case the file is damaged or you want to revert it to default, you can restore it by applying the `initial_config.yaml` located in the `/scripts` folder of the RCP container. First, remove the `config.yaml` file and use the `apply_config.py` script to reapply the initial configuration.*
+*In case the file is damaged or you want to revert it to demo default settings, you can restore it by downloading the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp/config.yaml) and [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp/hosts) files used in this demo from this repository.
 
+Remove the corrupt `config.yaml`:
 ```bash
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # rm config/config.yaml
-spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # python3 scripts/apply_config.py
+```
+Restore `config.yaml` for this demo from repository:
+```bash
+spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp/config # wget https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp/config.yaml
 ```
 
-Once the current demo configuration is cleaned, and the `config.yaml` modified, configure the network to the new settings using a single command or per device type:
+Once the current demo configuration is restored, reconfigure the demo using:
 
 ```bash
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # rcp-tool all configure
 ```
+or
 
 ```bash
 spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp # rcp-tool switch configure
