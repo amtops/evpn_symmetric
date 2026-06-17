@@ -125,16 +125,26 @@ ubuntu@ubuntu:~$ cat /etc/netplan/cx_config.yaml
 
 ## Demo Configuration using RCP
 
-This demo was fully provisioned with RCP. RCP is preinstalled and running on a docker container installed on the `oob-mgmt-server`. 
+This demo was fully provisioned with RCP. RCP is preinstalled as a Docker container image on the `oob-mgmt-server`, but the container might not be running immediately after the demo launches.
 
-To view the currently running docker containers:
+Check all containers:
 ```bash
-ubuntu@oob-mgmt-server:~$ sudo docker ps
-CONTAINER ID   IMAGE                                                                          COMMAND                  CREATED          STATUS          PORTS     NAMES
-00c7edec56f7   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2   "/root/spectrum-x-rc…"   31 seconds ago   Up 28 seconds             spectrum-x-rcp
+ubuntu@oob-mgmt-server:~$ sudo docker ps -a
+CONTAINER ID   IMAGE                     COMMAND                  CREATED      STATUS                    PORTS     NAMES
+634d01336548   spectrum-x-rcp:440bdfbe   "/root/spectrum-x-rc..."   3 days ago   Exited (137) 3 days ago             spectrum-x-rcp
 ```
 
-**This guide covers the RCP configuration and commands for setting up and reconfiguring this demo. For more details on how to install and use RCP, check out the [0 Spectrum™-X RCP v2.1: Non-Configured GB 2-Tier Dual Plane Topology](https://air-inside.nvidia.com/demos?demo=bfd7ddf5-4aec-44e4-975e-60484823049e) demo in the NVIDIA Air Marketplace and the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857)**
+The `spectrum-x-rcp` container is already present. Start the container:
+```bash
+ubuntu@oob-mgmt-server:~$ sudo docker start spectrum-x-rcp
+spectrum-x-rcp
+```
+
+Then verify that it is running:
+```bash
+ubuntu@oob-mgmt-server:~$ sudo docker ps
+CONTAINER ID   IMAGE                     COMMAND                  CREATED      STATUS          PORTS     NAMES
+634d01336548   spectrum-x-rcp:440bdfbe   "/root/spectrum-x-rc..."   3 days ago   Up 6 seconds              spectrum-x-rcp
 
 If you wish to reconfigure this demo for a different deployment type (such as pure L3 or L3EVPN), select an alternate IP version (IPv4 or IPv6), adjust telemetry settings, or modify host-leaf IP addressing, you can achieve this by updating the RCP configuration file.
 
