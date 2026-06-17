@@ -85,7 +85,7 @@ Log in to Cumulus switches with the following credentials:
 You can also access any device from the `oob-mgmt-server` with SSH:
 
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-p0-su00-r0
+ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-p0-pod00-su00-r0
 ubuntu@oob-mgmt-server:~$ ssh ubuntu@gb-pod00-su00-r00-h00
 ```
 ## SSH Access
@@ -103,7 +103,7 @@ If your browser allows, click on the service to automatically open the service w
 ***Note:*** *On this AIR image, interactive SSH from the `oob-mgmt-server` to a switch or host **does require the password** (`Cumu1usLinux!` for `cumulus@…`, `nvidia` for `ubuntu@…`). RCP itself does not prompt you for these — it picks them up automatically from `ansible_ssh_pass` / `ansible_become_pass` in the `inventory/hosts` file.*
 
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-p0-su00-r0
+ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-p0-pod00-su00-r0
 ```
 
 View further information and step-by-step instructions in the NVIDIA Air User Guide [here](https://docs.nvidia.com/networking-ethernet-software/nvidia-air/Quick-Start/#services). 
@@ -122,9 +122,9 @@ Log in to the switches and hosts to inspect their configurations. Use the verifi
 
 Switch:
 ```bash
-cumulus@leaf-su00-r0:mgmt:~$ nv config show
-cumulus@leaf-su00-r0:mgmt:~$ nv config show -o commands
-cumulus@leaf-su00-r0:mgmt:~$ cat /etc/nvue.d/startup.yaml
+cumulus@leaf-p0-pod00-su00-r0:mgmt:~$ nv config show
+cumulus@leaf-p0-pod00-su00-r0:mgmt:~$ nv config show -o commands
+cumulus@leaf-p0-pod00-su00-r0:mgmt:~$ cat /etc/nvue.d/startup.yaml
 ```
 Host:
 ```bash
@@ -135,16 +135,32 @@ ubuntu@ubuntu:~$ cat /etc/netplan/cx_config.yaml
 
 ## Demo Configuration using RCP
 
-This demo was fully provisioned with RCP. RCP is preinstalled and running on a docker container installed on the `oob-mgmt-server`. 
+This demo was fully provisioned with RCP. RCP is preinstalled as a Docker container image on the `oob-mgmt-server`, but the container might not be running immediately after the demo launches.
+ 
 
 To view the currently running docker containers:
+
+```bash
+ubuntu@oob-mgmt-server:~$ sudo docker ps -a
+CONTAINER ID   IMAGE                     COMMAND                  CREATED        STATUS                     PORTS     NAMES
+00c7edec56f7   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2   "/root/spectrum-x-rc…"   25 hours ago   Exited (137) 7 hours ago             spectrum-x-rcp
+```
+
+
+The `spectrum-x-rcp` container is already present. Start the container:
+```bash
+ubuntu@oob-mgmt-server:~$ sudo docker start spectrum-x-rcp
+spectrum-x-rcp
+```
+
+
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo docker ps
 CONTAINER ID   IMAGE                                                                          COMMAND                  CREATED          STATUS          PORTS     NAMES
-00c7edec56f7   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2   "/root/spectrum-x-rc…"   31 seconds ago   Up 28 seconds             spectrum-x-rcp
+00c7edec56f7   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2   "/root/spectrum-x-rc…"   7 hours ago   Up 28 seconds             spectrum-x-rcp
 ```
 
-**This guide covers the RCP configuration and commands for setting up and reconfiguring this demo. For more details on how to install and use RCP, check out the [0 Spectrum™-X RCP v2.1: Non-Configured GB 3-Tier Dual Plane Topology](https://air-inside.nvidia.com/demos?demo=6a6a1f62-943e-4827-a365-c286d73834c2) demo in the NVIDIA Air Marketplace and the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857)**
+**This guide covers the RCP configuration and commands for setting up and reconfiguring this demo. For more details on how to install and use RCP, check out the [Spectrum™-X RCP v2.1: Non-Configured GB 2-Tier Dual Plane Topology](https://ngc.air-inside.nvidia.com/demos?demo=83a6595f-4688-4488-a80a-c55e4cb1c6a6) demo in the NVIDIA Air Marketplace and the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857)**
 
 If you wish to reconfigure this demo for a different deployment type (such as pure L3 or L3EVPN), select an alternate IP version (IPv4 or IPv6), adjust telemetry settings, or modify host-leaf IP addressing, you can achieve this by updating the RCP configuration file.
 
