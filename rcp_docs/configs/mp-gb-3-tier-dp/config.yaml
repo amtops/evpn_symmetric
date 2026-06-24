@@ -13,16 +13,16 @@
 is_simulation: True # true | false
 
 # Cluster Size
-pod_num: 2  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
-pod_size: 2 # 1-64, Number of SUs per POD for non-blocking-ratio. 1-96, with blocking-ratio.
+pod_num: 1
+pod_size: 2
 
 # Cluster Topology Design
-topology: "3-tier" # 2-tier | 2-tier-poc | 3-tier
-system_type: "gb" # h100 | gb | b300 | b200
+topology: "3-tier"
+system_type: "gb"
 hwlb_mode: "none"  # none | multiplane
 
 # NIC Type
-nic_type: "ConnectX-8"  # BlueField-3 | ConnectX-7 | ConnectX-8
+nic_type: "ConnectX-8"
 
 # K8S environment
 is_k8s: false # true or false
@@ -46,11 +46,11 @@ ip_version: "ipv4" # ipv4 | ipv6
 ################################### GB300/B300 only system-type parameters ######################################
 # planes_num and cx_card_breakout must be set identical.
 # leaf_downlinks_breakout and switch_breakout must be set identical.
-planes_num: 2 # 1 for ConnectX-7, BlueField-3 | 2/4 for ConnectX-8
-cx_card_breakout: 2 # 1 for ConnectX-7, BlueField-3 | 2/4 for ConnectX-8
-leaf_downlinks_breakout: 2 # 2 for ConnectX-7, BlueField-3, ConnectX-8 (dual-plane) | 4 for ConnectX-8 (quad-plane)
-switch_breakout: 2 # leaf-spine and spine-ssp breakout, must be identical to leaf_downlinks_breakout
-num_of_racks_per_su: 3 # 2/3/7 (2/3 - SWLB, 3/7 - HWPLB)
+planes_num: 2
+cx_card_breakout: 2
+leaf_downlinks_breakout: 2
+switch_breakout: 2
+num_of_racks_per_su: 3
 blocking_ratio: false  # GB 3-tier only: apply 3:1 blocking ratio (spine_downlinks:spine_uplinks)
 
 ######################################### Host parameters ##############################################
@@ -71,7 +71,6 @@ ports_rename:
   pci_addr:
     #dell: ["0000:1a:00.0", "0000:3c:00.0", "0000:4d:00.0", "0000:5e:00.0", "0000:9c:00.0", "0000:bc:00.0", "0000:cc:00.0", "0000:dc:00.0"] 
     GB: ["0002:03:00.0", "0000:03:00.0", "0012:03:00.0", "0010:03:00.0"] 
-
 # Uncomment to use host_interfaces, list the Net device names.
 # host_interfaces: ["enp26s0f0np0", "enp60s0f0np0", "enp77s0f0np0", "enp94s0f0np0", "enp156s0f0np0", "enp188s0f0np0", "enp204s0f0np0", "enp220s0f0np0"]
 
@@ -80,7 +79,7 @@ ports_rename:
 #   2-tier - X.16/12
 #   3-tier – X/8
 # For 2-tier, use host_first_octet "172", for 3-tier, use "10".
-host_first_octet: "172"
+host_first_octet: "10"
 
 # Telemetry - host configuration
 # Uncomment to use DOCA Telemetry Service (DTS). DTS container must run before running RCP.
@@ -99,7 +98,7 @@ dms_certificate_mode: False # true | false
 leaf_rails: 1
 
 # Telemetry - switch configuration
-telemetry_histogram: "internal" # none | internal | netq
+telemetry_histogram: "internal"
 
 # For OTLP streaming, uncomment telemetry_otlp_destinations. You can add more than one destination
 # telemetry_otlp_destinations:
@@ -121,7 +120,7 @@ cable_validator: True # true | false
 ################################################## Packages #########################################################
 # REQUIRED: Set to the exact .deb filename you placed under /doca inside the RCP container.
 # Example: "doca-host_3.3.0-046000-26.01-ubuntu2204_amd64.deb"
-doca_for_host_pkg: ""
+doca_for_host_pkg: "doca-host_3.3.0-046000-26.01-ubuntu2204_amd64.deb"
 
 # REQUIRED: Set to the exact firmware filename you placed under /doca.
 # - For BlueField-3 use a .bfb bundle (e.g. "bf-fwbundle-<ver>.bfb")

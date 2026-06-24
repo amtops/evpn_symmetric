@@ -14,9 +14,9 @@ In this demo environment, the SN5600 Spectrum™-4 switches run [Cumulus VX](htt
 
 # Demo Topology Overview
 
-This Spectrum™-X demo cluster topology is comprised of 2 PODs with 2 scalable units (SUs) per POD, each SU containing two nodes from a single H100 rack. Every GPU (rail) on a H100 tray is one hop away from the respective GPUs (rail) on the other H100 tray within a given SU.
+This Spectrum™-X demo cluster topology is comprised of 1 POD with 2 scalable units (SUs), each SU containing two H100 nodes (4 active hosts in AIR).
 
-Each of the four rails in an SU connects to a dedicated leaf switch in both planes. The two planes are identical Clos fabrics, forming a dual-plane cluster architecture. Within each plane, every leaf in the SUs is connected through a mesh topology to a dedicated rail-spine layer. This arrangement forms "rail blocks" that support intra-rail communication within the POD. Inter-rail and inter-POD communication occurs through the super-spine layer, which consists of switch groups featuring a dedicated SSP for each spine within every rail block. Both planes are identical and contain an equal number of switches.
+Each SU has 4 leaf switches (rails 0–3) connected through spine switches to super-spine groups (8 leafs, 8 spines, and 4 super-spines total).
 
 ![Demo Topology](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/images/mp-bf-3-tier_topology.png?ref_type=heads)
 
@@ -24,38 +24,34 @@ Each of the four rails in an SU connects to a dedicated leaf switch in both plan
 
 Device names are as follows:
 
-- Leaf: leaf-p`<plane-id>`-pod`<pod-id>`-su`<su-id>`-r`<rail-group-id>`
-- Spine: spine-p`<plane-id>`-pod`<pod-id>`-r`<rail-group-id>`-s`<spine-id>`
-- Super Spine: ssp-p`<plane-id>`-group`<group-id>`-s`<ssp-id>`
-- GB: gb-pod`<pod-id>`-su`<su-id>`-r`<rail-id>`-h`<host-id>`
+- Leaf: leaf-pod`<pod-id>`-su`<su-id>`-r`<rail-id>`
+- Spine: spine-pod`<pod-id>`-r`<rail-group-id>`-s`<spine-id>`
+- Super Spine: ssp-group`<group-id>`-s`<ssp-id>`
+- H100: hgx-pod`<pod-id>`-su`<su-id>`-h`<host-id>`
 
-Per-plane resources (both planes are identical):
+Per-POD resources (pod00 shown below):
 
-- 16 leafs: 2 PODs × 2 SUs × 4 rail-groups
-- 16 spines: 2 PODs × 4 rail-groups × 2 spines per rail-group
-- 8 super-spines: 2 groups × 4 SSPs per group
+| __Leafs__ (pod00) | __Spines__ (pod00) | __Super Spines__ |
+|  --------------------------  |  ---------------------------  |  --------------------------  |
+| leaf-pod00-su00-r0 | spine-pod00-r0-s00 | ssp-group00-s00 |
+| leaf-pod00-su00-r1 | spine-pod00-r0-s01 | ssp-group00-s01 |
+| leaf-pod00-su00-r2 | spine-pod00-r1-s00 | ssp-group01-s00 |
+| leaf-pod00-su00-r3 | spine-pod00-r1-s01 | ssp-group01-s01 |
+| leaf-pod00-su01-r0 | spine-pod00-r2-s00 |  |
+| leaf-pod00-su01-r1 | spine-pod00-r2-s01 |  |
+| leaf-pod00-su01-r2 | spine-pod00-r3-s00 |  |
+| leaf-pod00-su01-r3 | spine-pod00-r3-s01 |  |
 
-The table below shows the names for POD 0, plane 0 (POD 1 and plane 1 follow the same pattern):
+Hosts (4 total — 1 POD × 2 SUs × 2 nodes/SU):
 
-| __Leafs__ (pod00, plane 0) | __Spines__ (pod00, plane 0) | __Super Spines__ (plane 0) |
-| -------------------------- | --------------------------- | -------------------------- |
-| leaf-p0-pod00-su00-r0      | spine-p0-pod00-r00-s00      | ssp-p0-group00-s00         |
-| leaf-p0-pod00-su00-r1      | spine-p0-pod00-r00-s01      | ssp-p0-group00-s01         |
-| leaf-p0-pod00-su00-r2      | spine-p0-pod00-r01-s00      | ssp-p0-group00-s02         |
-| leaf-p0-pod00-su00-r3      | spine-p0-pod00-r01-s01      | ssp-p0-group00-s03         |
-| leaf-p0-pod00-su01-r0      | spine-p0-pod00-r02-s00      | ssp-p0-group01-s00         |
-| leaf-p0-pod00-su01-r1      | spine-p0-pod00-r02-s01      | ssp-p0-group01-s01         |
-| leaf-p0-pod00-su01-r2      | spine-p0-pod00-r03-s00      | ssp-p0-group01-s02         |
-| leaf-p0-pod00-su01-r3      | spine-p0-pod00-r03-s01      | ssp-p0-group01-s03         |
+| __Hosts__ (pod00) |
+|  ----------------------  |
+| hgx-pod00-su00-h00 |
+| hgx-pod00-su00-h01 |
+| hgx-pod00-su01-h00 |
+| hgx-pod00-su01-h01 |
 
-Hosts (8 total — 2 PODs × 2 SUs × 2 nodes/SU):
 
-| __POD 0__              | __POD 1__              |
-| ---------------------- | ---------------------- |
-| gb-pod00-su00-r00-h00  | gb-pod01-su00-r00-h00  |
-| gb-pod00-su00-r00-h01  | gb-pod01-su00-r00-h01  |
-| gb-pod00-su01-r00-h00  | gb-pod01-su01-r00-h00  |
-| gb-pod00-su01-r00-h01  | gb-pod01-su01-r00-h01  |
 
 <!-- AIR:page -->
 
@@ -85,8 +81,8 @@ Log in to Cumulus switches with the following credentials:
 You can also access any device from the `oob-mgmt-server` with SSH:
 
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-p0-pod00-su00-r0
-ubuntu@oob-mgmt-server:~$ ssh ubuntu@gb-pod00-su00-r00-h00
+ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-pod00-su00-r0
+ubuntu@oob-mgmt-server:~$ ssh ubuntu@hgx-pod00-su00-h00
 ```
 ## SSH Access
 
@@ -103,7 +99,7 @@ If your browser allows, click on the service to automatically open the service w
 ***Note:*** *On this AIR image, interactive SSH from the `oob-mgmt-server` to a switch or host **does require the password** (`Cumu1usLinux!` for `cumulus@…`, `nvidia` for `ubuntu@…`). RCP itself does not prompt you for these — it picks them up automatically from `ansible_ssh_pass` / `ansible_become_pass` in the `inventory/hosts` file.*
 
 ```bash
-ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-p0-pod00-su00-r0
+ubuntu@oob-mgmt-server:~$ ssh cumulus@leaf-pod00-su00-r0
 ```
 
 View further information and step-by-step instructions in the NVIDIA Air User Guide [here](https://docs.nvidia.com/networking-ethernet-software/nvidia-air/Quick-Start/#services). 
@@ -122,9 +118,9 @@ Log in to the switches and hosts to inspect their configurations. Use the verifi
 
 Switch:
 ```bash
-cumulus@leaf-p0-pod00-su00-r0:mgmt:~$ nv config show
-cumulus@leaf-p0-pod00-su00-r0:mgmt:~$ nv config show -o commands
-cumulus@leaf-p0-pod00-su00-r0:mgmt:~$ cat /etc/nvue.d/startup.yaml
+cumulus@leaf-pod00-su00-r0:mgmt:~$ nv config show
+cumulus@leaf-pod00-su00-r0:mgmt:~$ nv config show -o commands
+cumulus@leaf-pod00-su00-r0:mgmt:~$ cat /etc/nvue.d/startup.yaml
 ```
 Host:
 ```bash
@@ -136,16 +132,13 @@ ubuntu@ubuntu:~$ cat /etc/netplan/cx_config.yaml
 ## Demo Configuration using RCP
 
 This demo was fully provisioned with RCP. RCP is preinstalled as a Docker container image on the `oob-mgmt-server`, but the container might not be running immediately after the demo launches.
- 
 
 To view the currently running docker containers:
-
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo docker ps -a
 CONTAINER ID   IMAGE                     COMMAND                  CREATED        STATUS                     PORTS     NAMES
-00c7edec56f7   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2   "/root/spectrum-x-rc…"   25 hours ago   Exited (137) 7 hours ago             spectrum-x-rcp
+89c3eac92ca7   spectrum-x-rcp:dad76bb0   "/root/spectrum-x-rc…"   25 hours ago   Exited (137) 7 hours ago             spectrum-x-rcp
 ```
-
 
 The `spectrum-x-rcp` container is already present. Start the container:
 ```bash
@@ -153,14 +146,14 @@ ubuntu@oob-mgmt-server:~$ sudo docker start spectrum-x-rcp
 spectrum-x-rcp
 ```
 
-
+Then verify that it is running:
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo docker ps
-CONTAINER ID   IMAGE                                                                          COMMAND                  CREATED          STATUS          PORTS     NAMES
-00c7edec56f7   gitlab-master.nvidia.com:5005/cloud-orchestration/spectrum-x-rcp:V2.1.0-GA2   "/root/spectrum-x-rc…"   7 hours ago   Up 28 seconds             spectrum-x-rcp
+CONTAINER ID   IMAGE                     COMMAND                  CREATED        STATUS         PORTS     NAMES
+89c3eac92ca7   spectrum-x-rcp:dad76bb0   "/root/spectrum-x-rc…"   25 hours ago   Up 4 seconds             spectrum-x-rcp
 ```
 
-**This guide covers the RCP configuration and commands for setting up and reconfiguring this demo. For more details on how to install and use RCP, check out the [Spectrum™-X RCP v2.1: Non-Configured GB 2-Tier Dual Plane Topology](https://ngc.air-inside.nvidia.com/demos?demo=83a6595f-4688-4488-a80a-c55e4cb1c6a6) demo in the NVIDIA Air Marketplace and the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857)**
+**This guide covers the RCP configuration and commands for setting up and reconfiguring this demo. For more details on how to install and use RCP, check out the [0 Spectrum™-X RCP v2.1: Non-Configured GB 3-Tier Dual Plane Topology](https://air-inside.nvidia.com/demos?demo=6a6a1f62-943e-4827-a365-c286d73834c2) demo in the NVIDIA Air Marketplace and the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857)**
 
 If you wish to reconfigure this demo for a different deployment type (such as pure L3 or L3EVPN), select an alternate IP version (IPv4 or IPv6), adjust telemetry settings, or modify host-leaf IP addressing, you can achieve this by updating the RCP configuration file.
 
@@ -174,23 +167,23 @@ RCP configures the network based on the parameters set in `config.yaml`. It is t
 
 The following configuration parameters were set in `config.yaml` to configure this demo. All other parameters are either not supported in Air, or are not relevant for this demo. Do not modify any other parameters. You can read more about RCP parameters in the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857).
 
-**Note:** You can view/download the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-bf-3-tier/config.yaml?ref_type=heads) and [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-bf-3-tier/hosts?ref_type=heads) files used in this demo from this repository.
+**Note:** You can view/download the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-bf-3-tier/config.yaml) and [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-bf-3-tier/hosts) files used in this demo from this repository.
 
 - `is_simulation`: `true` # True | False
 - `pod_num`: `1`  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
-- `pod_size`: `1` # 1-64, Number of SUs per POD.
+- `pod_size`: `2` # 1-64, Number of SUs per POD.
 - `topology`: `"3-tier"` # 2-tier | 2-tier-poc | 3-tier
 - `system_type`: `"h100"` # h100 | gb | b300
-- `hca_type`: `"ConnectX-8"`  # BlueField-3 | ConnectX-7 | ConnectX-8
+- `nic_type`: `"BlueField-3"`  # BlueField-3 | ConnectX-7 | ConnectX-8
 - `overlay`: `"l3evpn"` # none | l3evpn
 - `l3evpn_config`: `{"vrf": "tenant1", "vni": 4001}`
 - `ip_version`: `"ipv4"` # ipv4 | ipv6
-- `planes_num`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8)
-- `cx_card_breakout`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8)
+- `planes_num`: `1` # 1 (for ConnectX-7, BlueField-3) | 2/4 (for ConnectX-8)
+- `cx_card_breakout`: `1` # 1 (for ConnectX-7, BlueField-3) | 2/4 (for ConnectX-8)
 - `leaf_downlinks_breakout`: `2`
 - `switch_breakout`: `2` # leaf-spine and spine-ssp breakout
-- `host_first_octet`: `"172"`
-- `leaf_rails`: `1`
+- `host_first_octet`: `"10"`
+- `leaf_rails`: `2`
 - `telemetry_histogram`: `"internal"` # none | internal | netq
 
 As this is a prebuilt topology, you can only reconfigure the `host_first_octet`, `overlay` type and `l3evpn_config`, `ip_version`, and telemetry-related parameters. The rest of the parameters above must not be changed.

@@ -251,18 +251,21 @@ The `config.yaml` file is the main RCP configuration file. It is located in the 
 
 Edit the `config.yaml` file to match the demo topology. 
 
-**Note:** You can copy the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml?ref_type=heads) file located in this repository.
+**Note:** You can download the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml) directly inside the container:
 
+```bash
+spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp/config # wget https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/config.yaml
+```
 These configuration elements are mandatory for this demo topology.
 
 - `is_simulation`: `true` # True | False
 - `pod_num`: `1`  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
 - `pod_size`: `2` # 1-64, Number of SUs per POD.
 - `topology`: `"2-tier"` # 2-tier | 2-tier-poc | 3-tier
-- `system_type`: `"gb"` # H100 | GB
+- `system_type`: `"gb"` # h100 | gb | b300
 - `nic_type`: `"ConnectX-8"`  # BlueField-3 | ConnectX-7 | ConnectX-8
-- `planes_num`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8) 
-- `cx_card_breakout`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8)
+- `planes_num`: `2` # 1 (for ConnectX-7, BlueField-3) | 2/4 (for ConnectX-8)
+- `cx_card_breakout`: `2` # 1 (for ConnectX-7, BlueField-3) | 2/4 (for ConnectX-8)
 - `leaf_downlinks_breakout`: `2`
 - `switch_breakout`: `2` # leaf-spine and spine-ssp breakout
 - `leaf_rails`: `1`
@@ -397,7 +400,7 @@ cable_validator: True # true | false
 ################################################## Packages #########################################################
 # REQUIRED: Set to the exact .deb filename you placed under /doca inside the RCP container.
 # Example: "doca-host_3.3.0-046000-26.01-ubuntu2204_amd64.deb"
-doca_for_host_pkg: ""
+doca_for_host_pkg: "doca-host_3.3.0-046000-26.01-ubuntu2204_amd64.deb"
 
 # REQUIRED: Set to the exact firmware filename you placed under /doca.
 # - For BlueField-3 use a .bfb bundle (e.g. "bf-fwbundle-<ver>.bfb")
@@ -474,8 +477,11 @@ gb-su01-r[01:02]-h[00:17]
 
 **Note:** Change the default devices' access credentials if needed. This demo topology was preconfigured with `ubuntu|nvidia` for hosts and `cumulus|Cumu1usLinux!` for switches.
 
-**Note:** You can copy the prebuilt [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts?ref_type=heads) file located in this repository.
+**Note:** You can download the prebuilt [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts) directly inside the container:
 
+```bash
+spectrum-x-rcp:V2.1.0-GA2 ~/spectrum-x-rcp/inventory # wget https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp_nonconfigured/hosts
+```
 <!-- AIR:page -->
 
 ## RCP Command Line Interface (CLI)

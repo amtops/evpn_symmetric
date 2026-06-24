@@ -133,11 +133,11 @@ ubuntu@gb-su00-r00-h00:~$ cat /etc/netplan/cx_config.yaml
 
 This demo was fully provisioned with RCP. RCP is preinstalled as a Docker container image on the `oob-mgmt-server`, but the container might not be running immediately after the demo launches.
 
-Check all containers:
+To view the currently running docker containers:
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo docker ps -a
-CONTAINER ID   IMAGE                     COMMAND                  CREATED      STATUS                    PORTS     NAMES
-634d01336548   spectrum-x-rcp:440bdfbe   "/root/spectrum-x-rc..."   3 days ago   Exited (137) 3 days ago             spectrum-x-rcp
+CONTAINER ID   IMAGE                     COMMAND                  CREATED        STATUS                     PORTS     NAMES
+89c3eac92ca7   spectrum-x-rcp:dad76bb0   "/root/spectrum-x-rc…"   25 hours ago   Exited (137) 7 hours ago             spectrum-x-rcp
 ```
 
 The `spectrum-x-rcp` container is already present. Start the container:
@@ -149,8 +149,8 @@ spectrum-x-rcp
 Then verify that it is running:
 ```bash
 ubuntu@oob-mgmt-server:~$ sudo docker ps
-CONTAINER ID   IMAGE                     COMMAND                  CREATED      STATUS          PORTS     NAMES
-634d01336548   spectrum-x-rcp:440bdfbe   "/root/spectrum-x-rc..."   3 days ago   Up 6 seconds              spectrum-x-rcp
+CONTAINER ID   IMAGE                     COMMAND                  CREATED        STATUS         PORTS     NAMES
+89c3eac92ca7   spectrum-x-rcp:dad76bb0   "/root/spectrum-x-rc…"   25 hours ago   Up 4 seconds             spectrum-x-rcp
 ```
 
 **This guide covers the RCP configuration and commands for setting up and reconfiguring this demo. For more details on how to install and use RCP, check out the [Spectrum™-X RCP v2.1: Non-Configured GB 2-Tier Dual Plane Topology](https://ngc.air-inside.nvidia.com/demos?demo=83a6595f-4688-4488-a80a-c55e4cb1c6a6)  demo in the NVIDIA Air Marketplace and the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857)**
@@ -167,7 +167,7 @@ RCP configures the network based on the parameters set in `config.yaml`. It is t
 
 The following configuration parameters were set in `config.yaml` to configure this demo. All other parameters are either not supported in Air, or are not relevant for this demo. Do not modify any other parameters. You can read more about RCP parameters in the [RCP documentation](https://apps.nvidia.com/pid/contentlibraries/detail?id=1153857).
 
-**Note:** You can view/download the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp-netq/config.yaml?ref_type=heads) and [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp-netq/hosts?ref_type=heads) files used in this demo from this repository.
+**Note:** You can view/download the prebuilt [`config.yaml`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp-netq/config.yaml) and [`hosts`](https://gitlab.com/cumulus-consulting/goldenturtle/cumulus_ansible_modules/-/raw/evpn_demo_nvue_5.16/rcp_docs/configs/mp-gb-2-tier-dp-netq/hosts) files used in this demo from this repository.
 
 - `is_simulation`: `true` # True | False
 - `pod_num`: `1`  # 1-32, only relevant to 3-tier topologies, ignored for 2-tier.
@@ -178,13 +178,13 @@ The following configuration parameters were set in `config.yaml` to configure th
 - `overlay`: `"l3evpn"` # none | l3evpn
 - `l3evpn_config`: `{"vrf": "tenant1", "vni": 4001}`
 - `ip_version`: `"ipv4"` # ipv4 | ipv6
-- `planes_num`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8)
-- `cx_card_breakout`: `2` # 1 (for ConnectX-7) | 2 (for ConnectX-8)
+- `planes_num`: `2` # 1 (for ConnectX-7, BlueField-3) | 2/4 (for ConnectX-8)
+- `cx_card_breakout`: `2` # 1 (for ConnectX-7, BlueField-3) | 2/4 (for ConnectX-8)
 - `leaf_downlinks_breakout`: `2`
 - `switch_breakout`: `2` # leaf-spine and spine-ssp breakout
 - `host_first_octet`: `"172"`
 - `leaf_rails`: `1`
-- `telemetry_histogram`: `"internal"` # none | internal | netq
+- `telemetry_histogram`: `"netq"` # none | internal | netq
 
 As this is a prebuilt topology, you can only reconfigure the `host_first_octet`, `overlay` type and `l3evpn_config`, `ip_version`, and telemetry-related parameters. The rest of the parameters above must not be changed.
 
@@ -196,7 +196,7 @@ Here are the available parameters to reconfigure the fabric:
 - `l3evpn_config`: `{"vrf": "tenant1", "vni": 4001}`
 - `ip_version`: `"ipv4"` # ipv4 | ipv6
 - `host_first_octet`: `"172"`
-- `telemetry_histogram`: `"internal"` # none | internal | netq
+- `telemetry_histogram`: `"netq"` # none | internal | netq
 
 **IMPORTANT:** As this environment is already preconfigured, before reconfiguring, make sure to revert the configuration to its defaults using the below commands.
 
