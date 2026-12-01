@@ -19,3 +19,9 @@ vrf_BLUE:
 vrf_BLUE_border:
   name: BLUE
   vxlan_id: 4002
+vrf_GREEN:
+  name: GREEN
+  vxlan_id: 4040
+vrf_GREEN_border:
+  name: GREEN
+  vxlan_id: 4040

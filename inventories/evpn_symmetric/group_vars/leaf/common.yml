@@ -59,6 +59,8 @@ vnis_vrr:
   - "{{ vni10 }}"
   - "{{ vni20 }}"
   - "{{ vni30 }}"
+  - "{{ vni40 }}"
+  - "{{ vniGREEN }}"
   - "{{ vniRED }}"
   - "{{ vniBLUE }}"
 bridge:
@@ -66,6 +68,8 @@ bridge:
     - "{{ vni10.name }}"
     - "{{ vni20.name }}"
     - "{{ vni30.name }}"
+    - "{{ vni40.name }}"
+    - "{{ vniGREEN.name }}"
     - "{{ vniRED.name }}"
     - "{{ vniBLUE.name }}"
     - "peerlink"
@@ -76,6 +80,7 @@ bridge:
     - 10
     - 20
     - 30
+    - 40
 mlag:
   sysmac: "{{ mlag_sysmac_prefix }}:{{ sysmac }}"
   priority: "{{ mlag_priority }}"
@@ -86,12 +91,15 @@ vlans:
   - "{{ vlan10 }}"
   - "{{ vlan20 }}"
   - "{{ vlan30 }}"
+  - "{{ vlan40 }}"
   - "{{ vlan4001 }}"
   - "{{ vlan4002 }}"
+  - "{{ vlan4040 }}"
 vrfs:
   - "{{ vrf_mgmt }}"
   - "{{ vrf_RED }}"
   - "{{ vrf_BLUE }}"
+  - "{{ vrf_GREEN }}"
 bgp:
   asn: "{{ bgp_asn_prefix }}0{{ id }}"
   router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
@@ -122,6 +130,9 @@ bgp:
         - name: ipv4_unicast
           redistribute:
             - {type: connected}
+          route_export:
+            to_evpn:
+              state: enabled
         - name: l2vpn_evpn
           extras:
             - "advertise ipv4 unicast"
@@ -132,9 +143,25 @@ bgp:
         - name: ipv4_unicast
           redistribute:
             - {type: connected}
+          route_export:
+            to_evpn:
+              state: enabled
         - name: l2vpn_evpn
           extras:
             - "advertise ipv4 unicast"
+    - name: GREEN
+      vxlan_id_nvue: 4040
+      router_id: "{{ vxlan_local_loopback | ipaddr('address') }}"
+      address_family:
+        - name: ipv4_unicast
+          redistribute:
+            - {type: connected}
+          route_export:
+            to_evpn:
+              state: enabled
+        - name: l2vpn_evpn
+          advertise:
+            - {type: ipv4_unicast}
 bfd:
   detect_multiplier: "{{ bfd.detect_multiplier }}"
   min_rx_interval: "{{ bfd.min_rx_interval }}"

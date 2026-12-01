@@ -17,6 +17,12 @@ vni30:
   bridge:
     access: 30
   vxlan_id: 30
+vni40:
+  name: vni40
+  type: "l3"
+  bridge:
+    access: 40
+  vxlan_id: 40
 vniRED:
   name: vniRED
   type: "l3"
@@ -29,3 +35,9 @@ vniBLUE:
   bridge:
     access: 4002
   vxlan_id: 4002
+vniGREEN:
+  name: vniGREEN
+  type: "l3"
+  bridge:
+    access: 4040
+  vxlan_id: 4040

@@ -121,11 +121,21 @@
 {%     if address_family.name == "ipv4_unicast" %}
               ipv4-unicast:
 {%       for redistribute in address_family.redistribute|default() %}
+
+{%       if address_family.route_export|default(False) %}
+                route-export:
+                  to-evpn:
+                    state: {{ address_family.route_export.to_evpn.state }}
+{%       endif %}
+
                 redistribute:
+
+
                   {{ redistribute.type }}:
                     state: enabled
 {%       endfor %}{# address_family.redistribute #}
                 state: enabled
+
 {%     elif address_family.name == "l2vpn_evpn" %}
               l2vpn-evpn:
                 state: enabled

@@ -127,6 +127,9 @@
             '30':
               vni:
                 '30': {}
+            '40':
+              vni:
+                '40': {}
     nve:
       vxlan:
         state: enabled
@@ -198,10 +201,18 @@
             router-id: 10.10.10.3
             address-family:
               ipv4-unicast:
+
+                route-export:
+                  to-evpn:
+                    state: enabled
+
                 redistribute:
+
+
                   connected:
                     state: enabled
                 state: enabled
+
               l2vpn-evpn:
                 state: enabled
         evpn:
@@ -216,15 +227,49 @@
             router-id: 10.10.10.3
             address-family:
               ipv4-unicast:
+
+                route-export:
+                  to-evpn:
+                    state: enabled
+
                 redistribute:
+
+
                   connected:
                     state: enabled
                 state: enabled
+
               l2vpn-evpn:
                 state: enabled
         evpn:
           vni:
             '4002': {}
+          state: enabled
+      GREEN:
+        router:
+          bgp:
+            autonomous-system: 65103
+            state: enabled
+            router-id: 10.10.10.3
+            address-family:
+              ipv4-unicast:
+
+                route-export:
+                  to-evpn:
+                    state: enabled
+
+                redistribute:
+
+
+                  connected:
+                    state: enabled
+                state: enabled
+
+              l2vpn-evpn:
+                state: enabled
+        evpn:
+          vni:
+            '4040': {}
           state: enabled
       mgmt:
         router:
@@ -378,6 +423,19 @@
             vrr-state:
               up: {}
         vrf: BLUE
+      vlan40:
+        vlan: 40
+        type: svi
+        ipv4:
+          address:
+            10.1.40.4/24: {}
+          vrr:
+            address:
+              10.1.40.1/24: {}
+            mac-address: 00:00:5e:00:01:40
+            vrr-state:
+              up: {}
+        vrf: GREEN
     mlag:
       peer-ip: linklocal
       priority: 1000

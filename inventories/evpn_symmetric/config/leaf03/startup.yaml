@@ -18,6 +18,9 @@
             '30':
               vni:
                 '30': {}
+            '40':
+              vni:
+                '40': {}
     evpn:
       route-advertise:
         svi-ip: enabled
@@ -109,7 +112,7 @@
         vlan: 10
       vlan10,20:
         vrf: RED
-      vlan10,20,30:
+      vlan10,20,30,40:
         ipv4:
           vrr:
             state: enabled
@@ -135,6 +138,16 @@
             mac-address: 00:00:5e:00:01:30
         vlan: 30
         vrf: BLUE
+      vlan40:
+        ipv4:
+          address:
+            10.1.40.4/24: {}
+          vrr:
+            address:
+              10.1.40.1/24: {}
+            mac-address: 00:00:5e:00:01:40
+        vlan: 40
+        vrf: GREEN
     mlag:
       backup:
         10.10.10.4: {}
@@ -287,6 +300,30 @@
                 redistribute:
                   connected:
                     state: enabled
+                route-export:
+                  to-evpn:
+                    state: enabled
+                state: enabled
+              l2vpn-evpn:
+                state: enabled
+            autonomous-system: 65103
+            router-id: 10.10.10.3
+            state: enabled
+      GREEN:
+        evpn:
+          state: enabled
+          vni:
+            '4040': {}
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                redistribute:
+                  connected:
+                    state: enabled
+                route-export:
+                  to-evpn:
+                    state: enabled
                 state: enabled
               l2vpn-evpn:
                 state: enabled
@@ -304,6 +341,9 @@
               ipv4-unicast:
                 redistribute:
                   connected:
+                    state: enabled
+                route-export:
+                  to-evpn:
                     state: enabled
                 state: enabled
               l2vpn-evpn:
