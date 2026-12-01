@@ -96,3 +96,6 @@ DISTRIB_RELEASE=22.04
 DISTRIB_CODENAME=jammy
 DISTRIB_DESCRIPTION="Ubuntu 22.04.2 LTS"
   ```
+# evpn_symmetric
+# evpn_symmetric
+# evpn_symmetric
